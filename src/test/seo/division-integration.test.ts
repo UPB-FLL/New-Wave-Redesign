@@ -20,8 +20,11 @@ import {
   divisionServicePath,
   groundswellMetricPath,
 } from '../../divisions/socialEngineering/site';
+import { LEGAL_HUB_PATH, SERVICE_DOCUMENTS } from '../../lib/legalDocuments';
 import { prerenderedItRoutes } from '../../lib/routeMeta';
 import { GROUNDSWELL_CUSTOMERS_PATH, GROUNDSWELL_PATH, GROUNDSWELL_SET_PASSWORD_PATH, LEGACY_PARTNER_PATH } from '../../groundswell/site';
+
+const LEGAL_SECTION_PATHS = [LEGAL_HUB_PATH, ...SERVICE_DOCUMENTS.map((document) => document.path)];
 
 const root = path.resolve(__dirname, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -36,6 +39,8 @@ const PARENT_SITEMAP_PATHS = [
   '/l/cybersecurity-guide', '/l/it-support-guide', '/l/it-repair-guide', '/l/managed-it-guide',
   '/l/cloud-solutions-guide', '/l/network-infrastructure-guide', '/privacy-policy', '/terms-and-conditions',
   '/cookie-policy',
+  // The legal section (2026-10-15): the hub and the service agreement documents.
+  ...LEGAL_SECTION_PATHS,
   // Local landing pages added 2026-10-21 (marketing audit).
   '/it-support-fort-lauderdale', '/managed-it-services-fort-lauderdale',
   // South Florida pages added 2026-11-12: three cities and the service-area hub.
