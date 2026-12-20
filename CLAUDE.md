@@ -28,8 +28,8 @@ repository never name them (`docs/geo/fact-sheet.md`, section 12a).
   rewrite, the sitemap; `llms.txt` lists it under Services (its
   `/service-category/` prefix). Pins: 37 prerendered routes, the sitemap list.
 - **Tests**: `src/pages/SeawallPage.test.tsx`.
-- **Open** (fact sheet, section 13, question 6): whether SentinelOne is still
-  run beside Seawall.
+- **SentinelOne** still runs beside Seawall (owner, 2026-12-20), so the
+  Cybersecurity page keeps naming both (fact sheet, section 11).
 
 ### Groundswell: a TikTok account the owner rejects is never read again (2026-11-17)
 

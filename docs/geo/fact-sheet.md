@@ -178,6 +178,7 @@ and the schema `foundingDate`.
 | 2026-11-12 | Service area | "yes we serve miami-dade and palm beach": New Wave IT serves Broward, Miami-Dade and Palm Beach counties |
 | 2026-12-20 | Seawall | Seawall is New Wave IT's white-labeled managed security platform, built from two security vendors' products; the page sits under security and lists its features. The vendors are not named on the site or in this public repository (section 12a) |
 | 2026-12-20 | Seawall's package | "Feature list is right": every client gets the six groups as the page lists them; the parts left off the page stay off |
+| 2026-12-20 | SentinelOne beside Seawall | "SentinelOne still runs": the team runs SentinelOne alongside Seawall, so the Cybersecurity page keeps naming both |
 
 ## 12. The South Florida change (2026-11-12)
 
@@ -241,6 +242,3 @@ new copy says only what the rows above allow.
 5. **The $38 Office 365 rate**: is "Office 365 - Licensing and Email" charged
    per account, like the $32 "Licensing Only" row? The price list gives the
    $38 row no description, and the copy takes it to be counted the same way.
-6. **SentinelOne and Seawall**: does the team still run SentinelOne
-   (section 10, "Tools we run") now that Seawall carries endpoint protection?
-   The cybersecurity page names both.
