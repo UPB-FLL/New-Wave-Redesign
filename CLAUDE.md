@@ -2,6 +2,34 @@
 
 ## Recent Changes
 
+### Seawall: the managed security platform, under Cybersecurity (2026-12-20)
+
+Owner's ask: build Seawall into the site under security and list its
+features. Seawall is New Wave IT's white-labeled managed security platform,
+built from two vendors' products the owner named; the site and this public
+repository never name them (`docs/geo/fact-sheet.md`, section 12a).
+
+- **Page** `/service-category/cybersecurity/seawall` (`src/pages/SeawallPage.tsx`,
+  on `ServiceCategoryPage`): `SEAWALL_FEATURES`, six groups with their parts
+  (endpoint protection; 24/7 detection and response; secure access from
+  anywhere; security monitoring and exposure; automated response; compliance
+  and risk reporting), each part listed on the products' own pages on
+  2026-12-20; six FAQs (also the FAQPage node); no published price, a quote
+  after an assessment, as for the rest of cybersecurity. Parts the owner has
+  not confirmed for the package are left off (fact sheet, section 12a).
+- **Trail**: Services › Cybersecurity › Seawall. `itBreadcrumbs` takes an
+  optional parent, and `withBreadcrumbs` gives a page nested under a
+  `/service-category/` entry its parent's crumb; every other trail is as before.
+- **Links**: the Services menu (Core services, after Cybersecurity) and the
+  footer's Services column ("Seawall Security Platform"); the Cybersecurity
+  page's overview and its first related link.
+- **Wiring**: `IT_PAGE_META`, `App.tsx`, `IT_ROUTE_ELEMENTS`, a `vercel.json`
+  rewrite, the sitemap; `llms.txt` lists it under Services (its
+  `/service-category/` prefix). Pins: 37 prerendered routes, the sitemap list.
+- **Tests**: `src/pages/SeawallPage.test.tsx`.
+- **Open** (fact sheet, section 13, questions 6 and 7): whether SentinelOne is
+  still run beside Seawall, and which parts every client's package includes.
+
 ### Groundswell: a TikTok account the owner rejects is never read again (2026-11-17)
 
 Baraguz's brief listed @karen.finds.tiktok, found by a TikTok search on the

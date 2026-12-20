@@ -43,6 +43,8 @@ const PARENT_SITEMAP_PATHS = [
   '/managed-it-services-south-florida',
   // Groundswell's sign-in (2026-10-21): the partner portal, moved out of the division.
   '/groundswell',
+  // Seawall, the managed security platform, under Cybersecurity (2026-12-20).
+  '/service-category/cybersecurity/seawall',
 ];
 
 // While the division is unpublished, none of its URLs may be listed or served.

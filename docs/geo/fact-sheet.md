@@ -176,6 +176,7 @@ and the schema `foundingDate`.
 | 2026-10-27 | Q8 logos | Microsoft 365, SentinelOne, Huntress, NinjaOne, ConnectWise, Cloudflare are tools the team runs, not partnerships; partners stay Huntress, Microsoft, Cisco |
 | 2026-10-27 | `/status` | Make it honest: no real-time, last-checked or uptime figures; each service links to its provider's official status page |
 | 2026-11-12 | Service area | "yes we serve miami-dade and palm beach": New Wave IT serves Broward, Miami-Dade and Palm Beach counties |
+| 2026-12-20 | Seawall | Seawall is New Wave IT's white-labeled managed security platform, built from two security vendors' products; the page sits under security and lists its features. The vendors are not named on the site or in this public repository (section 12a) |
 
 ## 12. The South Florida change (2026-11-12)
 
@@ -191,6 +192,30 @@ What the site states since this change, and the row each statement rests on.
 | West Palm Beach page | `/managed-it-services-west-palm-beach`, "Managed IT Services & IT Support in West Palm Beach" | `src/pages/ManagedITWestPalmBeachPage.tsx`; `IT_PAGE_META` | Palm Beach County is served (section 4); the page says the office is in Fort Lauderdale and names none in West Palm Beach |
 | Service-area hub | `/managed-it-services-south-florida`, "Managed IT Services in South Florida — Areas We Serve" | `src/pages/SouthFloridaServiceAreasPage.tsx`; `IT_PAGE_META` | the three counties and their cities (section 4); the one office (section 2) |
 | Links to the local pages | "Areas we serve" on the homepage and `/services`: "New Wave IT works with businesses across Broward, Miami-Dade and Palm Beach counties from its office at 710 NW 5th Ave in Fort Lauderdale."; a "Service areas" list in the footer; the blog generator may link the six local pages and ends each post with a link to the hub | `src/components/AreasWeServe.tsx`, `src/components/Footer.tsx`, `api/_lib/blogQuality.ts` | the counties (section 4), the address (section 2) |
+
+## 12a. Seawall (2026-12-20)
+
+`/service-category/cybersecurity/seawall` (`src/pages/SeawallPage.tsx`).
+Seawall is white-labeled: the owner named the two products it is built from
+on 2026-12-20, and they are kept off the site and out of this repository,
+which is public. Ask the owner for them before checking a feature. Each
+feature below is listed on one of the two products' own product pages, read
+on 2026-12-20.
+
+| What | Value | Source | Status |
+|---|---|---|---|
+| What Seawall is | "New Wave IT's managed security platform" | owner, 2026-12-20 | owner-confirmed |
+| Endpoint protection | managed EDR on Windows, macOS and Linux; next-generation antivirus; malicious process behavior; persistent footholds; ransomware canaries; lateral movement; real-time attack disruption | the products' pages, 2026-12-20 | vendor-backed |
+| 24/7 detection and response | a security operations center around the clock; alerts reviewed by an analyst before they reach the client; containment and removal of the foothold; threat hunting; plain-English reports; accounts and cloud services as well as devices | the products' pages, 2026-12-20 | vendor-backed. This "24/7" is the platform's security operations center, not New Wave IT's help desk (question 2 in section 13 stands) |
+| Secure access | zero trust network access; conditional and location-based access; secure web gateway and web filtering; secure DNS; cloud firewall with SSL inspection; no traditional VPN | the products' pages, 2026-12-20 | vendor-backed; whether the client package includes every part is the owner's to confirm (section 13, question 7) |
+| Monitoring and exposure | managed cloud SIEM; anomaly detection and forensic visibility; log retention; exposed ports; unsecured credentials on computers | the products' pages, 2026-12-20 | vendor-backed; package as above |
+| Automated response, compliance | response playbooks with tracking; compliance dashboards and reports, framework and policy documentation, assessments | the products' pages, 2026-12-20 | vendor-backed; package as above. The page keeps the site's rule that an IT provider does not certify compliance |
+| Price | no published price; a written quote after a security assessment | as the cybersecurity page (section 5) | site-only, like the rest of cybersecurity |
+
+Left off the page until the owner says the package includes them: identity
+threat detection for Microsoft 365 and Google Workspace, Microsoft 365
+posture management, security awareness training, managed Microsoft Defender,
+office-network microsegmentation and static IP addresses.
 
 ## 13. Open owner questions
 
@@ -214,3 +239,9 @@ new copy says only what the rows above allow.
 5. **The $38 Office 365 rate**: is "Office 365 - Licensing and Email" charged
    per account, like the $32 "Licensing Only" row? The price list gives the
    $38 row no description, and the copy takes it to be counted the same way.
+6. **SentinelOne and Seawall**: does the team still run SentinelOne
+   (section 10, "Tools we run") now that Seawall carries endpoint protection?
+   The cybersecurity page names both.
+7. **Seawall's package** (section 12a): does every client get each part the
+   page lists (the secure access, the SIEM, automated response, compliance
+   reporting), and does it include any of the parts left off the page?

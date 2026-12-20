@@ -18,6 +18,7 @@ import ContactPage from '../pages/ContactPage';
 import CookiePolicyPage from '../pages/CookiePolicyPage';
 import CybersecurityPage from '../pages/CybersecurityPage';
 import CybersecurityServicePage from '../pages/CybersecurityServicePage';
+import SeawallPage from '../pages/SeawallPage';
 import FamilyOfficesServicePage from '../pages/FamilyOfficesServicePage';
 import HealthcareServicePage from '../pages/HealthcareServicePage';
 import ITRepairServicePage from '../pages/ITRepairServicePage';
@@ -82,6 +83,7 @@ const IT_ROUTE_ELEMENTS: Record<string, ReactElement> = {
   '/pricing': <PricingPage />,
   '/support': <SupportPage />,
   '/service-category/cybersecurity': <CybersecurityServicePage />,
+  '/service-category/cybersecurity/seawall': <SeawallPage />,
   '/service-category/live-it-support': <LiveITSupportServicePage />,
   '/service-category/it-repair-upgrades': <ITRepairServicePage />,
   '/service-category/managed-it-services': <ManagedITServicePage />,

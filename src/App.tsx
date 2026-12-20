@@ -49,6 +49,7 @@ import StatusPage from './pages/StatusPage';
 import ServiceDetailPage from './pages/ServiceDetailPage';
 import ThreatDetailPage from './pages/ThreatDetailPage';
 import CybersecurityServicePage from './pages/CybersecurityServicePage';
+import SeawallPage from './pages/SeawallPage';
 import LiveITSupportServicePage from './pages/LiveITSupportServicePage';
 import ITRepairServicePage from './pages/ITRepairServicePage';
 import ManagedITServicePage from './pages/ManagedITServicePage';
@@ -183,6 +184,7 @@ export default function App() {
         <Route path="/support" element={<SupportPage />} />
         <Route path="/service/:slug" element={<ServiceDetailPage />} />
         <Route path="/service-category/cybersecurity" element={<CybersecurityServicePage />} />
+        <Route path="/service-category/cybersecurity/seawall" element={<SeawallPage />} />
         <Route path="/service-category/live-it-support" element={<LiveITSupportServicePage />} />
         <Route path="/service-category/it-repair-upgrades" element={<ITRepairServicePage />} />
         <Route path="/service-category/managed-it-services" element={<ManagedITServicePage />} />

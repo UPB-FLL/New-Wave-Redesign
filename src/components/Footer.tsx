@@ -7,6 +7,7 @@ import Logo from './Logo';
 
 const serviceLinks = [
   { label: 'Cybersecurity', href: '/service-category/cybersecurity' },
+  { label: 'Seawall Security Platform', href: '/service-category/cybersecurity/seawall' },
   { label: 'Live IT Support', href: '/service-category/live-it-support' },
   { label: 'IT Repair & Upgrades', href: '/service-category/it-repair-upgrades' },
   { label: 'Managed IT Services', href: '/service-category/managed-it-services' },

@@ -9,6 +9,7 @@ import {
   Monitor,
   Network,
   Shield,
+  ShieldCheck,
   Stethoscope,
   Wrench,
   X,
@@ -24,6 +25,7 @@ const serviceGroups = [
     tint: 'color-mix(in srgb, var(--nw-signal-cyan) 12%, transparent)',
     items: [
       { label: 'Cybersecurity', href: '/service-category/cybersecurity', icon: Shield },
+      { label: 'Seawall Security Platform', href: '/service-category/cybersecurity/seawall', icon: ShieldCheck },
       { label: 'Live IT Support', href: '/service-category/live-it-support', icon: Headphones },
       { label: 'IT Repair & Upgrades', href: '/service-category/it-repair-upgrades', icon: Wrench },
       { label: 'Managed IT Services', href: '/service-category/managed-it-services', icon: Monitor },
