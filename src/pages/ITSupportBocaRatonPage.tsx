@@ -75,7 +75,7 @@ const page: ServiceCategoryPageData = {
     'Beyond day-to-day support, New Wave IT provides managed IT services, cybersecurity, cloud solutions including Microsoft 365, network infrastructure, and IT repair and upgrades. ' +
     `IT support is priced at published monthly rates, such as ${rate('computer')}, and no long-term contract is required.`,
   overviewBody: [
-    "Support is provided by New Wave IT's certified engineers, and each client has a dedicated account manager. New Wave IT is a Huntress, Microsoft and Cisco partner, and the tools its team runs include Microsoft 365, SentinelOne, Huntress, NinjaOne, ConnectWise and Cloudflare.",
+    "Support is provided by New Wave IT's certified engineers, and each client has a dedicated account manager. New Wave IT is a Huntress, Microsoft and Cisco partner, and the tools its team runs include Microsoft 365, Huntress, NinjaOne, ConnectWise and Cloudflare.",
   ],
   highlights: [
     'IT support for Boca Raton, Delray Beach and Boynton Beach',

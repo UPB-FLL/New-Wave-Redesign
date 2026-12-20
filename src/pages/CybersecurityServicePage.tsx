@@ -58,7 +58,7 @@ const service: ServiceCategoryPageData = {
   overviewBody: [
     `New Wave IT is a managed IT services provider (MSP) founded in 2022, with a staffed office at ${OFFICE_ADDRESS}. ` +
       'From that office it provides cybersecurity services to businesses in Broward, Miami-Dade and Palm Beach counties by remote support and on-site visits. ' +
-      'The tools its team runs include SentinelOne and Huntress, and New Wave IT is a Huntress partner. ' +
+      'The tools its team runs include Huntress, and New Wave IT is a Huntress partner. ' +
       "Endpoint protection and around-the-clock monitoring run on Seawall, New Wave IT's managed security platform. " +
       'Cybersecurity has no single published price: it is priced in a written quote after a security assessment of the business. ' +
       'Office hours are Monday to Friday, 8am to 6pm, and New Wave IT keeps a 24/7 emergency line.',

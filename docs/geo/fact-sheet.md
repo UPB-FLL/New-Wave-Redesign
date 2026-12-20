@@ -144,7 +144,7 @@ commit `00eb73e`.
 | "Transparent billing", "Quarterly business reviews", "Fixed Monthly Fee" | `src/pages/ManagedITServicePage.tsx:13, 40` | |
 | "Warranty & support coverage", "Emergency on-site repair" | `src/pages/ITRepairServicePage.tsx:13` | |
 | "supports offices across Fort Lauderdale and Broward County from 710 NW 5th Ave"; "on-site visits across Broward County and South Florida"; "A technician will reply within one business day" | `src/pages/ITSupportFortLauderdalePage.tsx:18, 58, 63` | |
-| Managed stack logos and names: Microsoft 365, Azure & Entra ID, Google Workspace, SentinelOne "Managed EDR", Huntress, Cloudflare, NinjaOne, ConnectWise | `src/components/TrustBar.tsx` | owner-confirmed, 2026-10-27: tools the team runs, not partnerships. The slide's title reads "Partners and commitments" (no kicker since the 2026-10-27 layout pass) and the logo strip is captioned "Tools we run"; the partner cards (Huntress, Microsoft, Cisco) are unchanged. |
+| Managed stack logos and names: Microsoft 365, Azure & Entra ID, Google Workspace, Huntress, Cloudflare, NinjaOne, ConnectWise | `src/components/TrustBar.tsx` | owner-confirmed, 2026-10-27: tools the team runs, not partnerships. SentinelOne was removed on 2026-12-20 (owner; section 11), from here and from every page's tool list. The slide's title reads "Partners and commitments" (no kicker since the 2026-10-27 layout pass) and the logo strip is captioned "Tools we run"; the partner cards (Huntress, Microsoft, Cisco) are unchanged. |
 | "Business down? Call us 24/7." "A real technician picks up, day or night."; "texts an on-call technician"; "live SuperOps tickets" | `src/pages/SupportPage.tsx:32-39, 89-90`; `SupportChatCard.tsx:157` | SuperOps is connected (CLAUDE.md 2026-10-23); on-call texting depends on Twilio settings "waiting in Vercel". |
 | Legal entity "New Wave IT LLC"; Florida law, Broward County venue; Terms effective August 11, 2026; Privacy and Cookie policies effective October 15, 2026 | `src/pages/TermsAndConditionsPage.tsx:15, 19, 197-237`; `PrivacyPolicyPage.tsx:16`; `CookiePolicyPage.tsx:21` | Legal pages are off-limits for edits; listed as sources only. |
 | "career-ready curriculum shaped by working engineers" (CodeNest) | `src/pages/CodeNestPage.tsx:14`, `CodeNestHero.tsx:21` | A separate programme; owner to say whether it is current. |
@@ -178,7 +178,7 @@ and the schema `foundingDate`.
 | 2026-11-12 | Service area | "yes we serve miami-dade and palm beach": New Wave IT serves Broward, Miami-Dade and Palm Beach counties |
 | 2026-12-20 | Seawall | Seawall is New Wave IT's white-labeled managed security platform, built from two security vendors' products; the page sits under security and lists its features. The vendors are not named on the site or in this public repository (section 12a) |
 | 2026-12-20 | Seawall's package | "Feature list is right": every client gets the six groups as the page lists them; the parts left off the page stay off |
-| 2026-12-20 | SentinelOne beside Seawall | "SentinelOne still runs": the team runs SentinelOne alongside Seawall, so the Cybersecurity page keeps naming both |
+| 2026-12-20 | SentinelOne | "remove sentinel one": SentinelOne is off the site: the "Tools we run" logos and the "Platforms we manage" slide (`TrustBar.tsx`), the Cybersecurity page, and the tool lists on the IT support Fort Lauderdale, Boca Raton, managed IT, managed IT Fort Lauderdale and Miami pages. Seawall carries the endpoint protection the site describes |
 
 ## 12. The South Florida change (2026-11-12)
 

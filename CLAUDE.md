@@ -28,8 +28,14 @@ repository never name them (`docs/geo/fact-sheet.md`, section 12a).
   rewrite, the sitemap; `llms.txt` lists it under Services (its
   `/service-category/` prefix). Pins: 37 prerendered routes, the sitemap list.
 - **Tests**: `src/pages/SeawallPage.test.tsx`.
-- **SentinelOne** still runs beside Seawall (owner, 2026-12-20), so the
-  Cybersecurity page keeps naming both (fact sheet, section 11).
+- **SentinelOne is off the site** (owner, 2026-12-20): the "Tools we run"
+  logos and the "Platforms we manage" slide (`TrustBar.tsx`; the slide's
+  accents re-alternate, 5 logos and 7 tools in `TrustBarLayout.test.tsx`), the
+  Cybersecurity page, and the tool lists on `/it-support-fort-lauderdale`,
+  `/it-support-boca-raton`, `/service-category/managed-it-services`,
+  `/managed-it-services-fort-lauderdale` and `/managed-it-services-miami`;
+  `public/logos/sentinelone.svg` is deleted. Production's CMS had no
+  SentinelOne text. Fact sheet, sections 10 and 11.
 
 ### Groundswell: a TikTok account the owner rejects is never read again (2026-11-17)
 
