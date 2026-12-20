@@ -15,8 +15,9 @@ repository never name them (`docs/geo/fact-sheet.md`, section 12a).
   anywhere; security monitoring and exposure; automated response; compliance
   and risk reporting), each part listed on the products' own pages on
   2026-12-20; six FAQs (also the FAQPage node); no published price, a quote
-  after an assessment, as for the rest of cybersecurity. Parts the owner has
-  not confirmed for the package are left off (fact sheet, section 12a).
+  after an assessment, as for the rest of cybersecurity. The owner confirmed
+  the list for every client on 2026-12-20 ("Feature list is right"); parts
+  not on it stay off until the owner adds them (fact sheet, section 12a).
 - **Trail**: Services › Cybersecurity › Seawall. `itBreadcrumbs` takes an
   optional parent, and `withBreadcrumbs` gives a page nested under a
   `/service-category/` entry its parent's crumb; every other trail is as before.
@@ -27,8 +28,8 @@ repository never name them (`docs/geo/fact-sheet.md`, section 12a).
   rewrite, the sitemap; `llms.txt` lists it under Services (its
   `/service-category/` prefix). Pins: 37 prerendered routes, the sitemap list.
 - **Tests**: `src/pages/SeawallPage.test.tsx`.
-- **Open** (fact sheet, section 13, questions 6 and 7): whether SentinelOne is
-  still run beside Seawall, and which parts every client's package includes.
+- **Open** (fact sheet, section 13, question 6): whether SentinelOne is still
+  run beside Seawall.
 
 ### Groundswell: a TikTok account the owner rejects is never read again (2026-11-17)
 

@@ -177,6 +177,7 @@ and the schema `foundingDate`.
 | 2026-10-27 | `/status` | Make it honest: no real-time, last-checked or uptime figures; each service links to its provider's official status page |
 | 2026-11-12 | Service area | "yes we serve miami-dade and palm beach": New Wave IT serves Broward, Miami-Dade and Palm Beach counties |
 | 2026-12-20 | Seawall | Seawall is New Wave IT's white-labeled managed security platform, built from two security vendors' products; the page sits under security and lists its features. The vendors are not named on the site or in this public repository (section 12a) |
+| 2026-12-20 | Seawall's package | "Feature list is right": every client gets the six groups as the page lists them; the parts left off the page stay off |
 
 ## 12. The South Florida change (2026-11-12)
 
@@ -205,14 +206,15 @@ on 2026-12-20.
 | What | Value | Source | Status |
 |---|---|---|---|
 | What Seawall is | "New Wave IT's managed security platform" | owner, 2026-12-20 | owner-confirmed |
-| Endpoint protection | managed EDR on Windows, macOS and Linux; next-generation antivirus; malicious process behavior; persistent footholds; ransomware canaries; lateral movement; real-time attack disruption | the products' pages, 2026-12-20 | vendor-backed |
-| 24/7 detection and response | a security operations center around the clock; alerts reviewed by an analyst before they reach the client; containment and removal of the foothold; threat hunting; plain-English reports; accounts and cloud services as well as devices | the products' pages, 2026-12-20 | vendor-backed. This "24/7" is the platform's security operations center, not New Wave IT's help desk (question 2 in section 13 stands) |
-| Secure access | zero trust network access; conditional and location-based access; secure web gateway and web filtering; secure DNS; cloud firewall with SSL inspection; no traditional VPN | the products' pages, 2026-12-20 | vendor-backed; whether the client package includes every part is the owner's to confirm (section 13, question 7) |
-| Monitoring and exposure | managed cloud SIEM; anomaly detection and forensic visibility; log retention; exposed ports; unsecured credentials on computers | the products' pages, 2026-12-20 | vendor-backed; package as above |
-| Automated response, compliance | response playbooks with tracking; compliance dashboards and reports, framework and policy documentation, assessments | the products' pages, 2026-12-20 | vendor-backed; package as above. The page keeps the site's rule that an IT provider does not certify compliance |
+| Endpoint protection | managed EDR on Windows, macOS and Linux; next-generation antivirus; malicious process behavior; persistent footholds; ransomware canaries; lateral movement; real-time attack disruption | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20 |
+| 24/7 detection and response | a security operations center around the clock; alerts reviewed by an analyst before they reach the client; containment and removal of the foothold; threat hunting; plain-English reports; accounts and cloud services as well as devices | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20. This "24/7" is the platform's security operations center, not New Wave IT's help desk (question 2 in section 13 stands) |
+| Secure access | zero trust network access; conditional and location-based access; secure web gateway and web filtering; secure DNS; cloud firewall with SSL inspection; no traditional VPN | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20 |
+| Monitoring and exposure | managed cloud SIEM; anomaly detection and forensic visibility; log retention; exposed ports; unsecured credentials on computers | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20 |
+| Automated response, compliance | response playbooks with tracking; compliance dashboards and reports, framework and policy documentation, assessments | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20. The page keeps the site's rule that an IT provider does not certify compliance |
 | Price | no published price; a written quote after a security assessment | as the cybersecurity page (section 5) | site-only, like the rest of cybersecurity |
 
-Left off the page until the owner says the package includes them: identity
+Left off the page (the owner confirmed the list as it stands on 2026-12-20;
+add a part only on the owner's word): identity
 threat detection for Microsoft 365 and Google Workspace, Microsoft 365
 posture management, security awareness training, managed Microsoft Defender,
 office-network microsegmentation and static IP addresses.
@@ -242,6 +244,3 @@ new copy says only what the rows above allow.
 6. **SentinelOne and Seawall**: does the team still run SentinelOne
    (section 10, "Tools we run") now that Seawall carries endpoint protection?
    The cybersecurity page names both.
-7. **Seawall's package** (section 12a): does every client get each part the
-   page lists (the secure access, the SIEM, automated response, compliance
-   reporting), and does it include any of the parts left off the page?
