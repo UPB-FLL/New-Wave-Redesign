@@ -30,7 +30,6 @@ import PreviewBanner from './components/PreviewBanner';
 import FloatingNav from './components/FloatingNav';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import TrustBar from './components/TrustBar';
 import Services from './components/Services';
 import WhyUs from './components/WhyUs';
 import AreasWeServe from './components/AreasWeServe';
@@ -149,7 +148,6 @@ function HomePage() {
     <div className="min-h-screen relative bg-[var(--nw-cloud-white)]">
       <Navbar />
       <Hero />
-      <TrustBar />
       <Services />
       <WhyUs />
       <AreasWeServe />
@@ -257,7 +255,6 @@ export default function App() {
           <Route path="blog" element={<AdminBlogPage />} />
           <Route path="blog/settings" element={<AdminBlogSettings />} />
           <Route path="hero" element={<SectionPage section="hero" />} />
-          <Route path="trustbar" element={<SectionPage section="trustbar" />} />
           <Route path="services" element={<SectionPage section="services" />} />
           <Route path="whyus" element={<SectionPage section="whyus" />} />
           <Route path="about" element={<SectionPage section="about" />} />

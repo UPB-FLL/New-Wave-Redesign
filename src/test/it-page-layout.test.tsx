@@ -143,16 +143,14 @@ describe('New Wave IT page layout', () => {
       services: { headline: 'IT Services Built for Modern Business', section_label: 'What We Do' },
     });
     try {
-      const [{ default: Hero }, { default: TrustBar }, { default: Services }, { default: WhyUs }] = await Promise.all([
+      const [{ default: Hero }, { default: Services }, { default: WhyUs }] = await Promise.all([
         import('../components/Hero'),
-        import('../components/TrustBar'),
         import('../components/Services'),
         import('../components/WhyUs'),
       ]);
       const { container } = render(
         <MemoryRouter>
           <Hero />
-          <TrustBar />
           <Services />
           <WhyUs />
         </MemoryRouter>,
@@ -161,7 +159,6 @@ describe('New Wave IT page layout', () => {
       expect(container.querySelectorAll('h1')).toHaveLength(1);
       expect(container.querySelectorAll('.nw-kicker')).toHaveLength(0);
       expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
-        'Partners and commitments',
         'IT Services Built for Modern Business',
         'Industry solutions',
         "Don't let your IT needs get lost in the current.",

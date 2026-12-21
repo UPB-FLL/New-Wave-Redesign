@@ -89,7 +89,7 @@ describe('where the band is mounted', () => {
 
   it('sits after WhyUs and before the footer on the home page, in the app and in the build render alike', () => {
     const app = composition(read('App.tsx'), 'HomePage');
-    expect(app).toEqual(['Navbar', 'Hero', 'TrustBar', 'Services', 'WhyUs', 'AreasWeServe', 'Footer']);
+    expect(app).toEqual(['Navbar', 'Hero', 'Services', 'WhyUs', 'AreasWeServe', 'Footer']);
     // The static homepage is rendered from HomeBody: a band added to one and not the other
     // would show for a moment and then vanish, or never reach a reader without JavaScript.
     expect(composition(read('lib/prerenderBody.tsx'), 'HomeBody')).toEqual(app);

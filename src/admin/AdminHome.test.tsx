@@ -32,7 +32,7 @@ describe('AdminHome', () => {
     const cards = within(pages).getAllByRole('listitem').filter((li) => li.querySelector('ul'));
     expect(cards).toHaveLength(6);
     expect(await within(cards[0]).findByText('Edited today')).toBeInTheDocument();
-    expect(within(cards[0]).getByRole('link', { name: /Trust bar/ })).toHaveAttribute('href', '/admin/trustbar');
+    expect(within(cards[0]).getByRole('link', { name: /Service cards/ })).toHaveAttribute('href', '/admin/services');
     expect(within(cards[4]).getByText('Edited Sep 1, 2026')).toBeInTheDocument();
     expect(within(cards[5]).getByText('Not edited yet')).toBeInTheDocument();
     expect(await screen.findByText('2 queued, 1 running')).toBeInTheDocument();

@@ -2,6 +2,20 @@
 
 ## Recent Changes
 
+### Homepage trust carousel removed (2026-12-21)
+
+Owner's ask, from a phone screenshot of the homepage: "Remove this whole
+carousel". The carousel under the hero (`TrustBar`: "Partners and
+commitments", its six cards and the "Tools we run" logos, then "Platforms we
+manage") is gone from `HomePage` (`App.tsx`) and `HomeBody`
+(`prerenderBody.tsx`); `src/components/TrustBar.tsx`, its layout test and the
+five `public/logos/*.svg` files it alone used are deleted. Its admin editor
+went with it (the `trustbar` descriptor, route, nav entry and their test
+lines; the two generic list tests in `SectionPage.test.tsx` now use the
+service categories' list). The CMS `trustbar` rows stay in the database,
+unread. The partner claims stay on `/why-us` (`whyus.feature_cards`) and in
+the pages' copy. Fact sheet, sections 6, 10 and 11.
+
 ### Seawall: the managed security platform, under Cybersecurity (2026-12-20)
 
 Owner's ask: build Seawall into the site under security and list its
