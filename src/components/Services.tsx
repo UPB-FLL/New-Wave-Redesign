@@ -6,6 +6,7 @@ import { FadeIn } from './ui/fade-in';
 import { FADE_UP, DURATION, EASE, STAGGER_CONTAINER, revealInitial } from '../lib/animation';
 import { cmsHeadline } from './brand/cmsHeadline';
 import { SectionHeading } from './brand/SectionHeading';
+import { SEAWALL_RATE, seawallPrice, usd } from '../lib/publishedRates';
 
 const iconMap: Record<string, React.ElementType> = {
   Cybersecurity: Shield,
@@ -42,16 +43,18 @@ const defaultCards = [
   { title: 'Network Infrastructure', description: 'Reliable, high-performance networks engineered for uptime and business continuity.', highlights: ['Network design & installation', 'WiFi solutions & optimization', 'VPN & remote access'], accent: '#62BE68' },
 ];
 
+// Managed EDR and the 24/7 SOC are an optional package, Seawall, not part of
+// every plan (owner, 2026-12-21); its price comes from publishedRates.ts.
 const cyberFeatures = [
-  { icon: Lock, label: 'Managed EDR & Antivirus', detail: 'Every endpoint monitored, isolated, and remediated in real time' },
+  { icon: Lock, label: 'Seawall EDR + 24/7 SOC (optional)', detail: `Managed detection, isolation and response, ${seawallPrice()}` },
   { icon: Mail, label: 'Email & Phishing Defense', detail: 'Advanced filtering that stops threats before the inbox' },
   { icon: Eye, label: 'Dark Web Monitoring', detail: 'Instant alerts when company credentials surface online' },
   { icon: GraduationCap, label: 'Security Awareness Training', detail: 'Ongoing phishing simulations that turn your team into defenders' },
 ];
 
 const cyberStats = [
-  { value: '24/7', label: 'SOC monitoring' },
-  { value: 'EDR', label: 'on every endpoint' },
+  { value: 'Optional', label: 'EDR + 24/7 SOC' },
+  { value: usd(SEAWALL_RATE.dollars), label: 'per endpoint / month' },
   { value: 'Huntress', label: 'partner' },
 ];
 
@@ -123,7 +126,7 @@ function BeamConnection() {
         </svg>
       </div>
 
-      {/* New Wave SOC node */}
+      {/* Seawall SOC node */}
       <div className="flex flex-col items-center gap-1.5 shrink-0">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
@@ -132,7 +135,7 @@ function BeamConnection() {
           <Shield size={18} style={{ color: '#62BE68' }} />
         </div>
         <span className="text-[10px] font-medium text-center" style={{ color: 'rgba(224,242,241,0.6)' }}>
-          New Wave SOC
+          Seawall SOC
         </span>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { DollarSign, Globe, Headphones, MapPin, Monitor, Shield } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { PUBLISHED_RATES, ratesSentence, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -84,7 +84,7 @@ const page: ServiceCategoryPageData = {
     { icon: Globe, title: 'Remote support', description: 'Secure remote assistance for the problems that can be fixed without a visit.' },
     { icon: MapPin, title: 'On-site visits', description: 'A technician comes to the office when a problem needs hands on the hardware.' },
     { icon: Monitor, title: 'Devices and repair', description: 'Laptops, desktops, and servers diagnosed, repaired, upgraded, or replaced.' },
-    { icon: Shield, title: 'Security basics', description: 'Endpoint protection, patching and email filtering on the devices New Wave IT supports.' },
+    { icon: Shield, title: 'Security basics', description: `Endpoint protection, patching and email filtering on the devices New Wave IT supports. ${seawallOptionSentence()}` },
   ],
   sections: [
     {

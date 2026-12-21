@@ -11,7 +11,7 @@ import { PAGE_JSONLD_ELEMENT_ID } from '../lib/pageMeta';
 import { renderItBody, renderItPage } from '../lib/prerenderBody';
 import { renderRouteHtml } from '../lib/prerenderHead';
 import type { PricingUnit } from '../lib/pricingUnits';
-import { ratesSentence } from '../lib/publishedRates';
+import { ratesSentence, SEAWALL_RATE, seawallPrice, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 
 // The rows PostgREST returned on 2026-11-12, as stored: "Employees " keeps its stray space.
@@ -62,11 +62,13 @@ describe('/pricing in the build-time render, with the price list', () => {
 
   it('lists every unit with its monthly price in a table inside <main>, above the quote builder', () => {
     const body = main(html);
-    expect(body.match(/<table\b/g)).toHaveLength(1);
-    expect(body).toMatch(/<caption[^>]*>[^<]*monthly rates in US dollars/);
-    expect(body.match(/<th scope="col"/g)).toHaveLength(3);
-    expect(body.match(/<th scope="row"/g)).toHaveLength(PRICE_LIST.length);
-    expect(cells(body)).toEqual([
+    // The price list, then the optional Seawall package (its own table, priced from SEAWALL_RATE).
+    expect(body.match(/<table\b/g)).toHaveLength(2);
+    const rates = body.slice(body.indexOf('<table'), body.indexOf('</table>') + '</table>'.length);
+    expect(rates).toMatch(/<caption[^>]*>[^<]*monthly rates in US dollars/);
+    expect(rates.match(/<th scope="col"/g)).toHaveLength(3);
+    expect(rates.match(/<th scope="row"/g)).toHaveLength(PRICE_LIST.length);
+    expect(cells(rates)).toEqual([
       ['Employees', 'Cost per employee/user account', '$5'],
       ['Server', 'Managed Server', '$175'],
       ['Computers', 'Cost per computer/device', '$105'],
@@ -76,6 +78,15 @@ describe('/pricing in the build-time render, with the price list', () => {
     ]);
     expect(body.indexOf('<table')).toBeLessThan(body.indexOf('Select your options'));
     expect(body.indexOf('Select your options')).toBeGreaterThan(-1);
+  });
+
+  it('shows the optional Seawall package after the price list, with its own price, before the quote builder', () => {
+    const body = decoded(main(html));
+    const at = body.indexOf('Optional: managed EDR and a 24/7 SOC');
+    expect(at).toBeGreaterThan(body.indexOf('</table>'));
+    expect(at).toBeLessThan(body.indexOf('Select your options'));
+    expect(cells(body.slice(at))[0]).toEqual(['Seawall: managed EDR and 24/7 SOC', 'Endpoint (computer or server)', usd(SEAWALL_RATE.dollars)]);
+    expect(body).toContain(`Seawall, at ${seawallPrice()}`);
   });
 
   it('asks the buyer’s question in an h2 and answers it in the paragraph under it', () => {
@@ -125,12 +136,12 @@ describe('/pricing in the build-time render, with the price list', () => {
     expect(JSON.stringify(page.jsonLd)).not.toMatch(/AggregateRating|Review|"Product"/);
   });
 
-  it('shows seven questions after the builder and before the contact form, and marks up exactly those', () => {
+  it('shows eight questions after the builder and before the contact form, and marks up exactly those', () => {
     const body = main(html);
     expect(body.indexOf('Tell us about your organization')).toBeLessThan(body.indexOf('>Pricing questions</h2>'));
     expect(body.indexOf('>Pricing questions</h2>')).toBeLessThan(body.indexOf('data-contact-section'));
     const shown = shownFaq(html);
-    expect(shown).toHaveLength(7);
+    expect(shown).toHaveLength(8);
     expect(markedFaq(page.jsonLd)).toEqual(shown);
     for (const [question, answer] of shown) {
       expect(question.endsWith('?'), question).toBe(true);
@@ -160,9 +171,10 @@ describe('/pricing in the build-time render, with the price list', () => {
     expect(body).toContain(QUESTION);
     expect(body).not.toContain('published monthly rates are');
     expect(body).not.toContain('$105 per computer');
-    // The questions that state a rate go with the prose sentence; the rest stay, and the markup follows.
-    expect(shownFaq(next.bodyHtml)).toHaveLength(4);
-    expect(JSON.stringify(shownFaq(next.bodyHtml))).not.toMatch(/\$\d/);
+    // The questions that state a list rate go with the prose sentence; the rest stay, Seawall's own
+    // price included (it is not a list rate), and the markup follows.
+    expect(shownFaq(next.bodyHtml)).toHaveLength(5);
+    expect(JSON.stringify(shownFaq(next.bodyHtml)).match(/\$\d+/g)).toEqual([usd(SEAWALL_RATE.dollars)]);
     expect(markedFaq(next.jsonLd)).toEqual(shownFaq(next.bodyHtml));
     expect(cells(body)[2]).toEqual(['Computers', 'Cost per computer/device', '$110']);
     const offers = (next.jsonLd as Node[])[0].itemListElement as Node[];

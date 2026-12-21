@@ -15,7 +15,7 @@
 // service too (itBreadcrumbs).
 
 import { DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, SITE_URL, type Crumb, type PageMetaOptions } from './pageMeta';
-import { PUBLISHED_RATES, usd } from './publishedRates';
+import { PUBLISHED_RATES, SEAWALL_RATE, usd } from './publishedRates';
 import { SERVICE_GUIDE_SUMMARIES, serviceGuideMeta, serviceGuidePath } from './serviceGuides';
 
 type StaticPageMeta = Omit<PageMetaOptions, 'jsonLd'>;
@@ -147,14 +147,14 @@ export const IT_PAGE_META = withBreadcrumbs({
   },
   '/service-category/cybersecurity': {
     title: 'Cybersecurity Services Fort Lauderdale — SOC & Compliance',
-    description: 'Enterprise cybersecurity for South Florida businesses: 24/7 SOC monitoring, endpoint protection, SIEM, penetration testing, and HIPAA/SOC 2 compliance.',
+    description: 'Cybersecurity for South Florida businesses: endpoint protection, SIEM, penetration testing, HIPAA/SOC 2 work, and optional managed EDR and a 24/7 SOC.',
     keywords: 'cybersecurity Fort Lauderdale, managed security services South Florida, threat detection Fort Lauderdale, SOC monitoring, SIEM, penetration testing South Florida, endpoint protection, HIPAA compliance IT, cybersecurity company Fort Lauderdale',
     canonical: 'https://www.newwaveitfl.com/service-category/cybersecurity',
     crumb: 'Cybersecurity',
   },
   '/service-category/cybersecurity/seawall': {
     title: 'Seawall Managed Security Platform — EDR, SOC & Zero Trust',
-    description: "Seawall, New Wave IT's managed security platform: endpoint detection and response, a 24/7 SOC, zero trust secure access, SIEM and compliance reports.",
+    description: `Seawall, New Wave IT's optional managed security package at ${usd(SEAWALL_RATE.dollars)} per ${SEAWALL_RATE.per} a month: managed EDR, a 24/7 SOC, zero trust access and SIEM.`,
     keywords: 'Seawall, Seawall security, managed security platform, managed EDR, 24/7 SOC, zero trust network access, SASE, SIEM, managed detection and response South Florida, cybersecurity Fort Lauderdale',
     canonical: 'https://www.newwaveitfl.com/service-category/cybersecurity/seawall',
     crumb: 'Seawall',

@@ -1,6 +1,6 @@
 import { BarChart3, DollarSign, HardDrive, Headphones, Monitor, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { PUBLISHED_RATES, ratesSentence, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -97,7 +97,7 @@ const page: ServiceCategoryPageData = {
   featureCards: [
     { icon: Monitor, title: 'Monitoring and maintenance', description: 'Computers, servers and the network are watched remotely and kept maintained.' },
     { icon: RefreshCw, title: 'Patching', description: 'Operating system and software updates are applied remotely, not left to each employee.' },
-    { icon: ShieldCheck, title: 'Endpoint protection', description: 'Software that guards against malicious programs runs on each managed computer and server.' },
+    { icon: ShieldCheck, title: 'Endpoint protection', description: `Software that guards against malicious programs runs on each managed computer and server. ${seawallOptionSentence()}` },
     { icon: HardDrive, title: 'Backups and recovery', description: 'Backups are managed, and a recovery plan sets out how data and systems are brought back.' },
     { icon: Headphones, title: 'Help desk', description: 'One place for every employee to take a password, printer or laptop problem.' },
     { icon: BarChart3, title: 'Reporting and planning', description: 'Reports show support activity, trends and investment needs, with quarterly business reviews and a technology roadmap.' },

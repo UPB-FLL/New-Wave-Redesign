@@ -3,7 +3,7 @@
 // answer, the table and the quote builder from one read, with the same Offer
 // nodes the raw HTML carried.
 
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { MemoryRouter } from 'react-router-dom';
@@ -13,6 +13,7 @@ import { PAGE_JSONLD_ELEMENT_ID } from '../lib/pageMeta';
 import { renderItPage } from '../lib/prerenderBody';
 import { renderRouteHtml } from '../lib/prerenderHead';
 import type { PricingUnit } from '../lib/pricingUnits';
+import { SEAWALL_INCLUDES, SEAWALL_RATE, seawallPrice, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 
 const db = vi.hoisted(() => ({ order: vi.fn() }));
@@ -98,7 +99,9 @@ describe('PricingPage', () => {
     expect(screen.queryByText('Select your options')).toBeNull();
     // The questions that state no rate are there from the first render, marked up alone.
     expect(shownFaq(container)).toHaveLength(4);
+    // No price at all, the optional Seawall package's included: it comes with the list.
     expect(container.querySelector('main')?.textContent).not.toMatch(/\$\d/);
+    expect(container.textContent).not.toContain(usd(SEAWALL_RATE.dollars));
     expect(types(runtimeNodes())).toEqual(['FAQPage']);
     expect(markedFaq(runtimeNodes())).toEqual(shownFaq(container));
     await finish({ data: [], error: null });
@@ -114,7 +117,7 @@ describe('PricingPage', () => {
     expect(question?.textContent).toBe('How much do managed IT services cost?');
     expect(question?.nextElementSibling?.tagName).toBe('P');
     expect(question?.nextElementSibling?.textContent).toMatch(/\$105 per computer or device, \$5 per employee or user account/);
-    expect([...main.querySelectorAll('tbody tr')].map((tr) => [tr.children[0].textContent, tr.children[2].textContent])).toEqual([
+    expect([...main.querySelector('table')!.querySelectorAll('tbody tr')].map((tr) => [tr.children[0].textContent, tr.children[2].textContent])).toEqual([
       ['Employees', '$5'],
       ['Server', '$175'],
       ['Computers', '$105'],
@@ -127,11 +130,20 @@ describe('PricingPage', () => {
     expect(main.querySelector('table')!.compareDocumentPosition(builder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Increase Employees quantity' })).toBeInTheDocument();
     expect(screen.queryByText(NOT_CONFIGURED)).toBeNull();
-    // The questions follow the builder and come before the contact form; seven with the rates on the page.
+    // Seawall, the optional EDR and 24/7 SOC package, follows the rates with its own price, before the builder.
+    const seawall = screen.getByRole('heading', { level: 2, name: 'Optional: managed EDR and a 24/7 SOC' }).closest('section') as HTMLElement;
+    expect(main.querySelector('table')!.compareDocumentPosition(seawall) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(seawall.compareDocumentPosition(builder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(seawall.textContent).toContain(`Seawall, at ${seawallPrice()}`);
+    expect(within(seawall).getByRole('cell', { name: 'Endpoint (computer or server)' })).toBeInTheDocument();
+    for (const item of SEAWALL_INCLUDES) expect(within(seawall).getByText(item)).toBeInTheDocument();
+    expect(within(seawall).getByRole('link', { name: 'See every Seawall feature' })).toHaveAttribute('href', '/service-category/cybersecurity/seawall');
+    // The questions follow the builder and come before the contact form; eight with the rates on the page.
     const faqTitle = screen.getByRole('heading', { name: 'Pricing questions' });
     expect(builder.compareDocumentPosition(faqTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(faqTitle.compareDocumentPosition(main.querySelector('[data-contact-section]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(shownFaq(container)).toHaveLength(7);
+    expect(shownFaq(container)).toHaveLength(8);
+    expect(shownFaq(container).find(([question]) => question === 'Are managed EDR and a 24/7 SOC included in the monthly rates?')?.[1]).toContain(seawallPrice());
     expect(types(runtimeNodes())).toEqual(['OfferCatalog', 'FAQPage']);
     expect(markedFaq(runtimeNodes())).toEqual(shownFaq(container));
     expect(shownFaq(container)[0][1]).toMatch(/\$105 per computer or device, \$5 per employee or user account and \$175 per managed server/);
@@ -217,8 +229,9 @@ describe('PricingPage', () => {
     expect(question?.nextElementSibling).toBeNull();
     expect(container.querySelector('main table')?.textContent).toContain('$115');
     expect(container.querySelector('main')?.textContent).not.toContain('$105 per computer');
-    expect(shownFaq(container)).toHaveLength(4);
-    expect(JSON.stringify(shownFaq(container))).not.toMatch(/\$\d/);
+    // No question states a list rate; Seawall's is its own (SEAWALL_RATE).
+    expect(shownFaq(container)).toHaveLength(5);
+    expect(JSON.stringify(shownFaq(container)).match(/\$\d+/g)).toEqual([usd(SEAWALL_RATE.dollars)]);
     expect(types(runtimeNodes())).toEqual(['OfferCatalog', 'FAQPage']);
     expect(markedFaq(runtimeNodes())).toEqual(shownFaq(container));
   });

@@ -1,6 +1,6 @@
 import { BarChart3, Lock, Monitor, TrendingUp } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { PUBLISHED_RATES, ratesSentence, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -62,7 +62,7 @@ const service: ServiceCategoryPageData = {
   featureDescription: 'A practical operating model that covers daily maintenance, protection, and long-term technology planning.',
   featureCards: [
     { icon: Monitor, title: 'Daily Operations', description: 'Monitoring, patching, routine maintenance, and user support keep daily technology work organized.' },
-    { icon: Lock, title: 'Protection & Recovery', description: 'Backup management, recovery planning, and security controls help support business continuity.' },
+    { icon: Lock, title: 'Protection & Recovery', description: `Backup management, recovery planning, and security controls help support business continuity. ${seawallOptionSentence()}` },
     { icon: BarChart3, title: 'Visibility & Reporting', description: 'Useful reports turn support activity, trends, and investment needs into information leaders can act on.' },
   ],
   sections: [
