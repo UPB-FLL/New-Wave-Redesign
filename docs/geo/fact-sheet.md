@@ -180,6 +180,7 @@ and the schema `foundingDate`.
 | 2026-12-20 | Seawall's package | "Feature list is right": every client gets the six groups as the page lists them; the parts left off the page stay off |
 | 2026-12-20 | SentinelOne | "remove sentinel one": SentinelOne is off the site: the "Tools we run" logos and the "Platforms we manage" slide (`TrustBar.tsx`), the Cybersecurity page, and the tool lists on the IT support Fort Lauderdale, Boca Raton, managed IT, managed IT Fort Lauderdale and Miami pages. Seawall carries the endpoint protection the site describes |
 | 2026-12-21 | Homepage carousel | "Remove this whole carousel": the trust carousel under the hero is gone (its "Partners and commitments" slide with the partner, pricing, local-team and "24/7 Support, Always available" cards and the "Tools we run" logos, and its "Platforms we manage" slide), with its admin editor and logo files. The partner claims stay on `/why-us` and in the pages' copy; the CMS `trustbar` rows stay, unread |
+| 2026-12-21 | Legal section | "Update it and publish now": the `/legal` service agreement set (MSA, five service attachments, Schedule of Services, DPA, Service Level Objectives, Schedule of Third-Party Services) is published ahead of the attorney's review; its open review points are in `docs/legal-service-agreements-2026-10-15.md`. "Remove response times": the Service Level Objectives state how each priority is handled and no response or resolution time (Q6 holds) |
 
 ## 12. The South Florida change (2026-11-12)
 

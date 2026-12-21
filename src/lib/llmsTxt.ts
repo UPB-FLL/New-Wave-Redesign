@@ -210,6 +210,9 @@ const COMPANY_PATHS: readonly string[] = ['/about', '/why-us', '/pricing', '/con
 const LEGAL_PATHS: readonly string[] = ['/privacy-policy', '/terms-and-conditions', '/cookie-policy'];
 /** Optional reading: the provider status links, then the legal pages. */
 const OPTIONAL_PATHS: readonly string[] = ['/status', ...LEGAL_PATHS];
+/** The legal section (the hub and the service agreement set) is optional reading too. */
+const LEGAL_SECTION = '/legal';
+const isLegalSection = (path: string) => path === LEGAL_SECTION || path.startsWith(`${LEGAL_SECTION}/`);
 /** The services overview and the threat centre; every /service-category/ page joins them. */
 const SERVICE_PATHS: readonly string[] = ['/services', '/cybersecurity'];
 const SERVICE_CATEGORY_PREFIX = '/service-category/';
@@ -235,7 +238,7 @@ function servicePart(slug: string, placeSlugs: readonly string[]): string | null
  * 1. /groundswell and /codenest are left out.
  * 2. /services, /cybersecurity and every /service-category/ page: Services.
  * 3. /l/ pages: Guides.
- * 4. /status and the legal pages: Optional.
+ * 4. /status, the legal pages and the /legal section: Optional.
  * 5. About, why us, pricing, contact, support and the blog: Company.
  * 6. Any other one-segment route is a local landing page (Service areas) when
  *    its path names a place: it holds, as whole words, a place from `places`
@@ -253,7 +256,7 @@ export function llmsSectionsFor(paths: readonly string[], places: readonly strin
     if (OMITTED_PATHS.includes(path)) continue;
     if (SERVICE_PATHS.includes(path) || path.startsWith(SERVICE_CATEGORY_PREFIX)) sections.set(path, 'services');
     else if (path.startsWith(GUIDE_PREFIX)) sections.set(path, 'guides');
-    else if (OPTIONAL_PATHS.includes(path)) sections.set(path, 'optional');
+    else if (OPTIONAL_PATHS.includes(path) || isLegalSection(path)) sections.set(path, 'optional');
     else if (COMPANY_PATHS.includes(path)) sections.set(path, 'company');
     else if (/^\/[^/]+$/.test(path)) candidates.push(path);
     else sections.set(path, 'company');
