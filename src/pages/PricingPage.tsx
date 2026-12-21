@@ -9,7 +9,8 @@ import { PublishedRates } from '../components/pricing/PublishedRates';
 import { useContent } from '../lib/useContent';
 import { priceListJsonLd } from '../lib/pricingSchema';
 import { usePricingUnits } from '../lib/pricingUnits';
-import { PUBLISHED_RATES, ratesDiffer, usd, type RateKey } from '../lib/publishedRates';
+import { PUBLISHED_RATES, ratesDiffer, seawallPrice, usd, type RateKey } from '../lib/publishedRates';
+import { SeawallPackage } from '../components/pricing/SeawallPackage';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { faqPageNode, type FaqItem } from '../lib/structuredData';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -78,7 +79,16 @@ const QUOTE_FAQS: FaqItem[] = [
   },
 ];
 
-const ALL_FAQS: FaqItem[] = [...RATE_FAQS, ...QUOTE_FAQS];
+// Seawall's price is SEAWALL_RATE, not a pricing_units row, so it does not wait
+// on the rates agreeing; like every price here, it shows once the list is read.
+const SEAWALL_FAQS: FaqItem[] = [
+  {
+    question: 'Are managed EDR and a 24/7 SOC included in the monthly rates?',
+    answer:
+      "No. Managed endpoint detection and response (EDR) and a 24/7 security operations center (SOC) are not part of New Wave IT's published monthly rates. " +
+      `They are an optional package, Seawall, at ${seawallPrice()}, where each protected computer or server is an endpoint.`,
+  },
+];
 
 export default function PricingPage() {
   // The build seeds the price list, so the static HTML carries the table and
@@ -86,7 +96,10 @@ export default function PricingPage() {
   const { units } = usePricingUnits();
   // A rate in a sentence must be the rate in the table: without the price
   // list, or with a price the constant has not followed, the rate questions go.
-  const faqs = useMemo(() => (units.length > 0 && ratesDiffer(units).length === 0 ? ALL_FAQS : QUOTE_FAQS), [units]);
+  const faqs = useMemo(
+    () => (units.length > 0 ? [...(ratesDiffer(units).length === 0 ? RATE_FAQS : []), ...SEAWALL_FAQS, ...QUOTE_FAQS] : QUOTE_FAQS),
+    [units],
+  );
   // Memoised: usePageMeta rewrites the JSON-LD block whenever the object changes.
   // The FAQPage is the questions shown; the offers come first when there is a price list.
   const jsonLd = useMemo(() => {
@@ -120,6 +133,7 @@ export default function PricingPage() {
       />
       <main>
         <PublishedRates units={units} />
+        {units.length > 0 && <SeawallPackage />}
         <section className="relative z-10 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl">

@@ -2,6 +2,39 @@
 
 ## Recent Changes
 
+### Seawall is optional: managed EDR and the 24/7 SOC at $40 per endpoint (2026-12-21)
+
+Owner's ask: "have Seawall as an option vs on every endpoint, and have SOC
+and EDR as optional packages with the cost we used for [the client's] MSA". That
+agreement (Addendum A, sent 2026-12-18) prices Seawall at $40 per endpoint
+per month and says the base plan's monitoring and antivirus include neither
+EDR nor a SOC. The client's name stays out of the site and the docs.
+
+- **One source**: `SEAWALL_RATE`, `seawallPrice()` ("$40 per endpoint per
+  month"), `seawallOptionSentence()` and `SEAWALL_INCLUDES` (A.1's five
+  parts) in `src/lib/publishedRates.ts`. Not a `pricing_units` row, so
+  `ratesDiffer()` does not check it and the quote builder does not list it.
+  A test forbids a `$40` literal anywhere else in `src`.
+- **Pages**: the homepage's cybersecurity card ("Seawall EDR + 24/7 SOC
+  (optional)", stats "Optional" / "$40 per endpoint / month" / Huntress, the
+  diagram's "Seawall SOC"); the Seawall page (hero, overview, a highlight,
+  three FAQs, the meta description, a monthly Offer on its Service node via
+  `servicePageJsonLd`'s new `offer`); the Cybersecurity page (overview,
+  highlight, price FAQ, Seawall link, Service and meta descriptions); the
+  `/cybersecurity` hero and two of its service cards; the managed IT,
+  Fort Lauderdale, Miami and IT support Fort Lauderdale pages add
+  `seawallOptionSentence()` where they list endpoint protection.
+- **/pricing**: `SeawallPackage` (a one-row table, the five parts, a link to
+  the Seawall page) after the price table, and the question "Are managed
+  EDR and a 24/7 SOC included in the monthly rates?". Both show only with
+  the price list, as every price on that page does.
+- **Not stated** (ask the owner first): the agreement's all-endpoints rule
+  and its 5% yearly increase.
+- **Tests**: the "Seawall as an optional package" cases in
+  `SeawallPage.test.tsx` (no "every endpoint" claim, the one price source,
+  each page), the package and question in `PricingPage.test.tsx` and
+  `PricingPage.prerender.test.tsx`, the card in `HomeOriginalSections.test.tsx`.
+
 ### Legal section: the service agreement set, published (2026-12-21)
 
 Owner's ask: merge #96 (2026-10-15), then "Update it and publish now" with

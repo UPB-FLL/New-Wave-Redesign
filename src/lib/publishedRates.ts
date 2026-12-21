@@ -44,6 +44,37 @@ export function usd(dollars: number): string {
 }
 
 /**
+ * Seawall, the optional security package: managed endpoint detection and
+ * response (EDR) and a 24/7 security operations center (SOC), per endpoint
+ * (each protected computer or server), per month. Neither comes with the
+ * monthly rates above; a client adds them with Seawall. The rate is the one in
+ * the owner's current managed services agreement (Addendum A, sent to a client
+ * on 2026-12-18; owner, 2026-12-21: "have SOC and EDR as optional packages").
+ * It is not a pricing_units row, so ratesDiffer() does not check it and the
+ * quote builder does not list it.
+ */
+export const SEAWALL_RATE = { dollars: 40, per: 'endpoint' } as const;
+
+/** "$40 per endpoint per month". */
+export function seawallPrice(): string {
+  return `${usd(SEAWALL_RATE.dollars)} per ${SEAWALL_RATE.per} per month`;
+}
+
+/** The sentence a managed IT page adds where it lists endpoint protection. */
+export function seawallOptionSentence(): string {
+  return `Managed EDR and a 24/7 SOC are optional, with Seawall at ${seawallPrice()}.`;
+}
+
+/** What the package includes, from Addendum A (A.1) of that agreement. */
+export const SEAWALL_INCLUDES: readonly string[] = [
+  'Managed endpoint detection and response (EDR)',
+  '24/7 security operations center (SOC) monitoring, with human-led threat hunting and investigation',
+  'Containment, such as isolating an affected device from the network, and remediation guidance',
+  'Secure network access: encrypted connections, DNS and web filtering, and zero trust access controls',
+  'A monthly security summary',
+];
+
+/**
  * The rates in one sentence, each with its unit. It states monthly rates per
  * unit, never a total, so it is true for a business of any size.
  */

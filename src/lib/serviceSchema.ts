@@ -16,6 +16,8 @@ export type ServicePageSchemaInput = {
   areaServed: readonly ServiceArea[];
   /** The questions the page shows: the same list it renders. */
   faqs?: readonly FaqItem[];
+  /** A published monthly price for one unit, e.g. Seawall's per endpoint: written as the Service's Offer. */
+  offer?: { price: number; unitText: string };
 };
 
 /**
@@ -23,7 +25,7 @@ export type ServicePageSchemaInput = {
  * FAQPage when the page shows questions. The Service keeps the keys the
  * service pages already write by hand, with areaServed as a list.
  */
-export function servicePageJsonLd({ path, name, description, serviceType, areaServed, faqs }: ServicePageSchemaInput): Record<string, unknown>[] {
+export function servicePageJsonLd({ path, name, description, serviceType, areaServed, faqs, offer }: ServicePageSchemaInput): Record<string, unknown>[] {
   const nodes: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
@@ -34,6 +36,25 @@ export function servicePageJsonLd({ path, name, description, serviceType, areaSe
       areaServed: areaServed.map((area) => ({ '@type': area['@type'], name: area.name })),
       serviceType,
       url: `${SITE_URL}${path}`,
+      // Shaped like the price list's Offers (pricingSchema.ts): a monthly price for one unit.
+      ...(offer
+        ? {
+            offers: {
+              '@type': 'Offer',
+              price: offer.price,
+              priceCurrency: 'USD',
+              priceSpecification: {
+                '@type': 'UnitPriceSpecification',
+                price: offer.price,
+                priceCurrency: 'USD',
+                unitCode: 'MON',
+                unitText: 'per month',
+                referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitText: offer.unitText },
+              },
+              seller: { '@id': BUSINESS_ID },
+            },
+          }
+        : {}),
     },
   ];
   if (faqs?.length) nodes.push(faqPageNode(faqs));

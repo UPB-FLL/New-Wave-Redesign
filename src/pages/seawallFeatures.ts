@@ -11,7 +11,7 @@ export const SEAWALL_FEATURES: ServicePageCard[] = [
   {
     icon: Laptop,
     title: 'Endpoint protection',
-    description: 'Detection and response on every Windows, macOS and Linux computer and server, with next-generation antivirus.',
+    description: 'Detection and response on each Windows, macOS and Linux computer and server enrolled in Seawall, with next-generation antivirus.',
     items: [
       'Managed endpoint detection and response (EDR)',
       'Next-generation antivirus with behavioral analytics',

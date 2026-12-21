@@ -1,5 +1,6 @@
 import { AlertTriangle, BarChart3, Eye, Lock, Shield, Users } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
+import { seawallPrice } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -26,7 +27,9 @@ const faqs: FaqItem[] = [
   {
     question: 'How much do cybersecurity services cost?',
     answer:
-      "New Wave IT does not publish one price for cybersecurity by itself. Cybersecurity is priced in a written quote after a security assessment of the business. New Wave IT's published monthly rates are listed on the pricing page.",
+      "New Wave IT does not publish one price for cybersecurity as a whole: assessments, testing and compliance work are priced in a written quote after a security assessment of the business. " +
+      `Managed endpoint detection and response (EDR) and a 24/7 security operations center (SOC) are an optional package, Seawall, at ${seawallPrice()}. ` +
+      "New Wave IT's published monthly rates are listed on the pricing page.",
   },
   {
     question: 'Which areas does New Wave IT serve, and is cybersecurity work done remotely or on site?',
@@ -59,11 +62,11 @@ const service: ServiceCategoryPageData = {
     `New Wave IT is a managed IT services provider (MSP) founded in 2022, with a staffed office at ${OFFICE_ADDRESS}. ` +
       'From that office it provides cybersecurity services to businesses in Broward, Miami-Dade and Palm Beach counties by remote support and on-site visits. ' +
       'The tools its team runs include Huntress, and New Wave IT is a Huntress partner. ' +
-      "Endpoint protection and around-the-clock monitoring run on Seawall, New Wave IT's managed security platform. " +
-      'Cybersecurity has no single published price: it is priced in a written quote after a security assessment of the business. ' +
+      `Managed endpoint detection and response and a 24/7 security operations center are optional: a client adds them with Seawall, New Wave IT's managed security platform, at ${seawallPrice()}. ` +
+      'The rest of cybersecurity has no single published price: it is priced in a written quote after a security assessment of the business. ' +
       'Office hours are Monday to Friday, 8am to 6pm, and New Wave IT keeps a 24/7 emergency line.',
   ],
-  highlights: ['24/7 SOC monitoring', 'Zero-trust architecture', 'Advanced threat detection & behavioral analysis', 'Comprehensive vulnerability assessment & penetration testing', 'Regulatory compliance management', 'Incident response & forensic investigation', 'Employee security awareness training', 'Multi-layer endpoint & network protection'],
+  highlights: ['24/7 SOC monitoring with Seawall (optional)', 'Zero-trust architecture', 'Advanced threat detection & behavioral analysis', 'Comprehensive vulnerability assessment & penetration testing', 'Regulatory compliance management', 'Incident response & forensic investigation', 'Employee security awareness training', 'Multi-layer endpoint & network protection'],
   seoLink: '/l/cybersecurity-guide',
   assessmentLabel: 'Schedule a security assessment',
   featureTitle: 'Security framework',
@@ -104,7 +107,7 @@ const service: ServiceCategoryPageData = {
   ],
   faqs,
   relatedLinks: [
-    { label: 'Seawall managed security platform', href: '/service-category/cybersecurity/seawall', description: 'Endpoint detection and response, 24/7 monitoring, secure access, SIEM and compliance reporting, and every feature listed.' },
+    { label: 'Seawall managed security platform', href: '/service-category/cybersecurity/seawall', description: `The optional EDR and 24/7 SOC package, ${seawallPrice()}, with every feature listed.` },
     { label: 'South Florida service areas', href: '/managed-it-services-south-florida', description: 'The three counties New Wave IT serves and the page for each area.' },
     { label: 'Managed IT services in Fort Lauderdale', href: '/managed-it-services-fort-lauderdale', description: 'Monitoring, patching, backup and endpoint protection for Fort Lauderdale and Broward County businesses.' },
     { label: 'Pricing', href: '/pricing', description: "New Wave IT's published monthly rates and a quote builder." },
@@ -119,7 +122,7 @@ const service: ServiceCategoryPageData = {
 const jsonLd = servicePageJsonLd({
   path: PATH,
   name: 'Cybersecurity Services',
-  description: 'Enterprise-grade cybersecurity for South Florida businesses including 24/7 SOC monitoring, endpoint protection, SIEM, penetration testing, and compliance management.',
+  description: 'Enterprise-grade cybersecurity for South Florida businesses including endpoint protection, SIEM, penetration testing, compliance management, and an optional managed EDR and 24/7 SOC package (Seawall).',
   serviceType: 'Cybersecurity',
   areaServed: [
     { '@type': 'City', name: 'Fort Lauderdale' },

@@ -1,6 +1,6 @@
 import { BarChart3, DollarSign, HardDrive, Headphones, Monitor, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { PUBLISHED_RATES, ratesSentence, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -93,7 +93,7 @@ const page: ServiceCategoryPageData = {
   featureCards: [
     { icon: Monitor, title: 'Monitoring and maintenance', description: 'Devices, servers and the network are watched and maintained so issues are found early.' },
     { icon: RefreshCw, title: 'Patch management', description: 'Updates and security patches are applied for you instead of waiting on each user.' },
-    { icon: ShieldCheck, title: 'Endpoint protection', description: 'Endpoint protection on the computers and servers under management.' },
+    { icon: ShieldCheck, title: 'Endpoint protection', description: `Endpoint protection on the computers and servers under management. ${seawallOptionSentence()}` },
     { icon: HardDrive, title: 'Backup and recovery', description: 'Managed backups, with a recovery plan for getting data and systems back.' },
     { icon: Headphones, title: 'Help desk', description: 'Every user can turn to the help desk with day-to-day problems.' },
     { icon: BarChart3, title: 'Planning', description: 'Regular reviews of what to upgrade, replace or budget for next.' },
