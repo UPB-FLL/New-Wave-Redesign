@@ -75,7 +75,7 @@ const page: ServiceCategoryPageData = {
     'Service reaches businesses in Fort Lauderdale and the rest of Broward County by remote support and on-site visits, and New Wave IT serves Miami-Dade and Palm Beach counties from the same office. ' +
     `Managed IT is priced at a flat monthly amount built from published per-unit rates, such as ${rate('computer')} per month, and no long-term contract is required.`,
   overviewBody: [
-    'New Wave IT is a Microsoft, Cisco and Huntress partner. The tools its team runs include Microsoft 365, Huntress, NinjaOne, ConnectWise and Cloudflare. The work is done by certified engineers, and each client has a dedicated account manager.',
+    'New Wave IT is a Microsoft and Cisco partner. The tools its team runs include Microsoft 365, NinjaOne, ConnectWise and Cloudflare. The work is done by certified engineers, and each client has a dedicated account manager.',
   ],
   highlights: [
     'Staffed office in Fort Lauderdale',

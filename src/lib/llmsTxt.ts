@@ -19,7 +19,7 @@ export const LLMS_FULL_FILE = 'llms-full.txt';
  * section 6, owner-confirmed). The schema carries no partner list, so this is
  * the one fact the file keeps for itself.
  */
-export const LLMS_PARTNERS = ['Huntress', 'Microsoft', 'Cisco'] as const;
+export const LLMS_PARTNERS = ['Microsoft', 'Cisco'] as const;
 
 /** One opening-hours entry of the graph: 'Monday'…'Sunday', and 24-hour 'HH:MM' times. */
 export interface LlmsHours {
