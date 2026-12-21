@@ -46,10 +46,9 @@ export const SITE_PAGES: AdminNavPage[] = [
     id: 'home',
     label: 'Home',
     url: '/',
-    description: 'Hero, trust bar, and the service cards',
+    description: 'Hero and the service cards',
     entries: [
       { label: 'Hero', path: '/admin/hero', section: 'hero', keywords: ['badge', 'headline', 'subheadline', 'buttons', 'phone number', 'stats', 'feature cards'] },
-      { label: 'Trust bar', path: '/admin/trustbar', section: 'trustbar', keywords: ['partners', 'badges', 'certifications', 'huntress', 'microsoft', 'cisco'] },
       { label: 'Service cards', path: '/admin/services', section: 'services', keywords: ['services overview', 'service cards', 'highlights'] },
     ],
   },

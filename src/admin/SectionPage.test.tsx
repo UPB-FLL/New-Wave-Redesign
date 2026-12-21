@@ -100,23 +100,25 @@ describe('SectionPage', () => {
   });
 
   it('shows a stored list it cannot read instead of resetting it', async () => {
-    db.rows.push({ section: 'trustbar', key: 'items', value: '{not a list', updated_at: at });
-    renderAt('/admin/trustbar', 'trustbar');
-    fireEvent.click(await screen.findByRole('button', { name: /^Trust items/ }));
+    db.rows.push({ section: 'services-categories', key: 'services_list', value: '{not a list', updated_at: at });
+    renderAt('/admin/service-categories', 'services-categories');
+    // The section's one block opens on load.
+    expect(await screen.findByRole('button', { name: /^Categories/ })).toHaveAttribute('aria-expanded', 'true');
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent(/could not be read/);
     expect(alert).toHaveTextContent('{not a list');
     expect(contentManager.getPendingChangesCount()).toBe(0);
     fireEvent.click(within(alert).getByRole('button', { name: /Replace it with an empty list/ }));
-    expect(contentManager.getState().pendingChanges.trustbar).toEqual({ items: '[]' });
-    expect(screen.getByRole('button', { name: /Start from the site's defaults \(5\)/ })).toBeInTheDocument();
+    expect(contentManager.getState().pendingChanges['services-categories']).toEqual({ services_list: '[]' });
+    expect(screen.getByRole('button', { name: /Start from the site's defaults \(6\)/ })).toBeInTheDocument();
   });
 
   it('offers the site defaults for an empty list', async () => {
-    renderAt('/admin/trustbar', 'trustbar');
-    fireEvent.click(await screen.findByRole('button', { name: /^Trust items/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Start from the site's defaults \(5\)/ }));
-    expect(JSON.parse(contentManager.getState().pendingChanges.trustbar?.items as string)).toHaveLength(5);
-    expect(within(screen.getByRole('list', { name: 'Trust items' })).getByText('Huntress Partner')).toBeInTheDocument();
+    renderAt('/admin/service-categories', 'services-categories');
+    // The section's one block opens on load.
+    expect(await screen.findByRole('button', { name: /^Categories/ })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /Start from the site's defaults \(6\)/ }));
+    expect(JSON.parse(contentManager.getState().pendingChanges['services-categories']?.services_list as string)).toHaveLength(6);
+    expect(within(screen.getByRole('list', { name: 'Categories' })).getByText('Cybersecurity')).toBeInTheDocument();
   });
 });

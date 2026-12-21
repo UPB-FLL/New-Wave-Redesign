@@ -97,7 +97,6 @@ describe('section descriptors', () => {
     expect(list('status', 'services')).toEqual(['name:text', 'category:select', 'url:text']);
     expect(list('threats-detail', 'threats_list')).toContain('mitigation_strategies:strings');
     expect(list('services-detail', 'services_list')).toEqual(['name:text', 'slug:text', 'description:textarea', 'features:strings', 'benefits:strings', 'pricing_note:textarea']);
-    expect(list('trustbar', 'items')).toEqual(['icon:select', 'label:text', 'sub:text']);
   });
 });
 

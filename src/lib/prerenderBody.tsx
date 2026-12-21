@@ -4,7 +4,6 @@ import { Route, Routes, StaticRouter } from 'react-router-dom';
 import type { ReactElement } from 'react';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
-import TrustBar from '../components/TrustBar';
 import Services from '../components/Services';
 import WhyUs from '../components/WhyUs';
 import AreasWeServe from '../components/AreasWeServe';
@@ -54,7 +53,6 @@ function HomeBody() {
     <div className="min-h-screen relative bg-[var(--nw-cloud-white)]">
       <Navbar />
       <Hero />
-      <TrustBar />
       <Services />
       <WhyUs />
       <AreasWeServe />
