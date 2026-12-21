@@ -10,7 +10,7 @@ export default function LegalManagedItServicesAttachmentPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Service Attachment adds terms for Managed IT Services and Live IT Support plans to the{' '}
         <LegalLink to="/legal/master-services-agreement">Master Services Agreement</LegalLink>, which
@@ -40,7 +40,7 @@ export default function LegalManagedItServicesAttachmentPage() {
             'asset and configuration documentation for Covered Items, available to Customer on request and at termination;',
             'vendor liaison for Covered Items: opening and working tickets with Customer’s internet, software, and hardware vendors on Customer’s behalf;',
             'scheduled business reviews at the frequency the Order states, covering tickets, risks, lifecycle, and recommendations; and',
-            'the response and resolution objectives in the Service Level Objectives for the plan’s coverage hours.',
+            'prioritized handling under the Service Level Objectives for the plan’s coverage hours, and any response or resolution targets the Order states.',
           ]}
         />
       </LegalSection>

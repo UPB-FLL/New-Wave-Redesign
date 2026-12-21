@@ -6,37 +6,32 @@ import { usePageMeta } from '../lib/usePageMeta';
 
 const DOC = legalDocument('/legal/service-level-objectives');
 
-const TH_CLASS = 'border-b border-slate-300 px-3 py-2 text-left align-top font-semibold text-slate-900';
-const TD_CLASS = 'border-b border-slate-200 px-3 py-2 align-top';
+const TH_CLASS = 'border-b border-[var(--nw-slate)] px-3 py-2 text-left align-top font-semibold text-[var(--nw-current-navy)]';
+const TD_CLASS = 'border-b border-[var(--nw-mist-gray)] px-3 py-2 align-top';
 
+// The owner's rule (2026-10-26, fact sheet Q6): the site promises no response
+// time, since no SLA backs one. Each priority says how it is handled; response
+// and resolution targets exist only where a signed Order states them.
 const PRIORITIES = [
   {
     level: 'P1 Critical',
     definition: 'A site, a server, a core network, email, or a line-of-business system is down or unusable for most users, or a security incident is in progress.',
-    response: '30 minutes, 24/7 on plans with 24/7 coverage; otherwise 30 minutes during Business Hours',
-    update: 'Every 60 minutes until resolved or downgraded',
-    resolution: '4 hours',
+    handling: 'Worked first, ahead of every other ticket, until service is restored or the issue is downgraded, with status updates to Customer throughout.',
   },
   {
     level: 'P2 High',
     definition: 'A significant function is degraded or a group of users cannot work, with a workaround available or impact limited to part of the business.',
-    response: '1 hour during coverage hours',
-    update: 'Every 4 hours',
-    resolution: '1 business day',
+    handling: 'Worked after P1 tickets and ahead of P3 and P4 tickets, with status updates as work progresses.',
   },
   {
     level: 'P3 Normal',
     definition: 'A single user or a non-critical function is affected, or a request that does not block work: a how-to question, a software install, a permission change.',
-    response: '4 Business Hours',
-    update: 'On change of status',
-    resolution: '3 business days',
+    handling: 'Worked in the order received, after P1 and P2 tickets, with an update on each change of status.',
   },
   {
     level: 'P4 Low',
     definition: 'A scheduled request, a planned change, onboarding or offboarding with notice, or a cosmetic issue.',
-    response: '1 business day',
-    update: 'On change of status',
-    resolution: 'As scheduled with Customer',
+    handling: 'Scheduled with Customer.',
   },
 ];
 
@@ -44,26 +39,26 @@ export default function LegalServiceLevelObjectivesPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         These Service Level Objectives ("SLOs") are part of the{' '}
         <LegalLink to="/legal/master-services-agreement">Master Services Agreement</LegalLink> and apply
-        to Managed IT, Cybersecurity, and Cloud Services plans. An Order may state different targets, which
-        control.
+        to Managed IT, Cybersecurity, and Cloud Services plans. An Order may state response or resolution
+        targets, which control.
       </AgreementSetNote>
 
       <LegalSection id="objectives" title="1. Objectives, Not Guarantees">
         <p>
-          SLOs are the targets New Wave IT manages its service desk to. They are measured and reported, and
-          New Wave IT will review any period in which they are missed and tell Customer what it is changing.
-          They are not warranties, and missing one does not by itself entitle Customer to credits,
-          refunds, or termination unless the Order expressly provides service credits or a termination
-          right tied to them. "Response" means a technician has acknowledged the ticket and begun work.
-          "Resolution" means service is restored or a workaround is in place; a permanent fix may follow.
+          SLOs describe how New Wave IT prioritizes and handles requests at its service desk. They state
+          no response or resolution times: targets apply only where an Order states them, and are then
+          measured and reported as Section 7 describes. SLOs are not warranties, and an Order’s targets
+          do not by themselves entitle Customer to credits, refunds, or termination unless the Order
+          expressly provides service credits or a termination right tied to them. "Resolution" means
+          service is restored or a workaround is in place; a permanent fix may follow.
         </p>
       </LegalSection>
 
-      <LegalSection id="priorities" title="2. Priority Levels and Targets">
+      <LegalSection id="priorities" title="2. Priority Levels">
         <p>
           New Wave IT assigns a priority when a ticket is opened, using Customer’s description and the
           definitions below, and may adjust it as facts emerge. Customer may ask for a higher priority
@@ -71,34 +66,29 @@ export default function LegalServiceLevelObjectivesPage() {
           Schedule of Services.
         </p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[46rem] border-collapse text-sm leading-6">
-            <caption className="sr-only">Priority levels with their response, update, and resolution targets</caption>
+          <table className="w-full min-w-[36rem] border-collapse text-sm leading-6">
+            <caption className="sr-only">Priority levels and how each is handled</caption>
             <thead>
               <tr>
                 <th scope="col" className={TH_CLASS}>Priority</th>
                 <th scope="col" className={TH_CLASS}>Definition</th>
-                <th scope="col" className={TH_CLASS}>Response target</th>
-                <th scope="col" className={TH_CLASS}>Updates</th>
-                <th scope="col" className={TH_CLASS}>Resolution target</th>
+                <th scope="col" className={TH_CLASS}>How it is handled</th>
               </tr>
             </thead>
             <tbody>
               {PRIORITIES.map((row) => (
                 <tr key={row.level}>
-                  <th scope="row" className={`${TD_CLASS} font-medium text-slate-900`}>{row.level}</th>
+                  <th scope="row" className={`${TD_CLASS} font-medium text-[var(--nw-current-navy)]`}>{row.level}</th>
                   <td className={TD_CLASS}>{row.definition}</td>
-                  <td className={TD_CLASS}>{row.response}</td>
-                  <td className={TD_CLASS}>{row.update}</td>
-                  <td className={TD_CLASS}>{row.resolution}</td>
+                  <td className={TD_CLASS}>{row.handling}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p>
-          Targets are measured over each calendar month across all tickets of a priority; the objective is
-          to meet the response target for at least 90% of tickets and to keep the average response time
-          for P1 and P2 tickets under one hour.
+          Where an Order states response or resolution targets, they are measured over each calendar month
+          across all tickets of a priority.
         </p>
       </LegalSection>
 
@@ -107,8 +97,8 @@ export default function LegalServiceLevelObjectivesPage() {
           Requests are opened through the support portal, by email to the support address, by phone to the
           support line, or through the live chat on the Support page, and get a ticket number. P1 issues
           should be reported by phone, or by chat after hours on 24/7 plans, so they are not held in an
-          email queue. Targets run from the time the ticket is created in New Wave IT’s system, or, for a
-          phone call, from the call.
+          email queue. Where an Order states targets, they run from the time the ticket is created in New
+          Wave IT’s system, or, for a phone call, from the call.
         </p>
       </LegalSection>
 

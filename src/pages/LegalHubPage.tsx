@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import LegalPageLayout from '../components/legal/LegalPageLayout';
 import { LEGAL_HEADING_CLASS, LEGAL_LINK_CLASS, LEGAL_SECTION_CLASS } from '../components/legal/LegalDocument';
-import { SERVICE_DOCUMENTS, WEBSITE_POLICIES, type LegalDocument } from '../lib/legalDocuments';
+import { SERVICE_DOCUMENTS, SERVICE_DOCUMENTS_EFFECTIVE, WEBSITE_POLICIES, type LegalDocument } from '../lib/legalDocuments';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -25,7 +25,7 @@ export default function LegalHubPage() {
   usePageMeta(IT_PAGE_META['/legal']);
 
   return (
-    <LegalPageLayout title="Legal" effectiveDate="October 15, 2026">
+    <LegalPageLayout title="Legal" effectiveDate={SERVICE_DOCUMENTS_EFFECTIVE} breadcrumbs={IT_PAGE_META['/legal'].breadcrumbs}>
       <p>
         The current terms that govern the New Wave IT LLC website and the services New Wave IT
         provides, including those of its New Wave: Social Engineering division. A signed Order

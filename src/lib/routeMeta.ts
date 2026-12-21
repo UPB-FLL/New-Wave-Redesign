@@ -347,7 +347,7 @@ export const IT_PAGE_META = withBreadcrumbs({
   },
   '/legal/service-level-objectives': {
     title: 'Service Level Objectives — New Wave IT',
-    description: 'New Wave IT priority definitions, response and resolution targets, coverage hours, patching and maintenance windows, and exclusions.',
+    description: 'New Wave IT priority definitions and how each is handled, coverage hours, patching and maintenance windows, and exclusions.',
     canonical: 'https://www.newwaveitfl.com/legal/service-level-objectives',
     crumb: 'Service Level Objectives',
   },

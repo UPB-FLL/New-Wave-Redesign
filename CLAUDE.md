@@ -2,6 +2,42 @@
 
 ## Recent Changes
 
+### Legal section: the service agreement set, published (2026-12-21)
+
+Owner's ask: merge #96 (2026-10-15), then "Update it and publish now" with
+"Remove response times". #96's commit was cherry-picked onto main (it
+conflicted in four files and broke 16 tests against two months of changes)
+and brought up to date here; #96 is superseded.
+
+- **Pages**: `/legal` (`LegalHubPage.tsx`) and ten documents under `/legal/*`
+  (`src/pages/Legal*.tsx`): the Master Services Agreement, five Service
+  Attachments (Managed IT, Cybersecurity, Cloud, Projects/Networks/Repairs,
+  Marketing and Digital Services), the Schedule of Services, the Data
+  Processing Agreement, the Service Level Objectives and the Schedule of
+  Third-Party Services. `src/lib/legalDocuments.ts` is the registry.
+- **Drafts**: written for the owner's attorney and published ahead of the
+  review at the owner's call; the defaults to confirm and the open review
+  points are in `docs/legal-service-agreements-2026-10-15.md`. Never describe
+  them as reviewed by counsel. Effective December 21, 2026
+  (`SERVICE_DOCUMENTS_EFFECTIVE`).
+- **No response times**: the Service Level Objectives keep the four
+  priorities and say how each is handled; response and resolution targets
+  exist only where an Order states them (the rule of 2026-10-26, Q6;
+  `response-time-claims.test.ts` scans the pages). The Managed IT attachment
+  and the SLO's description and hub summary say the same.
+- **Brought up to date**: every page passes its breadcrumb to
+  `LegalPageLayout` (Legal › document, `itBreadcrumbs` handles both `/legal/`
+  and the nested service-category trail); `LegalDocument.tsx` and the two
+  tables use the policy pages' brand classes; the eleven routes have
+  `IT_ROUTE_ELEMENTS` rows (build-time bodies); `llms.txt` puts the section in
+  Optional (`isLegalSection`); the hub lists the policies with their pages'
+  own dates (a test reads them); the sitemap entries carry 2026-12-21.
+  Pins: 48 prerendered routes.
+- **Links**: the footers' legal links start with "Legal"; the Terms point to
+  the hub.
+- **Tests**: `src/pages/LegalSectionPages.test.tsx`, plus the layout, SEO,
+  prerender and `llms.txt` suites.
+
 ### Homepage trust carousel removed (2026-12-21)
 
 Owner's ask, from a phone screenshot of the homepage: "Remove this whole

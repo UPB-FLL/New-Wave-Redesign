@@ -10,7 +10,7 @@ export default function LegalCloudServicesAttachmentPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Service Attachment adds terms for Cloud Services to the{' '}
         <LegalLink to="/legal/master-services-agreement">Master Services Agreement</LegalLink>, which

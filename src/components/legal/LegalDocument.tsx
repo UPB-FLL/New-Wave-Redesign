@@ -8,10 +8,10 @@ import { LEGAL_HUB_PATH } from '../../lib/legalDocuments';
  */
 
 export const LEGAL_SECTION_CLASS = 'space-y-3';
-export const LEGAL_HEADING_CLASS = 'text-2xl font-semibold tracking-tight text-slate-900';
+export const LEGAL_HEADING_CLASS = 'nw-display text-2xl text-[var(--nw-current-navy)]';
 export const LEGAL_LIST_CLASS = 'list-disc space-y-2 pl-6';
 export const LEGAL_ORDERED_LIST_CLASS = 'list-decimal space-y-2 pl-6';
-export const LEGAL_LINK_CLASS = 'font-medium text-teal-700 underline decoration-teal-300 underline-offset-4 hover:text-teal-900';
+export const LEGAL_LINK_CLASS = 'font-medium text-[var(--nw-tide-blue)] underline decoration-[var(--nw-signal-cyan)] underline-offset-4 hover:text-[var(--nw-current-navy)]';
 
 /** A numbered or named clause with its own anchor, matching the policy pages' sections. */
 export function LegalSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {

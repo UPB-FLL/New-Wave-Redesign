@@ -9,7 +9,7 @@
 export const LEGAL_HUB_PATH = '/legal';
 
 /** Every service agreement document carries this effective date until it is revised. */
-export const SERVICE_DOCUMENTS_EFFECTIVE = 'October 15, 2026';
+export const SERVICE_DOCUMENTS_EFFECTIVE = 'December 21, 2026';
 
 export interface LegalDocument {
   path: string;
@@ -32,13 +32,13 @@ export const WEBSITE_POLICIES: readonly LegalDocument[] = [
     path: '/privacy-policy',
     name: 'Privacy Policy',
     summary: 'What personal information New Wave IT collects, how it is used and disclosed, and your choices.',
-    effectiveDate: 'October 15, 2026',
+    effectiveDate: 'November 17, 2026',
   },
   {
     path: '/cookie-policy',
     name: 'Cookie Policy',
     summary: 'The cookies, browser storage, analytics, and third-party content the website uses, from a live scan.',
-    effectiveDate: 'October 15, 2026',
+    effectiveDate: 'November 17, 2026',
   },
 ];
 
@@ -95,7 +95,7 @@ export const SERVICE_DOCUMENTS: readonly LegalDocument[] = [
   {
     path: '/legal/service-level-objectives',
     name: 'Service Level Objectives',
-    summary: 'Priority definitions, response targets, hours of coverage, maintenance windows, and what the objectives do not cover.',
+    summary: 'Priority definitions and how each is handled, hours of coverage, maintenance windows, and what the objectives do not cover.',
     effectiveDate: SERVICE_DOCUMENTS_EFFECTIVE,
   },
   {

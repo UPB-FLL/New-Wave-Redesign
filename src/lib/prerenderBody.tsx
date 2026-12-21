@@ -18,6 +18,17 @@ import CookiePolicyPage from '../pages/CookiePolicyPage';
 import CybersecurityPage from '../pages/CybersecurityPage';
 import CybersecurityServicePage from '../pages/CybersecurityServicePage';
 import SeawallPage from '../pages/SeawallPage';
+import LegalHubPage from '../pages/LegalHubPage';
+import LegalMasterServicesAgreementPage from '../pages/LegalMasterServicesAgreementPage';
+import LegalManagedItServicesAttachmentPage from '../pages/LegalManagedItServicesAttachmentPage';
+import LegalCybersecurityServicesAttachmentPage from '../pages/LegalCybersecurityServicesAttachmentPage';
+import LegalCloudServicesAttachmentPage from '../pages/LegalCloudServicesAttachmentPage';
+import LegalProjectServicesAttachmentPage from '../pages/LegalProjectServicesAttachmentPage';
+import LegalMarketingServicesAttachmentPage from '../pages/LegalMarketingServicesAttachmentPage';
+import LegalScheduleOfServicesPage from '../pages/LegalScheduleOfServicesPage';
+import LegalDataProcessingAgreementPage from '../pages/LegalDataProcessingAgreementPage';
+import LegalServiceLevelObjectivesPage from '../pages/LegalServiceLevelObjectivesPage';
+import LegalScheduleOfThirdPartyServicesPage from '../pages/LegalScheduleOfThirdPartyServicesPage';
 import FamilyOfficesServicePage from '../pages/FamilyOfficesServicePage';
 import HealthcareServicePage from '../pages/HealthcareServicePage';
 import ITRepairServicePage from '../pages/ITRepairServicePage';
@@ -73,6 +84,18 @@ const IT_ROUTE_ELEMENTS: Record<string, ReactElement> = {
   '/terms-and-conditions': <TermsAndConditionsPage />,
   '/privacy-policy': <PrivacyPolicyPage />,
   '/cookie-policy': <CookiePolicyPage />,
+  // The legal section: the hub and the service agreement set (2026-12-21).
+  '/legal': <LegalHubPage />,
+  '/legal/master-services-agreement': <LegalMasterServicesAgreementPage />,
+  '/legal/managed-it-services-attachment': <LegalManagedItServicesAttachmentPage />,
+  '/legal/cybersecurity-services-attachment': <LegalCybersecurityServicesAttachmentPage />,
+  '/legal/cloud-services-attachment': <LegalCloudServicesAttachmentPage />,
+  '/legal/project-services-attachment': <LegalProjectServicesAttachmentPage />,
+  '/legal/marketing-services-attachment': <LegalMarketingServicesAttachmentPage />,
+  '/legal/schedule-of-services': <LegalScheduleOfServicesPage />,
+  '/legal/data-processing-agreement': <LegalDataProcessingAgreementPage />,
+  '/legal/service-level-objectives': <LegalServiceLevelObjectivesPage />,
+  '/legal/schedule-of-third-party-services': <LegalScheduleOfThirdPartyServicesPage />,
   '/cybersecurity': <CybersecurityPage />,
   '/why-us': <WhyUsPage />,
   '/about': <AboutPage />,

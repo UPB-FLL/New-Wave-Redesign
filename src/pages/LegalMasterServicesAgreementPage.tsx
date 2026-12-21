@@ -10,7 +10,7 @@ export default function LegalMasterServicesAgreementPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Master Services Agreement is the base agreement between New Wave IT LLC and each customer
         that signs an Order. The Service Attachments, the Schedule of Services, the Service Level
@@ -280,7 +280,7 @@ export default function LegalMasterServicesAgreementPage() {
         <p>
           Legal notices must be in writing and delivered by hand, courier, certified mail, or email with
           confirmation of receipt, to New Wave IT at the address in section 24 or at{' '}
-          <a className="font-medium text-teal-700 underline decoration-teal-300 underline-offset-4 hover:text-teal-900" href="mailto:support@newwaveitfl.com">support@newwaveitfl.com</a>,
+          <a className="font-medium text-[var(--nw-tide-blue)] underline decoration-[var(--nw-signal-cyan)] underline-offset-4 hover:text-[var(--nw-current-navy)]" href="mailto:support@newwaveitfl.com">support@newwaveitfl.com</a>,
           and to Customer at the address or email in the Order. Day-to-day operational communications may
           use the support channels and contacts the parties designate.
         </p>

@@ -10,7 +10,7 @@ export default function LegalScheduleOfServicesPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Schedule defines the service lines and standard terms an Order refers to. It is part of the{' '}
         <LegalLink to="/legal/master-services-agreement">Master Services Agreement</LegalLink>; the Service

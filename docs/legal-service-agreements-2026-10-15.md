@@ -8,6 +8,14 @@ on `/legal` (`LegalHubPage.tsx`). They are drafts for the owner's attorney; they
 are not legal advice and the site must not describe them as reviewed by counsel
 until they are.
 
+**Published on 2026-12-21** at the owner's call ("Update it and publish now"),
+ahead of the attorney's review: the attorney review points below are still
+open. The effective date of the agreement set is December 21, 2026
+(`SERVICE_DOCUMENTS_EFFECTIVE`). Before publishing, the Service Level
+Objectives lost their response and resolution times (owner, 2026-12-21: "Remove
+response times"), under the rule of 2026-10-26 that the site promises no
+response time (`docs/geo/fact-sheet.md`, Q6).
+
 | Path | Document |
 | --- | --- |
 | `/legal` | Hub: current terms and conditions, website policies |
@@ -29,8 +37,9 @@ until they are.
   that said nothing would be unworkable; every such default is listed below
   for the owner to confirm or change.
 - Consistent with the website's claims: "no long-term contracts" (month to
-  month by default, renewal only if the Order says so), "sub-1-hour average
-  response" (the SLO objective), Florida law and Broward County venue (as in
+  month by default, renewal only if the Order says so), no response-time
+  promise (the SLOs say how each priority is handled; response and resolution
+  targets exist only where an Order states them), Florida law and Broward County venue (as in
   the Terms), no sale of personal data (as in the Privacy Policy), and the
   Customers page's rule that New Wave IT names a customer only with consent.
 - No guarantees of security, uptime, or marketing results; compliance help is
@@ -63,7 +72,7 @@ and the effective date together.
 | Marketing 7 | Portfolio use of public work, naming the customer, unless the customer opts out | Portfolio |
 | Schedule 1 | Business Hours 8 a.m. to 6 p.m. Eastern, Monday to Friday; 15-minute billing increments after the first hour | Standard Terms |
 | DPA 4, 5, 7, 9 | 30 days' notice of new subprocessors; incident notice within 72 hours of confirmation; one audit per year on 30 days' notice at the customer's cost; deletion within 90 days of termination | Subprocessors, Incidents, Audits, Deletion |
-| SLO 2 | P1 30 min / P2 1 hr / P3 4 business hours / P4 1 business day response; 90% attainment; no service credits unless the Order grants them | Priorities |
+| SLO 2 | Four priorities, each with how it is handled (P1 first, then P2, P3 in order received, P4 scheduled); no response or resolution times unless the Order states them; no service credits unless the Order grants them | Priorities |
 | SLO 4 | Critical patches within 72 hours; maintenance announced 2 business days ahead | Patching |
 
 ## Attorney review points

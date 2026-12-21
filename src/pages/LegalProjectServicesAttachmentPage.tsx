@@ -10,7 +10,7 @@ export default function LegalProjectServicesAttachmentPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Service Attachment adds terms for project work, network infrastructure, cellular DAS and
         public-safety systems, installations, and equipment repair to the{' '}

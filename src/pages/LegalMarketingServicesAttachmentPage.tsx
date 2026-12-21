@@ -10,7 +10,7 @@ export default function LegalMarketingServicesAttachmentPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Service Attachment adds terms for the services of New Wave: Social Engineering, the social
         media, brand development, website design, marketing, integration, and digital oversight division of

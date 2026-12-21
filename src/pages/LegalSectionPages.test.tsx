@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -71,6 +72,12 @@ describe('the legal document registry', () => {
   it('lists the three website policies with their own paths and dates', () => {
     expect(WEBSITE_POLICIES.map((d) => d.path)).toEqual(['/terms-and-conditions', '/privacy-policy', '/cookie-policy']);
     ALL_LEGAL_DOCUMENTS.forEach((d) => expect(d.effectiveDate).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/));
+    // The hub lists each policy with the date its own page states, so the two cannot drift apart.
+    const POLICY_FILES: Record<string, string> = { '/terms-and-conditions': 'TermsAndConditionsPage', '/privacy-policy': 'PrivacyPolicyPage', '/cookie-policy': 'CookiePolicyPage' };
+    WEBSITE_POLICIES.forEach((d) => {
+      const page = readFileSync(path.resolve(__dirname, `${POLICY_FILES[d.path]}.tsx`), 'utf8');
+      expect(page.match(/effectiveDate="([^"]+)"/)?.[1], d.path).toBe(d.effectiveDate);
+    });
   });
 });
 
@@ -113,6 +120,11 @@ describe('service agreement documents', () => {
     expect(screen.getByText(/will not sell\s+Personal Data/)).toBeInTheDocument();
     renderPage(LegalServiceLevelObjectivesPage);
     expect(screen.getByRole('rowheader', { name: 'P1 Critical' })).toBeInTheDocument();
-    expect(screen.getByText(/average response time\s+for P1 and P2 tickets under one hour/)).toBeInTheDocument();
+    // The owner's rule (2026-10-26): no response-time promise. Each priority says how it is
+    // handled; response and resolution targets exist only where an Order states them.
+    expect(screen.getByRole('columnheader', { name: 'How it is handled' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: /target/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/targets apply only where an Order states them/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\b\d+\s*(?:minutes?|hours?)\b[^.]{0,40}\b(?:response|resolution)\b|\b(?:response|resolution) (?:time|target)s? (?:of|within|under)\b/i);
   });
 });

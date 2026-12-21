@@ -6,8 +6,8 @@ import { usePageMeta } from '../lib/usePageMeta';
 
 const DOC = legalDocument('/legal/schedule-of-third-party-services');
 
-const TH_CLASS = 'border-b border-slate-300 px-3 py-2 text-left align-top font-semibold text-slate-900';
-const TD_CLASS = 'border-b border-slate-200 px-3 py-2 align-top';
+const TH_CLASS = 'border-b border-[var(--nw-slate)] px-3 py-2 text-left align-top font-semibold text-[var(--nw-current-navy)]';
+const TD_CLASS = 'border-b border-[var(--nw-mist-gray)] px-3 py-2 align-top';
 
 interface ThirdParty {
   category: string;
@@ -100,7 +100,7 @@ function ThirdPartyTable({ caption, rows }: { caption: string; rows: ThirdParty[
         <tbody>
           {rows.map((row) => (
             <tr key={row.category}>
-              <th scope="row" className={`${TD_CLASS} font-medium text-slate-900`}>{row.category}</th>
+              <th scope="row" className={`${TD_CLASS} font-medium text-[var(--nw-current-navy)]`}>{row.category}</th>
               <td className={TD_CLASS}>{row.examples}</td>
               <td className={TD_CLASS}>{row.role}</td>
               <td className={TD_CLASS}>{row.data}</td>
@@ -116,7 +116,7 @@ export default function LegalScheduleOfThirdPartyServicesPage() {
   usePageMeta(IT_PAGE_META[DOC.path as ItPagePath]);
 
   return (
-    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate}>
+    <LegalPageLayout title={DOC.name} effectiveDate={DOC.effectiveDate} breadcrumbs={IT_PAGE_META[DOC.path as ItPagePath].breadcrumbs}>
       <AgreementSetNote>
         This Schedule is part of the{' '}
         <LegalLink to="/legal/master-services-agreement">Master Services Agreement</LegalLink> and the{' '}
