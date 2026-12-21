@@ -2,6 +2,29 @@
 
 ## Recent Changes
 
+### Huntress is off the site (2026-12-21)
+
+Owner's ask: "remove the huntress partner from the page, they dont need to
+know whats in our stack". The site states Microsoft and Cisco as partners
+and never names Huntress, as a partner or a tool.
+
+- **Code**: the homepage cybersecurity card's "Huntress / partner" stat (two
+  tiles remain: "Optional" and the Seawall price); the Cybersecurity page's
+  sentence; the partner line and tool list on `/it-support-fort-lauderdale`,
+  `/it-support-boca-raton`, `/service-category/managed-it-services`,
+  `/managed-it-services-fort-lauderdale` and `/managed-it-services-miami`;
+  the Network page's partner line; the `WhyUs` and `About` fallbacks;
+  `LLMS_PARTNERS` (`llms.txt`: "Partners: Microsoft and Cisco").
+- **CMS**: migration `20261221120000` rewrites `whyus.feature_cards` (the
+  /why-us card "Partner-Backed Engineers"), guarded on the md5 of the
+  snapshot in `docs/geo/evidence/2026-12-21/`; the exact restore is in
+  `supabase/rollbacks/`. `trustbar.items` still names Huntress, unread
+  since the carousel went.
+- **Not changed**: the other tools the pages name (Microsoft 365, NinjaOne,
+  ConnectWise, Cloudflare); ask the owner before removing them.
+- **Test**: `src/test/copy/stack-names.test.ts` (no "Huntress" in `src`,
+  `public` or the shell; the two partners in `llms.txt`).
+
 ### Seawall is optional: managed EDR and the 24/7 SOC at $40 per endpoint (2026-12-21)
 
 Owner's ask: "have Seawall as an option vs on every endpoint, and have SOC

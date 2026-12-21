@@ -1,0 +1,9 @@
+{
+  "table": "site_content",
+  "section": "whyus",
+  "key": "feature_cards",
+  "read_at": "2026-12-21",
+  "updated_at": "2026-04-09 15:21:14.537467+00",
+  "md5": "ecf4488bd2e3577331403eace6ad707a",
+  "value": "[{\"title\":\"24/7 Service & Monitoring\",\"desc\":\"Round-the-clock monitoring and support so issues are caught and resolved before they impact your business.\"},{\"title\":\"Partner-Backed Engineers\",\"desc\":\"New Wave IT is a Microsoft, Cisco, and Huntress partner.\"},{\"title\":\"Dedicated Project Managers\",\"desc\":\"Every engagement comes with a dedicated project manager keeping timelines and deliverables on track.\"},{\"title\":\"Strategic Technology Advisors\",\"desc\":\"We align your technology investments with your business goals for long-term success.\"}]"
+}

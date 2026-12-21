@@ -23,7 +23,7 @@ export default function About() {
     },
     {
       title: content.approach_point3_title || 'Partner-Backed',
-      description: content.approach_point3_desc || 'New Wave IT is a Microsoft, Cisco, and Huntress partner.',
+      description: content.approach_point3_desc || 'New Wave IT is a Microsoft and Cisco partner.',
     },
     {
       title: content.approach_point4_title || 'Responsive',

@@ -55,7 +55,6 @@ const cyberFeatures = [
 const cyberStats = [
   { value: 'Optional', label: 'EDR + 24/7 SOC' },
   { value: usd(SEAWALL_RATE.dollars), label: 'per endpoint / month' },
-  { value: 'Huntress', label: 'partner' },
 ];
 
 function BeamConnection() {
@@ -208,7 +207,7 @@ function ServiceCardInner({
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-2 mt-4">
+          <div className="grid grid-cols-2 gap-2 mt-4">
             {cyberStats.map(({ value, label }) => (
               <div
                 key={label}

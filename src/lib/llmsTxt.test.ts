@@ -183,7 +183,7 @@ describe('wording the facts', () => {
     expect(listInWords([])).toBe('');
     expect(listInWords(['a'])).toBe('a');
     expect(listInWords(['a', 'b'])).toBe('a and b');
-    expect(listInWords(LLMS_PARTNERS)).toBe('Huntress, Microsoft and Cisco');
+    expect(listInWords(LLMS_PARTNERS)).toBe('Microsoft and Cisco');
   });
 });
 
@@ -246,7 +246,7 @@ describe('buildLlmsTxt', () => {
       '- Office hours: Monday to Friday, 9am to 5:30pm',
       '- Emergency line: (305) 555-0199, 24/7',
       '- Founded: 2019',
-      '- Partners: Huntress, Microsoft and Cisco',
+      '- Partners: Microsoft and Cisco',
     ]);
     expect(text.endsWith('\n')).toBe(true);
     expect(text).not.toMatch(/undefined|\[object/);
@@ -256,7 +256,7 @@ describe('buildLlmsTxt', () => {
     const business = { ...businessFromShell(FIXTURE_SHELL), emergency: null, foundingDate: null, areaServed: [] };
     const bare = buildLlmsTxt(fixtureSources({ business }));
     expect(bare).not.toMatch(/Emergency line|Founded|It serves/);
-    expect(bare).toContain('- Partners: Huntress, Microsoft and Cisco');
+    expect(bare).toContain('- Partners: Microsoft and Cisco');
   });
 
   it('lists the published rates from the price list it is given, with a link to the pricing page', () => {
