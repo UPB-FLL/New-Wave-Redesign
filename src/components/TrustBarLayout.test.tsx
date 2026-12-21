@@ -107,7 +107,7 @@ describe('TrustBar layout', () => {
       expectServiceCardSurface(card, index);
       expect(card).toHaveClass('flex', 'items-center');
     });
-    expect(screen.getAllByTestId('partner-logo-tile')).toHaveLength(6);
+    expect(screen.getAllByTestId('partner-logo-tile')).toHaveLength(5);
 
     fireEvent.click(screen.getByRole('button', { name: 'Go to slide 2' }));
     const toolCards = await waitFor(() => screen.getAllByTestId('trust-tool-card'));
@@ -121,7 +121,7 @@ describe('TrustBar layout', () => {
       'md:auto-rows-[104px]',
       'lg:auto-rows-[108px]',
     );
-    expect(toolCards).toHaveLength(8);
+    expect(toolCards).toHaveLength(7);
     expect(screen.getByText('Azure & Entra ID')).toBeInTheDocument();
     toolCards.forEach((card) => expect(card).toHaveClass('items-center'));
     screen.getAllByTestId('trust-tool-title').forEach((title) => {
@@ -131,7 +131,7 @@ describe('TrustBar layout', () => {
       expect(role).toHaveClass('h-8', 'overflow-hidden');
     });
     const toolIcons = screen.getAllByTestId('trust-tool-icon');
-    expect(toolIcons).toHaveLength(8);
+    expect(toolIcons).toHaveLength(7);
     toolIcons.forEach((icon, index) => {
       const expectedAccent = index % 2 === 0 ? '#31C6CF' : '#62BE68';
       expect(icon).toHaveStyle({ background: `${expectedAccent}25`, color: expectedAccent });

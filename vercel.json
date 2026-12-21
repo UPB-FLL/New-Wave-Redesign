@@ -254,6 +254,10 @@
       "destination": "/service-category/cybersecurity/index.html"
     },
     {
+      "source": "/service-category/cybersecurity/seawall",
+      "destination": "/service-category/cybersecurity/seawall/index.html"
+    },
+    {
       "source": "/service-category/live-it-support",
       "destination": "/service-category/live-it-support/index.html"
     },

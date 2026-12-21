@@ -144,7 +144,7 @@ commit `00eb73e`.
 | "Transparent billing", "Quarterly business reviews", "Fixed Monthly Fee" | `src/pages/ManagedITServicePage.tsx:13, 40` | |
 | "Warranty & support coverage", "Emergency on-site repair" | `src/pages/ITRepairServicePage.tsx:13` | |
 | "supports offices across Fort Lauderdale and Broward County from 710 NW 5th Ave"; "on-site visits across Broward County and South Florida"; "A technician will reply within one business day" | `src/pages/ITSupportFortLauderdalePage.tsx:18, 58, 63` | |
-| Managed stack logos and names: Microsoft 365, Azure & Entra ID, Google Workspace, SentinelOne "Managed EDR", Huntress, Cloudflare, NinjaOne, ConnectWise | `src/components/TrustBar.tsx` | owner-confirmed, 2026-10-27: tools the team runs, not partnerships. The slide's title reads "Partners and commitments" (no kicker since the 2026-10-27 layout pass) and the logo strip is captioned "Tools we run"; the partner cards (Huntress, Microsoft, Cisco) are unchanged. |
+| Managed stack logos and names: Microsoft 365, Azure & Entra ID, Google Workspace, Huntress, Cloudflare, NinjaOne, ConnectWise | `src/components/TrustBar.tsx` | owner-confirmed, 2026-10-27: tools the team runs, not partnerships. SentinelOne was removed on 2026-12-20 (owner; section 11), from here and from every page's tool list. The slide's title reads "Partners and commitments" (no kicker since the 2026-10-27 layout pass) and the logo strip is captioned "Tools we run"; the partner cards (Huntress, Microsoft, Cisco) are unchanged. |
 | "Business down? Call us 24/7." "A real technician picks up, day or night."; "texts an on-call technician"; "live SuperOps tickets" | `src/pages/SupportPage.tsx:32-39, 89-90`; `SupportChatCard.tsx:157` | SuperOps is connected (CLAUDE.md 2026-10-23); on-call texting depends on Twilio settings "waiting in Vercel". |
 | Legal entity "New Wave IT LLC"; Florida law, Broward County venue; Terms effective August 11, 2026; Privacy and Cookie policies effective October 15, 2026 | `src/pages/TermsAndConditionsPage.tsx:15, 19, 197-237`; `PrivacyPolicyPage.tsx:16`; `CookiePolicyPage.tsx:21` | Legal pages are off-limits for edits; listed as sources only. |
 | "career-ready curriculum shaped by working engineers" (CodeNest) | `src/pages/CodeNestPage.tsx:14`, `CodeNestHero.tsx:21` | A separate programme; owner to say whether it is current. |
@@ -176,6 +176,9 @@ and the schema `foundingDate`.
 | 2026-10-27 | Q8 logos | Microsoft 365, SentinelOne, Huntress, NinjaOne, ConnectWise, Cloudflare are tools the team runs, not partnerships; partners stay Huntress, Microsoft, Cisco |
 | 2026-10-27 | `/status` | Make it honest: no real-time, last-checked or uptime figures; each service links to its provider's official status page |
 | 2026-11-12 | Service area | "yes we serve miami-dade and palm beach": New Wave IT serves Broward, Miami-Dade and Palm Beach counties |
+| 2026-12-20 | Seawall | Seawall is New Wave IT's white-labeled managed security platform, built from two security vendors' products; the page sits under security and lists its features. The vendors are not named on the site or in this public repository (section 12a) |
+| 2026-12-20 | Seawall's package | "Feature list is right": every client gets the six groups as the page lists them; the parts left off the page stay off |
+| 2026-12-20 | SentinelOne | "remove sentinel one": SentinelOne is off the site: the "Tools we run" logos and the "Platforms we manage" slide (`TrustBar.tsx`), the Cybersecurity page, and the tool lists on the IT support Fort Lauderdale, Boca Raton, managed IT, managed IT Fort Lauderdale and Miami pages. Seawall carries the endpoint protection the site describes |
 
 ## 12. The South Florida change (2026-11-12)
 
@@ -191,6 +194,31 @@ What the site states since this change, and the row each statement rests on.
 | West Palm Beach page | `/managed-it-services-west-palm-beach`, "Managed IT Services & IT Support in West Palm Beach" | `src/pages/ManagedITWestPalmBeachPage.tsx`; `IT_PAGE_META` | Palm Beach County is served (section 4); the page says the office is in Fort Lauderdale and names none in West Palm Beach |
 | Service-area hub | `/managed-it-services-south-florida`, "Managed IT Services in South Florida — Areas We Serve" | `src/pages/SouthFloridaServiceAreasPage.tsx`; `IT_PAGE_META` | the three counties and their cities (section 4); the one office (section 2) |
 | Links to the local pages | "Areas we serve" on the homepage and `/services`: "New Wave IT works with businesses across Broward, Miami-Dade and Palm Beach counties from its office at 710 NW 5th Ave in Fort Lauderdale."; a "Service areas" list in the footer; the blog generator may link the six local pages and ends each post with a link to the hub | `src/components/AreasWeServe.tsx`, `src/components/Footer.tsx`, `api/_lib/blogQuality.ts` | the counties (section 4), the address (section 2) |
+
+## 12a. Seawall (2026-12-20)
+
+`/service-category/cybersecurity/seawall` (`src/pages/SeawallPage.tsx`).
+Seawall is white-labeled: the owner named the two products it is built from
+on 2026-12-20, and they are kept off the site and out of this repository,
+which is public. Ask the owner for them before checking a feature. Each
+feature below is listed on one of the two products' own product pages, read
+on 2026-12-20.
+
+| What | Value | Source | Status |
+|---|---|---|---|
+| What Seawall is | "New Wave IT's managed security platform" | owner, 2026-12-20 | owner-confirmed |
+| Endpoint protection | managed EDR on Windows, macOS and Linux; next-generation antivirus; malicious process behavior; persistent footholds; ransomware canaries; lateral movement; real-time attack disruption | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20 |
+| 24/7 detection and response | a security operations center around the clock; alerts reviewed by an analyst before they reach the client; containment and removal of the foothold; threat hunting; plain-English reports; accounts and cloud services as well as devices | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20. This "24/7" is the platform's security operations center, not New Wave IT's help desk (question 2 in section 13 stands) |
+| Secure access | zero trust network access; conditional and location-based access; secure web gateway and web filtering; secure DNS; cloud firewall with SSL inspection; no traditional VPN | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20 |
+| Monitoring and exposure | managed cloud SIEM; anomaly detection and forensic visibility; log retention; exposed ports; unsecured credentials on computers | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20 |
+| Automated response, compliance | response playbooks with tracking; compliance dashboards and reports, framework and policy documentation, assessments | the products' pages, 2026-12-20 | vendor-backed; owner-confirmed for every client, 2026-12-20. The page keeps the site's rule that an IT provider does not certify compliance |
+| Price | no published price; a written quote after a security assessment | as the cybersecurity page (section 5) | site-only, like the rest of cybersecurity |
+
+Left off the page (the owner confirmed the list as it stands on 2026-12-20;
+add a part only on the owner's word): identity
+threat detection for Microsoft 365 and Google Workspace, Microsoft 365
+posture management, security awareness training, managed Microsoft Defender,
+office-network microsegmentation and static IP addresses.
 
 ## 13. Open owner questions
 

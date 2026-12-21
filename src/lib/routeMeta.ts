@@ -11,7 +11,8 @@
 // stay client-rendered.
 //
 // Each entry's `crumb` names the page in its breadcrumb trail; pages under
-// /service-category/ sit below Services (itBreadcrumbs).
+// /service-category/ sit below Services, and a page nested in one below its
+// service too (itBreadcrumbs).
 
 import { DEFAULT_DESCRIPTION, DEFAULT_KEYWORDS, SITE_URL, type Crumb, type PageMetaOptions } from './pageMeta';
 import { PUBLISHED_RATES, usd } from './publishedRates';
@@ -49,14 +50,24 @@ export const HOME_PAGE_JSON_LD = {
 
 export const SERVICES_CRUMB: Crumb = { name: 'Services', path: '/services' };
 
-/** A static page's trail below Home: service categories sit under Services. */
-export function itBreadcrumbs(path: string, name: string): Crumb[] {
-  return path.startsWith('/service-category/') ? [SERVICES_CRUMB, { name, path }] : [{ name, path }];
+/**
+ * A static page's trail below Home: service categories sit under Services, and
+ * a page nested in one (/service-category/cybersecurity/seawall) under its
+ * service too, when `parent` names it.
+ */
+export function itBreadcrumbs(path: string, name: string, parent?: Crumb): Crumb[] {
+  if (!path.startsWith('/service-category/')) return [{ name, path }];
+  return parent ? [SERVICES_CRUMB, parent, { name, path }] : [SERVICES_CRUMB, { name, path }];
 }
 
 function withBreadcrumbs<T extends Record<string, StaticPageEntry>>(pages: T): { [K in keyof T]: StaticPageMeta } {
+  const parentOf = (path: string): Crumb | undefined => {
+    const parentPath = path.slice(0, path.lastIndexOf('/'));
+    const entry = parentPath.startsWith('/service-category/') ? pages[parentPath] : undefined;
+    return entry ? { name: entry.crumb, path: parentPath } : undefined;
+  };
   return Object.fromEntries(
-    Object.entries(pages).map(([path, { crumb, ...meta }]) => [path, { ...meta, breadcrumbs: itBreadcrumbs(path, crumb) }]),
+    Object.entries(pages).map(([path, { crumb, ...meta }]) => [path, { ...meta, breadcrumbs: itBreadcrumbs(path, crumb, parentOf(path)) }]),
   ) as unknown as { [K in keyof T]: StaticPageMeta };
 }
 
@@ -137,6 +148,13 @@ export const IT_PAGE_META = withBreadcrumbs({
     keywords: 'cybersecurity Fort Lauderdale, managed security services South Florida, threat detection Fort Lauderdale, SOC monitoring, SIEM, penetration testing South Florida, endpoint protection, HIPAA compliance IT, cybersecurity company Fort Lauderdale',
     canonical: 'https://www.newwaveitfl.com/service-category/cybersecurity',
     crumb: 'Cybersecurity',
+  },
+  '/service-category/cybersecurity/seawall': {
+    title: 'Seawall Managed Security Platform — EDR, SOC & Zero Trust',
+    description: "Seawall, New Wave IT's managed security platform: endpoint detection and response, a 24/7 SOC, zero trust secure access, SIEM and compliance reports.",
+    keywords: 'Seawall, Seawall security, managed security platform, managed EDR, 24/7 SOC, zero trust network access, SASE, SIEM, managed detection and response South Florida, cybersecurity Fort Lauderdale',
+    canonical: 'https://www.newwaveitfl.com/service-category/cybersecurity/seawall',
+    crumb: 'Seawall',
   },
   '/service-category/live-it-support': {
     title: '24/7 IT Support & Help Desk in South Florida',

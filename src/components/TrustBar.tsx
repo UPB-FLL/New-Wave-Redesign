@@ -58,7 +58,6 @@ const defaultTrustItems: TrustItem[] = [
 
 const toolLogos = [
   { name: 'Microsoft 365', src: '/logos/microsoft-365.svg' },
-  { name: 'SentinelOne', src: '/logos/sentinelone.svg' },
   { name: 'Huntress', src: '/logos/huntress.svg' },
   { name: 'NinjaOne', src: '/logos/ninjaone.svg' },
   { name: 'ConnectWise', src: '/logos/connectwise.svg' },
@@ -73,11 +72,10 @@ const tools = [
   { icon: Mail, name: 'Microsoft 365', role: 'Email, Teams and Office', accent: SIGNAL_CYAN },
   { icon: Cloud, name: 'Azure & Entra ID', role: 'Identity and cloud infrastructure', accent: CONTINUITY_GREEN },
   { icon: Globe, name: 'Google Workspace', role: 'Mail and collaboration', accent: SIGNAL_CYAN },
-  { icon: Shield, name: 'SentinelOne', role: 'Managed EDR', accent: CONTINUITY_GREEN },
-  { icon: Eye, name: 'Huntress', role: 'Managed threat detection', accent: SIGNAL_CYAN },
-  { icon: Network, name: 'Cloudflare', role: 'Zero-trust and DNS', accent: CONTINUITY_GREEN },
-  { icon: Monitor, name: 'NinjaOne', role: 'Remote monitoring', accent: SIGNAL_CYAN },
-  { icon: Headphones, name: 'ConnectWise', role: 'Service desk and ticketing', accent: CONTINUITY_GREEN },
+  { icon: Eye, name: 'Huntress', role: 'Managed threat detection', accent: CONTINUITY_GREEN },
+  { icon: Network, name: 'Cloudflare', role: 'Zero-trust and DNS', accent: SIGNAL_CYAN },
+  { icon: Monitor, name: 'NinjaOne', role: 'Remote monitoring', accent: CONTINUITY_GREEN },
+  { icon: Headphones, name: 'ConnectWise', role: 'Service desk and ticketing', accent: SIGNAL_CYAN },
 ];
 
 const SLIDE_CLASS = 'flex h-full flex-col justify-center rounded-lg bg-[var(--nw-pure-white)] p-5 sm:p-8';

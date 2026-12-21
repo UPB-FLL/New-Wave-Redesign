@@ -64,7 +64,7 @@ const page: ServiceCategoryPageData = {
   details:
     'New Wave IT provides IT support for businesses in Fort Lauderdale from a staffed office at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. It is an IT company and managed service provider, founded in 2022, with a team of 5 to 10 people. Staff at a client business reach the help desk by phone, by email or by opening a ticket. Problems that can be fixed remotely are handled by remote support, and a technician visits when the hardware itself needs attention. Fort Lauderdale is in Broward County, and New Wave IT also serves businesses in Miami-Dade and Palm Beach counties from the same office.',
   overviewBody: [
-    "Support is provided by New Wave IT's certified engineers. New Wave IT is a Huntress, Microsoft and Cisco partner, and the tools its team runs include Microsoft 365, SentinelOne, Huntress, NinjaOne, ConnectWise and Cloudflare.",
+    "Support is provided by New Wave IT's certified engineers. New Wave IT is a Huntress, Microsoft and Cisco partner, and the tools its team runs include Microsoft 365, Huntress, NinjaOne, ConnectWise and Cloudflare.",
   ],
   highlights: [
     'Help desk by phone, email and ticket',

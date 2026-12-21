@@ -58,7 +58,8 @@ const service: ServiceCategoryPageData = {
   overviewBody: [
     `New Wave IT is a managed IT services provider (MSP) founded in 2022, with a staffed office at ${OFFICE_ADDRESS}. ` +
       'From that office it provides cybersecurity services to businesses in Broward, Miami-Dade and Palm Beach counties by remote support and on-site visits. ' +
-      'The tools its team runs include SentinelOne and Huntress, and New Wave IT is a Huntress partner. ' +
+      'The tools its team runs include Huntress, and New Wave IT is a Huntress partner. ' +
+      "Endpoint protection and around-the-clock monitoring run on Seawall, New Wave IT's managed security platform. " +
       'Cybersecurity has no single published price: it is priced in a written quote after a security assessment of the business. ' +
       'Office hours are Monday to Friday, 8am to 6pm, and New Wave IT keeps a 24/7 emergency line.',
   ],
@@ -103,12 +104,13 @@ const service: ServiceCategoryPageData = {
   ],
   faqs,
   relatedLinks: [
+    { label: 'Seawall managed security platform', href: '/service-category/cybersecurity/seawall', description: 'Endpoint detection and response, 24/7 monitoring, secure access, SIEM and compliance reporting, and every feature listed.' },
     { label: 'South Florida service areas', href: '/managed-it-services-south-florida', description: 'The three counties New Wave IT serves and the page for each area.' },
     { label: 'Managed IT services in Fort Lauderdale', href: '/managed-it-services-fort-lauderdale', description: 'Monitoring, patching, backup and endpoint protection for Fort Lauderdale and Broward County businesses.' },
     { label: 'Pricing', href: '/pricing', description: "New Wave IT's published monthly rates and a quote builder." },
     { label: 'Complete cybersecurity guide', href: '/l/cybersecurity-guide', description: 'A longer read on building a layered security program.' },
   ],
-  relatedTitle: 'Areas served, pricing and the cybersecurity guide',
+  relatedTitle: 'Seawall, areas served, pricing and the cybersecurity guide',
   ctaTitle: 'Ready to strengthen your security posture?',
   ctaDescription: 'Schedule a confidential security assessment to identify vulnerabilities and develop a practical security roadmap.',
 };
