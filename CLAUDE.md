@@ -2,7 +2,7 @@
 
 ## Recent Changes
 
-### Huntress is off the site (2026-12-21)
+### Huntress and the other tools are off the site (2026-12-21, 2026-12-22)
 
 Owner's ask: "remove the huntress partner from the page, they dont need to
 know whats in our stack". The site states Microsoft and Cisco as partners
@@ -20,10 +20,23 @@ and never names Huntress, as a partner or a tool.
   snapshot in `docs/geo/evidence/2026-12-21/`; the exact restore is in
   `supabase/rollbacks/`. `trustbar.items` still names Huntress, unread
   since the carousel went.
-- **Not changed**: the other tools the pages name (Microsoft 365, NinjaOne,
-  ConnectWise, Cloudflare); ask the owner before removing them.
-- **Test**: `src/test/copy/stack-names.test.ts` (no "Huntress" in `src`,
-  `public` or the shell; the two partners in `llms.txt`).
+- **The other tools too** (2026-12-22, owner: "remove the other tools from
+  the pages too"): the "tools its team runs include Microsoft 365, NinjaOne,
+  ConnectWise and Cloudflare" lines on the managed IT (service, Fort
+  Lauderdale, Miami) and IT support (Fort Lauderdale, Boca Raton) pages, the
+  "Microsoft 365 is one of the tools its team runs" clauses in two FAQs, and
+  "SuperOps" on `/support` (blurb, description, keywords; the portal card
+  says "support tickets" and "the full client portal"). Microsoft 365 stays
+  where it is a service sold to clients.
+- **Kept, as legal disclosures**: the Privacy Policy (SuperOps, Cloudflare),
+  the Cookie Policy (Cloudflare, Pexels' CDN) and the Schedule of Third-Party
+  Services (SuperOps) name providers that handle data or set cookies; change
+  them only on the owner's (or the attorney's) word. The portal's address is
+  still `newwave.superops.ai`.
+- **Test**: `src/test/copy/stack-names.test.ts` (no Huntress, NinjaOne,
+  ConnectWise or "tools … team runs" in `src`, `public` or the shell;
+  SuperOps and Cloudflare only in the three legal disclosures; no tool in
+  any page's title, description or keywords; the two partners in `llms.txt`).
 
 ### Seawall is optional: managed EDR and the 24/7 SOC at $40 per endpoint (2026-12-21)
 

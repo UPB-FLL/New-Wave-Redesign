@@ -47,7 +47,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Does New Wave IT manage Microsoft 365?',
     answer:
-      "Yes. Microsoft 365 management is part of New Wave IT's cloud solutions service, Microsoft 365 is one of the tools its team runs, and New Wave IT is a Microsoft partner. " +
+      "Yes. Microsoft 365 management is part of New Wave IT's cloud solutions service, and New Wave IT is a Microsoft partner. " +
       `The published price list has two Office 365 lines: ${rate('microsoft365License')} per month for licensing only, and ${rate('microsoft365LicenseWithEmail')} per month for licensing and email.`,
   },
   {
@@ -75,7 +75,7 @@ const page: ServiceCategoryPageData = {
     'Service reaches businesses in Fort Lauderdale and the rest of Broward County by remote support and on-site visits, and New Wave IT serves Miami-Dade and Palm Beach counties from the same office. ' +
     `Managed IT is priced at a flat monthly amount built from published per-unit rates, such as ${rate('computer')} per month, and no long-term contract is required.`,
   overviewBody: [
-    'New Wave IT is a Microsoft and Cisco partner. The tools its team runs include Microsoft 365, NinjaOne, ConnectWise and Cloudflare. The work is done by certified engineers, and each client has a dedicated account manager.',
+    'New Wave IT is a Microsoft and Cisco partner. The work is done by certified engineers, and each client has a dedicated account manager.',
   ],
   highlights: [
     'Staffed office in Fort Lauderdale',

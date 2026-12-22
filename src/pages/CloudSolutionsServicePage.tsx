@@ -27,7 +27,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Does New Wave IT manage Microsoft 365?',
     answer:
-      'Yes. New Wave IT is a Microsoft partner, and Microsoft 365 is one of the tools its team runs. Under cloud solutions, New Wave IT sets up and manages Microsoft 365 and supports identity, applications and productivity tools in Microsoft environments. Licensing is on the published price list, where the two rows are named Office 365.',
+      'Yes. New Wave IT is a Microsoft partner. Under cloud solutions, New Wave IT sets up and manages Microsoft 365 and supports identity, applications and productivity tools in Microsoft environments. Licensing is on the published price list, where the two rows are named Office 365.',
   },
   {
     question: 'How much do cloud solutions and Microsoft 365 licensing cost?',

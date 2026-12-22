@@ -113,8 +113,8 @@ export const IT_PAGE_META = withBreadcrumbs({
   },
   '/support': {
     title: 'IT Support - Email, Customer Login & Live Chat',
-    description: 'Reach New Wave IT support by email at support@newwaveitfl.com, sign in to see your SuperOps tickets, or start a live chat that texts an on-call technician.',
-    keywords: 'IT support Fort Lauderdale, support ticket portal, SuperOps customer login, live IT chat, New Wave IT support',
+    description: 'Reach New Wave IT support by email at support@newwaveitfl.com, sign in to see your support tickets, or start a live chat that texts an on-call technician.',
+    keywords: 'IT support Fort Lauderdale, support ticket portal, IT support customer login, live IT chat, New Wave IT support',
     canonical: 'https://www.newwaveitfl.com/support',
     crumb: 'Support',
   },

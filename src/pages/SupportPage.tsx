@@ -31,7 +31,7 @@ const channels: Array<{
   {
     id: 'portal',
     label: 'Customer login',
-    blurb: 'Sign in to see your live SuperOps tickets and their status.',
+    blurb: 'Sign in to see your live support tickets and their status.',
     icon: LogIn,
     accent: 'var(--nw-tide-blue)',
   },

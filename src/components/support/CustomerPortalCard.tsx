@@ -150,7 +150,7 @@ export default function CustomerPortalCard() {
           </div>
           <div className="flex-1">
             <h3 className="nw-display text-xl text-brand-navy sm:text-2xl">Customer login</h3>
-            <p className="mt-1 text-sm text-[var(--nw-slate)]">Sign in with your email to see your live SuperOps tickets.</p>
+            <p className="mt-1 text-sm text-[var(--nw-slate)]">Sign in with your email to see your live support tickets.</p>
           </div>
         </div>
 
@@ -279,7 +279,7 @@ export default function CustomerPortalCard() {
 
       <a href={superOpsPortalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-4 rounded-lg p-5 transition-colors hover:bg-[var(--nw-pure-white)] nw-panel-muted">
         <span>
-          <span className="block font-semibold text-brand-navy">Open the full SuperOps portal</span>
+          <span className="block font-semibold text-brand-navy">Open the full client portal</span>
           <span className="mt-0.5 block text-sm text-[var(--nw-slate)]">Reply on a ticket, upload files, view invoices, and manage your assets.</span>
         </span>
         <ExternalLink size={20} className="shrink-0 text-brand-tide-blue" />

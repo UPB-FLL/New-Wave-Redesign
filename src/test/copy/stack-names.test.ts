@@ -1,12 +1,17 @@
 // Owner, 2026-12-21: "remove the huntress partner from the page, they dont
-// need to know whats in our stack". The site states its Microsoft and Cisco
-// partnerships, and never names the security vendors behind Seawall. The CMS
-// copy is changed by migration 20261221120000; this test holds the code.
+// need to know whats in our stack", then "remove the other tools from the
+// pages too". The site states its Microsoft and Cisco partnerships, and never
+// lists the tools the team runs: no Huntress, NinjaOne, ConnectWise,
+// Cloudflare or SuperOps. The legal disclosures are the one exception: the
+// Privacy and Cookie Policies and the Schedule of Third-Party Services name
+// the providers that handle data or set cookies, which is what they are for.
+// The CMS copy is changed by migration 20261221120000; this test holds the code.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LLMS_PARTNERS } from '../../lib/llmsTxt';
+import { IT_PAGE_META } from '../../lib/routeMeta';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const files = (dir: string): string[] =>
@@ -16,12 +21,27 @@ const files = (dir: string): string[] =>
     return /\.(tsx?|html|txt|xml|json)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [full] : [];
   });
 
+/** Pages whose job is to name the providers that handle data or set cookies. */
+const LEGAL_DISCLOSURES = ['PrivacyPolicyPage.tsx', 'CookiePolicyPage.tsx', 'LegalScheduleOfThirdPartyServicesPage.tsx'].map((name) =>
+  path.join(ROOT, 'src', 'pages', name),
+);
+
 describe('the stack behind the site', () => {
   const sources = [...files(path.join(ROOT, 'src')), ...files(path.join(ROOT, 'public')).filter((file) => !file.includes(`${path.sep}brand${path.sep}`)), path.join(ROOT, 'index.html')];
+  const read = (file: string) => readFileSync(file, 'utf8');
 
-  it('is never named on a page: no Huntress, as a partner or a tool', () => {
+  it('is never named on a page: no Huntress, NinjaOne or ConnectWise, and no list of the tools the team runs', () => {
     expect(sources.length).toBeGreaterThan(100);
-    for (const file of sources) expect(readFileSync(file, 'utf8'), path.relative(ROOT, file)).not.toMatch(/huntress/i);
+    for (const file of sources) expect(read(file), path.relative(ROOT, file)).not.toMatch(/huntress|ninjaone|connectwise|tools (?:its|the) team runs/i);
+  });
+
+  it('names the support portal and content providers only in the legal disclosures', () => {
+    for (const file of sources.filter((source) => !LEGAL_DISCLOSURES.includes(source))) {
+      expect(read(file), path.relative(ROOT, file)).not.toMatch(/\bSuperOps\b|Cloudflare/);
+    }
+    for (const meta of Object.values(IT_PAGE_META)) {
+      expect(`${meta.title} ${meta.description} ${meta.keywords ?? ''}`).not.toMatch(/superops|cloudflare|ninjaone|connectwise|huntress/i);
+    }
   });
 
   it('leaves Microsoft and Cisco as the partners llms.txt states', () => {

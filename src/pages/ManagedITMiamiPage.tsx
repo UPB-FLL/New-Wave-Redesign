@@ -77,7 +77,7 @@ const page: ServiceCategoryPageData = {
     "Under a managed IT plan, New Wave IT monitors and maintains a company's computers, servers and network, applies patches, manages backups, protects endpoints and runs a help desk for the staff. " +
     `Its monthly rates are published, for example ${rate('computer')}, and no long-term contract is required.`,
   overviewBody: [
-    'New Wave IT is a Microsoft and Cisco partner. The tools its team runs include Microsoft 365, NinjaOne, ConnectWise and Cloudflare. The work is done by certified engineers, and each client has a dedicated account manager.',
+    'New Wave IT is a Microsoft and Cisco partner. The work is done by certified engineers, and each client has a dedicated account manager.',
   ],
   highlights: [
     'Managed IT services and IT support',
