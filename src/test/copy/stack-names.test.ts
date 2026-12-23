@@ -3,8 +3,9 @@
 // pages too". The site states its Microsoft and Cisco partnerships, and never
 // lists the tools the team runs: no Huntress, NinjaOne, ConnectWise,
 // Cloudflare or SuperOps. The legal disclosures are the one exception: the
-// Privacy and Cookie Policies and the Schedule of Third-Party Services name
-// the providers that handle data or set cookies, which is what they are for.
+// Cookie Policy and the Schedule of Third-Party Services name the providers
+// that set cookies or handle data, which is what they are for. The Privacy
+// Policy describes its providers by role (owner, 2026-12-22).
 // The CMS copy is changed by migration 20261221120000; this test holds the code.
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -22,7 +23,7 @@ const files = (dir: string): string[] =>
   });
 
 /** Pages whose job is to name the providers that handle data or set cookies. */
-const LEGAL_DISCLOSURES = ['PrivacyPolicyPage.tsx', 'CookiePolicyPage.tsx', 'LegalScheduleOfThirdPartyServicesPage.tsx'].map((name) =>
+const LEGAL_DISCLOSURES = ['CookiePolicyPage.tsx', 'LegalScheduleOfThirdPartyServicesPage.tsx'].map((name) =>
   path.join(ROOT, 'src', 'pages', name),
 );
 
@@ -42,6 +43,11 @@ describe('the stack behind the site', () => {
     for (const meta of Object.values(IT_PAGE_META)) {
       expect(`${meta.title} ${meta.description} ${meta.keywords ?? ''}`).not.toMatch(/superops|cloudflare|ninjaone|connectwise|huntress/i);
     }
+  });
+
+  it('keeps the Privacy Policy to roles: no stack vendor by name', () => {
+    const policy = read(path.join(ROOT, 'src', 'pages', 'PrivacyPolicyPage.tsx'));
+    expect(policy).not.toMatch(/supabase|resend|superops|twilio|cloudflare|\bVercel\b(?! Analytics)/i);
   });
 
   it('leaves Microsoft and Cisco as the partners llms.txt states', () => {
