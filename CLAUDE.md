@@ -21,8 +21,8 @@ rank and to sell.
   other pages too"): the Miami, Boca Raton, West Palm Beach, live IT support,
   IT repair, cloud, network and cybersecurity pages say where the office is
   and which counties it serves, never where there is none. Copy never
-  implies an office outside Fort Lauderdale either. Open owner question:
-  on-site visits in all three counties (fact sheet, section 13).
+  implies an office outside Fort Lauderdale either. The owner
+  confirmed on-site visits in all three counties the same day.
 - **Tests**: `SouthFloridaServiceAreasPage.prerender.test.tsx`;
   `src/test/copy/office-lines.test.ts` (every prerendered page and its
   JSON-LD).

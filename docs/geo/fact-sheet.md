@@ -66,7 +66,7 @@ schedule still has to be corrected by the owner in the profile itself.
 | Services | Cybersecurity; Live IT Support; IT Repair & Upgrades; Managed IT Services; Cloud Solutions (incl. Microsoft 365); Network Infrastructure | CMS `services.cards`; `index.html` `hasOfferCatalog` (adds "Healthcare IT & HIPAA Compliance") | source-backed (site) |
 | Industry pages | Healthcare, Family offices, Luxury, Cellular DAS & public safety | `public/sitemap.xml`, `src/pages/*ServicePage.tsx` | source-backed (site) |
 | Service area | Broward, Miami-Dade and Palm Beach counties (South Florida), served from the Fort Lauderdale office; there is no office in Miami-Dade or Palm Beach County, which the site neither says (owner, 2026-12-23, section 11) nor contradicts: never imply an office there. Cities the pages name as places served: Broward: Fort Lauderdale, Hollywood, Pompano Beach, Coral Springs, Plantation, Pembroke Pines; Miami-Dade: Miami, Miami Beach, Coral Gables, Doral, Hialeah, Aventura; Palm Beach: Boca Raton, Delray Beach, Boynton Beach, West Palm Beach, Palm Beach Gardens, Jupiter | the owner, 2026-11-12: "yes we serve miami-dade and palm beach"; `index.html` JSON-LD `areaServed` (Fort Lauderdale, Miami, Boca Raton, Pompano Beach, Hollywood, West Palm Beach, South Florida, and the three counties, each with its Wikipedia `sameAs`); the local pages (section 12) | **owner-confirmed, 2026-11-12** for the three counties. The cities are named as places inside those counties, not as offices |
-| "Remote & on-site support" | CMS `services.cards[1]` | site-only; whether on-site visits cover all three counties is an owner question (section 13) |
+| "Remote & on-site support" | CMS `services.cards[1]` | owner-confirmed, 2026-12-23: on-site visits are made in all three counties (section 11) |
 
 ## 5. Pricing
 
@@ -188,6 +188,7 @@ and the schema `foundingDate`.
 | 2026-12-22 | Privacy Policy by role | "remove them from the privacy policy too", then (asked which names) "All stack vendors": the Privacy Policy describes its service providers by role ("our website hosting and database, email delivery, support ticketing, and text-messaging providers"; "our support ticketing system" in the vendor-records line) where it named Supabase, Resend, SuperOps, Twilio and Vercel, and Pexels' video "delivered through its content-delivery network" where it named Cloudflare. Pexels, Google Fonts, Vercel Analytics and Google Analytics stay named (visitors' browsers contact them directly). Effective date December 22, 2026, on the page and the /legal hub. The Cookie Policy and the Schedule of Third-Party Services still name their providers |
 | 2026-12-23 | South Florida page | "fix this to list our office location and areas we serve", without saying where there is no office: `/managed-it-services-south-florida` lists the Fort Lauderdale office and the three counties with their cities |
 | 2026-12-23 | No "no office" lines anywhere | "remove the no office lines from the other pages too": the Miami, Boca Raton, West Palm Beach, live IT support, IT repair, cloud, network and cybersecurity pages no longer say there is no office in those counties. Each still gives the Fort Lauderdale address and says its county is served from there; the local pages' first question is now "Where is the New Wave IT office that serves …?" (it was "Does New Wave IT have an office in …?" with the answer "No") |
+| 2026-12-23 | On-site visits | "yes we do on-site in all three counties": on-site visits are made in Broward, Miami-Dade and Palm Beach counties |
 
 ## 12. The South Florida change (2026-11-12)
 
@@ -234,10 +235,8 @@ office-network microsegmentation and static IP addresses.
 Not answered as of 2026-11-12. Until an answer is recorded in section 11,
 new copy says only what the rows above allow.
 
-1. **On-site visits**: do on-site visits cover all three counties (Broward,
-   Miami-Dade and Palm Beach)? The site says "Remote & on-site support"
-   (section 4, site-only); the owner confirmed the counties served, not how
-   each is reached.
+1. **On-site visits**: answered 2026-12-23, yes in all three counties
+   (section 11).
 2. **"24/7"**: what does "24/7" cover beyond the emergency line (monitoring,
    the help desk)? Only the 24/7 emergency line is owner-confirmed (section
    3). Lines already on the site stand (sections 3 and 10); new copy attaches
