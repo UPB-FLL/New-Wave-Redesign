@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
   usePageMeta(IT_PAGE_META['/privacy-policy']);
 
   return (
-    <LegalPageLayout title="Privacy Policy" effectiveDate="December 22, 2026" breadcrumbs={IT_PAGE_META['/privacy-policy'].breadcrumbs}>
+    <LegalPageLayout title="Privacy Policy" effectiveDate="December 23, 2026" breadcrumbs={IT_PAGE_META['/privacy-policy'].breadcrumbs}>
       <section className={SECTION_CLASS} aria-labelledby="scope">
         <h2 id="scope" className={HEADING_CLASS}>Scope</h2>
         <p>
@@ -92,8 +92,8 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             providers whose content your browser loads directly when you visit the website, which
-            receive your IP address and browser details with each request: Pexels (the homepage video
-            and images, delivered through its content-delivery network) and Google (Google Fonts).
+            receive your IP address and browser details with each request: Pexels (images on the blog
+            and some other pages, delivered through its content-delivery network) and Google (Google Fonts).
             Our{' '}
             <Link className={LINK_CLASS} to="/cookie-policy">Cookie Policy</Link> lists each one;
           </li>
@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
           technology we found on the live website and what each one does. In summary: the website sets
           no cookies of its own and uses browser storage only to cache page content and hold a support
           session you start; Vercel Analytics measures page views without cookies or a persistent
-          identifier; and the homepage video is loaded from Pexels, whose content-delivery provider
+          identifier; and images on the blog and some other pages are loaded from Pexels, whose content-delivery provider
           sets two bot-protection cookies. We do not use a chat widget.{' '}
           {ANALYTICS_ACTIVE
             ? `Google Analytics${ADS_ACTIVE ? ' and Google Ads conversion tracking' : ''} set first-party cookies, except in browsers that send a Global Privacy Control or Do Not Track signal.`

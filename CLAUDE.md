@@ -33,9 +33,16 @@ a framed panel on the right, contour lines behind, in New Wave IT's colours.
 - **Removed**: `HeroVideoRotator.tsx`, its test and `heroVideoClips.ts`; the
   hero no longer uses `CurrentField`. The CSP's `media-src` drops
   `https://videos.pexels.com` (nothing plays video now).
-- **Not changed** (owner's or the attorney's word first): the Cookie Policy
-  and Privacy Policy still describe the homepage video and Pexels' Cloudflare
-  cookies.
+- **Policies** (owner, same day: "Update the policies"): neither the Cookie
+  Policy nor the Privacy Policy mentions the homepage video. Pexels stays
+  named, for the images on the blog and the SEO landing pages (all 15 posts
+  and 4 pages use `images.pexels.com`), and so do its two Cloudflare cookies:
+  `images.pexels.com` was checked on 2026-12-23 and sets `__cf_bm` (30
+  minutes) and `_cfuvid` (session). The data-saver paragraph (it described
+  the video) is gone. Both policies, `legalDocuments.ts` and their sitemap
+  entries carry December 23, 2026. `COOKIE_INVENTORY_REVIEWED` stays October
+  15, 2026: no full re-scan was made, only the Pexels image host was checked.
+  `LegalPages.test.tsx` forbids "homepage video" in either policy.
 - **Tests**: `src/components/hero/HeroScene.test.tsx` (links and order, no
   heading or chip, no invented figure, the cycle, hold on focus and hover,
   reduced motion, the contours) and the layer and no-video cases in
