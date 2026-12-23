@@ -17,11 +17,15 @@ rank and to sell.
   cities. Phone and email come from the CMS `footer` rows, like the footer's.
 - **Keywords**: `docs/geo/keywords-south-florida-2026-12-23.md` (Ahrefs).
   Title "Managed IT Services & IT Support in South Florida".
-- **Unchanged**: the Miami, Boca Raton, West Palm Beach, live IT support, IT
-  repair, cloud, network and cybersecurity pages still say there is no office
-  in those counties. Open owner question: on-site visits in all three
-  counties (fact sheet, section 13).
-- **Test**: `SouthFloridaServiceAreasPage.prerender.test.tsx`.
+- **Every other page** (owner, same day: "remove the no office lines from the
+  other pages too"): the Miami, Boca Raton, West Palm Beach, live IT support,
+  IT repair, cloud, network and cybersecurity pages say where the office is
+  and which counties it serves, never where there is none. Copy never
+  implies an office outside Fort Lauderdale either. Open owner question:
+  on-site visits in all three counties (fact sheet, section 13).
+- **Tests**: `SouthFloridaServiceAreasPage.prerender.test.tsx`;
+  `src/test/copy/office-lines.test.ts` (every prerendered page and its
+  JSON-LD).
 
 ### Huntress and the other tools are off the site (2026-12-21, 2026-12-22)
 

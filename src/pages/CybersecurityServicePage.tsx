@@ -35,7 +35,7 @@ const faqs: FaqItem[] = [
     question: 'Which areas does New Wave IT serve, and is cybersecurity work done remotely or on site?',
     answer:
       `New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties from its office at ${OFFICE_ADDRESS}, by remote support and on-site visits. ` +
-      'In general, monitoring and endpoint protection run through software installed on each device, so that work is done remotely. New Wave IT has no office in Miami-Dade or Palm Beach County; businesses there are served from Fort Lauderdale.',
+      'In general, monitoring and endpoint protection run through software installed on each device, so that work is done remotely.',
   },
   {
     question: 'Does New Wave IT help with HIPAA, PCI-DSS or SOC 2 requirements?',

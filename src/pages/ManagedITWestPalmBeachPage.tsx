@@ -5,9 +5,9 @@ import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
 
-// Local landing page for "managed IT services West Palm Beach" searches. New
-// Wave IT has no office in Palm Beach County, and the page says so: service
-// comes from the Fort Lauderdale office. Every statement about the business is
+// Local landing page for "managed IT services West Palm Beach" searches. It
+// gives the Fort Lauderdale office the county is served from, and never says
+// where there is no office (owner, 2026-12-23). Every statement about the business is
 // one the owner has confirmed or the site already makes
 // (docs/geo/fact-sheet.md), and every price comes from publishedRates.ts.
 const PATH = '/managed-it-services-west-palm-beach';
@@ -22,8 +22,8 @@ const EMAIL = 'support@newwaveitfl.com';
 // Shown on the page and handed to the FAQPage node, so the markup states exactly what a visitor reads.
 const faqs: FaqItem[] = [
   {
-    question: 'Does New Wave IT have an office in West Palm Beach?',
-    answer: `No. New Wave IT has no office in West Palm Beach or elsewhere in Palm Beach County. Its office is at ${OFFICE_ADDRESS}, in Broward County. Businesses in West Palm Beach are served from that office by remote support and on-site visits.`,
+    question: 'Where is the New Wave IT office that serves West Palm Beach?',
+    answer: `New Wave IT's office is at ${OFFICE_ADDRESS}, in Broward County. Businesses in West Palm Beach and across Palm Beach County are served from that office by remote support and on-site visits.`,
   },
   {
     question: 'Which parts of Palm Beach County does New Wave IT cover?',
@@ -52,7 +52,7 @@ const page: ServiceCategoryPageData = {
   details:
     'New Wave IT provides managed IT services and IT support for businesses in West Palm Beach and elsewhere in Palm Beach County, including Palm Beach Gardens and Jupiter. ' +
     'It is a managed IT services provider (MSP) and IT company, founded in 2022, with a team of 5 to 10 people. ' +
-    `New Wave IT's staffed office is at ${OFFICE_ADDRESS}, in Broward County. It has no office in Palm Beach County, which it serves from Fort Lauderdale. ` +
+    `New Wave IT's staffed office is at ${OFFICE_ADDRESS}, in Broward County, and serves Palm Beach County by remote support and on-site visits. ` +
     'Monitoring and patching are remote work, the help desk takes requests from every user, and an on-site visit is for a problem that needs hands on the hardware. ' +
     'Office hours are Monday to Friday, 8am to 6pm, and a 24/7 emergency line covers urgent problems outside those hours. ' +
     'Managed IT is priced at a flat monthly amount built from published per-unit rates.',

@@ -188,7 +188,7 @@ export const IT_PAGE_META = withBreadcrumbs({
     crumb: 'Managed IT Services Fort Lauderdale',
   },
   // Miami-Dade and Palm Beach counties are served from the Fort Lauderdale
-  // office; these pages say so and name no office of their own.
+  // office; these pages give its address and never say where there is no office.
   '/managed-it-services-miami': {
     title: 'Managed IT Services & IT Support in Miami, FL',
     description: "Managed IT services and IT support for Miami and Miami-Dade County businesses from New Wave IT's Fort Lauderdale office. Published rates, no long-term contract.",
