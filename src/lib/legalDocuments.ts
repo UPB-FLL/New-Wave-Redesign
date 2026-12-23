@@ -32,7 +32,7 @@ export const WEBSITE_POLICIES: readonly LegalDocument[] = [
     path: '/privacy-policy',
     name: 'Privacy Policy',
     summary: 'What personal information New Wave IT collects, how it is used and disclosed, and your choices.',
-    effectiveDate: 'November 17, 2026',
+    effectiveDate: 'December 22, 2026',
   },
   {
     path: '/cookie-policy',

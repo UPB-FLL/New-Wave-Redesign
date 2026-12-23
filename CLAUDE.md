@@ -49,15 +49,25 @@ and never names Huntress, as a partner or a tool.
   "SuperOps" on `/support` (blurb, description, keywords; the portal card
   says "support tickets" and "the full client portal"). Microsoft 365 stays
   where it is a service sold to clients.
-- **Kept, as legal disclosures**: the Privacy Policy (SuperOps, Cloudflare),
-  the Cookie Policy (Cloudflare, Pexels' CDN) and the Schedule of Third-Party
-  Services (SuperOps) name providers that handle data or set cookies; change
-  them only on the owner's (or the attorney's) word. The portal's address is
-  still `newwave.superops.ai`.
+- **Privacy Policy by role** (2026-12-22, owner: "remove them from the
+  privacy policy too", then "All stack vendors"): its service providers are
+  described by what they do (website hosting and database, email delivery,
+  support ticketing, text messaging) where it named Supabase, Resend,
+  SuperOps, Twilio and Vercel; the vendor-records line says "our support
+  ticketing system" (it had "Super<span>Ops</span>", split so a text search
+  missed it); Pexels' video is "delivered through its content-delivery
+  network". Pexels, Google Fonts, Vercel Analytics and Google Analytics stay
+  named. Effective December 22, 2026 (page and `legalDocuments.ts`).
+- **Kept, as legal disclosures**: the Cookie Policy (Cloudflare, Pexels'
+  CDN) and the Schedule of Third-Party Services (SuperOps) name providers
+  that set cookies or handle data; change them only on the owner's (or the
+  attorney's) word. The portal's address is still `newwave.superops.ai`.
 - **Test**: `src/test/copy/stack-names.test.ts` (no Huntress, NinjaOne,
   ConnectWise or "tools … team runs" in `src`, `public` or the shell;
-  SuperOps and Cloudflare only in the three legal disclosures; no tool in
-  any page's title, description or keywords; the two partners in `llms.txt`).
+  SuperOps and Cloudflare only in the Cookie Policy and the Schedule; the
+  Privacy Policy names no stack vendor, which `LegalPages.test.tsx` also
+  checks on the rendered page; no tool in any page's title, description or
+  keywords; the two partners in `llms.txt`).
 
 ### Seawall is optional: managed EDR and the 24/7 SOC at $40 per endpoint (2026-12-21)
 
