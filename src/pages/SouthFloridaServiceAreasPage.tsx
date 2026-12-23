@@ -1,149 +1,353 @@
-import { DollarSign, MapPin } from 'lucide-react';
-import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { ArrowRight, Clock, Cloud, Headphones, Mail, MapPin, Monitor, Network, Phone, ShieldCheck, Siren, Wrench, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckList } from '../components/brand/CheckList';
+import { CtaBand } from '../components/brand/CtaBand';
+import { FaqSection } from '../components/brand/FaqSection';
+import { PageHeader } from '../components/brand/PageHeader';
+import { Section } from '../components/brand/Section';
+import { SectionHeading } from '../components/brand/SectionHeading';
+import Footer from '../components/Footer';
+import Navbar from '../components/Navbar';
+import { PUBLISHED_RATES, seawallOptionSentence, usd, type RateKey } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
-import { servicePageJsonLd } from '../lib/serviceSchema';
+import { servicePageJsonLd, type ServiceArea } from '../lib/serviceSchema';
+import type { FaqItem } from '../lib/structuredData';
+import { useContent } from '../lib/useContent';
 import { usePageMeta } from '../lib/usePageMeta';
 
-// The service-area hub: the three South Florida counties New Wave IT serves
-// from its office in Fort Lauderdale. Every statement about the business is
-// one the owner has confirmed or the site already makes
-// (docs/geo/fact-sheet.md), and every price comes from publishedRates.ts.
+// The South Florida landing page and service-area hub: the office, the three
+// counties with a link to each local page, the services, the rates and how to
+// start. It says where the office is and where New Wave IT works, and leaves
+// it there (owner, 2026-12-23: list the office and the areas, not where there
+// is no office). Every statement about the business has a row in
+// docs/geo/fact-sheet.md, and every price comes from publishedRates.ts. The
+// searches it is written for: docs/geo/keywords-south-florida-2026-12-23.md.
 const PATH = '/managed-it-services-south-florida';
 
-/** "$105 per computer or device": one published rate with its unit. */
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
+const OFFICE = { street: '710 NW 5th Ave, Suite 1072', city: 'Fort Lauderdale, FL 33311' };
+const OFFICE_ADDRESS = `${OFFICE.street}, ${OFFICE.city}`;
+// By address, not by the Google listing, whose pin is not at the office (fact sheet, section 2).
+const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(OFFICE_ADDRESS)}`;
 
-const OFFICE_ADDRESS = '710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311';
+type County = { name: string; cities: string[]; links: { label: string; href: string }[] };
+
+const counties: County[] = [
+  {
+    name: 'Broward County',
+    cities: ['Fort Lauderdale', 'Hollywood', 'Pompano Beach', 'Coral Springs', 'Plantation', 'Pembroke Pines'],
+    links: [
+      { label: 'IT support in Fort Lauderdale', href: '/it-support-fort-lauderdale' },
+      { label: 'Managed IT services in Fort Lauderdale', href: '/managed-it-services-fort-lauderdale' },
+    ],
+  },
+  {
+    name: 'Miami-Dade County',
+    cities: ['Miami', 'Miami Beach', 'Coral Gables', 'Doral', 'Hialeah', 'Aventura'],
+    links: [{ label: 'Managed IT services in Miami', href: '/managed-it-services-miami' }],
+  },
+  {
+    name: 'Palm Beach County',
+    cities: ['Boca Raton', 'Delray Beach', 'Boynton Beach', 'West Palm Beach', 'Palm Beach Gardens', 'Jupiter'],
+    links: [
+      { label: 'IT support in Boca Raton', href: '/it-support-boca-raton' },
+      { label: 'Managed IT services in West Palm Beach', href: '/managed-it-services-west-palm-beach' },
+    ],
+  },
+];
+
+/** "Miami, Doral and Aventura" */
+const listed = (names: string[]) => `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+
+const services: { icon: LucideIcon; title: string; href: string; description: string }[] = [
+  {
+    icon: Monitor,
+    title: 'Managed IT services',
+    href: '/service-category/managed-it-services',
+    description: 'We monitor, patch and back up your computers, servers and network, and plan what comes next, for a set monthly rate.',
+  },
+  {
+    icon: Headphones,
+    title: 'IT support and help desk',
+    href: '/service-category/live-it-support',
+    description: 'One place for your staff to take a password, email, printer or laptop problem, with every request tracked until it is solved.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Cybersecurity',
+    href: '/service-category/cybersecurity',
+    description: `Threat detection, vulnerability assessment and security awareness training. ${seawallOptionSentence()}`,
+  },
+  {
+    icon: Cloud,
+    title: 'Cloud and Microsoft 365',
+    href: '/service-category/cloud-solutions',
+    description: 'Microsoft 365 management, cloud migration and hybrid environments, handled by the team that supports your staff.',
+  },
+  {
+    icon: Network,
+    title: 'Network support',
+    href: '/service-category/network-infrastructure',
+    description: 'Network design, cabling, WiFi, firewalls and remote access for one office or several.',
+  },
+  {
+    icon: Wrench,
+    title: 'Computer repair and upgrades',
+    href: '/service-category/it-repair-upgrades',
+    description: 'Diagnostics, repair and upgrades for laptops, desktops and servers.',
+  },
+];
+
+const reasons: { title: string; description: string }[] = [
+  {
+    title: 'You see the price first',
+    description: 'Our monthly rates are on this page. Your written quote is built from them, so you can check every line.',
+  },
+  {
+    title: 'No long-term contract required',
+    description: 'You are not asked to commit for years to find out whether we are a good fit.',
+  },
+  {
+    title: 'One person who knows your account',
+    description: 'Every client has a dedicated account manager, so you do not start from the beginning each time you call.',
+  },
+  {
+    title: 'Certified engineers',
+    description: 'The work is done by certified engineers, and New Wave IT is a Microsoft and Cisco partner.',
+  },
+  {
+    title: 'A local, staffed office',
+    description: 'You work with a team of 5 to 10 people in Fort Lauderdale, by remote support and on-site visits.',
+  },
+  {
+    title: 'A line for emergencies',
+    description: 'When something urgent breaks outside office hours, our emergency line is open 24/7.',
+  },
+];
+
+const rates: { key: RateKey; label: string }[] = [
+  { key: 'computer', label: 'Computers' },
+  { key: 'user', label: 'Employees' },
+  { key: 'server', label: 'Servers' },
+  { key: 'location', label: 'Network monitoring' },
+];
+
+const steps = [
+  'Free IT assessment. We go over your systems, support history and risks with you.',
+  'Written quote. You get a price built from the published rates.',
+  'Onboarding. We move you to a plan with clear owners and dates, then support your team with regular reviews.',
+];
 
 // Shown on the page and handed to the FAQPage node, so the markup states exactly what a visitor reads.
 const faqs: FaqItem[] = [
   {
-    question: 'Which counties does New Wave IT serve?',
-    answer: `New Wave IT serves businesses in three South Florida counties: Broward, Miami-Dade and Palm Beach. All three are served from its office at ${OFFICE_ADDRESS}, by remote support and on-site visits.`,
+    question: 'What areas of South Florida does New Wave IT serve?',
+    answer: `New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties. ${counties
+      .map((county) => `In ${county.name}, that includes ${listed(county.cities)}.`)
+      .join(' ')}`,
   },
   {
-    question: "Where is New Wave IT's office?",
-    answer: `New Wave IT's office is at ${OFFICE_ADDRESS}, in Broward County. It is a staffed office, open Monday to Friday, 8am to 6pm. New Wave IT has no office in Miami-Dade County or Palm Beach County.`,
+    question: 'Where is New Wave IT located?',
+    answer: `New Wave IT's office is at ${OFFICE_ADDRESS}. It is staffed Monday to Friday, 8am to 6pm, and a 24/7 emergency line covers urgent problems outside those hours.`,
   },
   {
-    question: 'Does New Wave IT make on-site visits outside Broward County?',
+    question: 'Is IT support remote or on site?',
     answer:
-      'Yes. On-site visits to businesses in Miami-Dade and Palm Beach counties are made from the Fort Lauderdale office. A visit is for work that has to be done on the hardware itself; problems that can be fixed remotely are handled by remote support.',
+      'Both. New Wave IT fixes what it can by remote support, so your staff can get back to work without waiting for a visit. A technician comes on site for work that has to be done on the equipment itself, such as a repair, a replacement or network cabling.',
   },
   {
-    question: 'Does New Wave IT price per user or per device?',
-    answer: `Both. New Wave IT's published price list has a per-device rate, ${rate('computer')}, and a per-user rate, ${rate('user')}, each per month. It also lists monthly rates of ${rate('server')} and ${rate('location')} for network monitoring. The full price list is on the pricing page.`,
+    question: 'What is the difference between IT services and managed IT services?',
+    answer:
+      'IT services is the broad term for any technology work a company does for you, including a single repair or project. Managed IT services are ongoing: a managed service provider (MSP) monitors, maintains and supports your systems for a recurring monthly fee, so problems can be found before they stop work. New Wave IT offers both.',
+  },
+  {
+    question: 'Are managed IT services priced per user or per device?',
+    answer: `New Wave IT's price list has both: ${usd(PUBLISHED_RATES.computer.dollars)} per ${PUBLISHED_RATES.computer.per} and ${usd(PUBLISHED_RATES.user.dollars)} per ${PUBLISHED_RATES.user.per}, each per month. Servers and network monitoring have their own monthly rates.`,
+  },
+  {
+    question: 'Do I have to sign a long-term contract?',
+    answer: 'No long-term contract is required for managed IT services or IT support from New Wave IT. You can go over the terms during the free IT assessment, before you accept a quote.',
   },
 ];
 
-const page: ServiceCategoryPageData = {
-  icon: MapPin,
-  name: 'Managed IT Services in South Florida',
-  heroTitle: 'Managed IT services and IT support in South Florida',
-  description: 'Managed IT services and IT support across Broward, Miami-Dade and Palm Beach counties from New Wave IT.',
-  heroDescription:
-    'New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties from its office in Fort Lauderdale, by remote support and on-site visits.',
-  overviewTitle: 'Which parts of South Florida does New Wave IT serve?',
-  details:
-    'New Wave IT is a managed IT services provider (MSP) that serves South Florida businesses in three counties: Broward, Miami-Dade and Palm Beach. ' +
-    `Its staffed office is at ${OFFICE_ADDRESS}, in Broward County. ` +
-    'New Wave IT has no office in Miami-Dade or Palm Beach County; both are served from Fort Lauderdale by remote support and on-site visits. ' +
-    'Cities served include Fort Lauderdale, Hollywood and Pompano Beach in Broward County, Miami, Coral Gables and Doral in Miami-Dade County, and Boca Raton, Delray Beach and West Palm Beach in Palm Beach County. ' +
-    'New Wave IT was founded in 2022 and is a team of 5 to 10 people. ' +
-    'Its services are managed IT services, live IT support, IT repair and upgrades, cybersecurity, cloud solutions including Microsoft 365, and network infrastructure. ' +
-    'Office hours are Monday to Friday, 8am to 6pm, and a 24/7 emergency line covers urgent problems outside those hours.',
-  highlights: [
-    'Broward, Miami-Dade and Palm Beach counties',
-    'Staffed office in Fort Lauderdale',
-    'Remote support and on-site visits',
-    'Office hours Monday to Friday, 8am to 6pm',
-    '24/7 emergency line',
-    'Published monthly rates, no long-term contract required',
-  ],
-  seoLink: '/pricing',
-  guideLabel: 'See the published rates',
-  assessmentLabel: 'Get a free IT assessment',
-  sections: [
-    {
-      title: 'Which cities does New Wave IT serve in Broward County?',
-      body: [
-        `Broward County is where New Wave IT has its office, at ${OFFICE_ADDRESS}. Cities it serves in the county include Fort Lauderdale, Hollywood, Pompano Beach, Coral Springs, Plantation and Pembroke Pines. Two pages cover Broward County: IT support in Fort Lauderdale, which describes the help desk, remote support and on-site visits, and managed IT services in Fort Lauderdale, which describes monitoring, patching, backup and planning.`,
-      ],
-    },
-    {
-      title: 'Which cities does New Wave IT serve in Miami-Dade County?',
-      body: [
-        'New Wave IT has no office in Miami-Dade County. Businesses there are served from the Fort Lauderdale office by remote support and on-site visits. Cities served include Miami, Coral Gables, Doral, Hialeah, Miami Beach and Aventura. The Miami page covers managed IT services and IT support for the county.',
-      ],
-    },
-    {
-      title: 'Which cities does New Wave IT serve in Palm Beach County?',
-      body: [
-        'New Wave IT has no office in Palm Beach County, which it also serves from Fort Lauderdale by remote support and on-site visits. Two pages cover the county. The Boca Raton page covers IT support in the south of the county, including Delray Beach and Boynton Beach. The West Palm Beach page covers managed IT services for West Palm Beach, Palm Beach Gardens and Jupiter.',
-      ],
-    },
-    {
-      title: 'What do managed IT services cost in South Florida?',
-      body: [
-        `New Wave IT prices managed IT services and IT support per unit, per month, from its published price list. ${ratesSentence()} After a free IT assessment, New Wave IT writes a quote built from these rates, and no long-term contract is required. The full price list and a quote builder are on the pricing page.`,
-      ],
-      // The price block the local pages share.
-      cards: [
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.computer.dollars)} per computer`, description: `Per ${PUBLISHED_RATES.computer.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.user.dollars)} per user`, description: `Per ${PUBLISHED_RATES.user.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.server.dollars)} per server`, description: `Per ${PUBLISHED_RATES.server.per}, per month. Network monitoring is ${rate('location')}.` },
-      ],
-    },
-    {
-      title: 'How getting started works',
-      ordered: true,
-      items: [
-        'A free IT assessment of your systems, support history and risks.',
-        'A written quote built from the published rates.',
-        'Onboarding to a plan with clear owners and dates, followed by managed support with regular reviews.',
-      ],
-    },
-  ],
-  faqs,
-  faqTitle: "Questions about New Wave IT's service area",
-  relatedLinks: [
-    { label: 'IT support in Fort Lauderdale', href: '/it-support-fort-lauderdale', description: 'The help desk, remote support and on-site visits for Broward County businesses.' },
-    { label: 'Managed IT services in Fort Lauderdale', href: '/managed-it-services-fort-lauderdale', description: 'Monitoring, patching, backup and planning for Fort Lauderdale offices.' },
-    { label: 'Managed IT services in Miami', href: '/managed-it-services-miami', description: 'Managed IT and IT support for Miami-Dade County, served from Fort Lauderdale.' },
-    { label: 'IT support in Boca Raton', href: '/it-support-boca-raton', description: 'IT support for Boca Raton, Delray Beach and Boynton Beach.' },
-    { label: 'Managed IT services in West Palm Beach', href: '/managed-it-services-west-palm-beach', description: 'Managed IT for West Palm Beach, Palm Beach Gardens and Jupiter.' },
-    { label: 'Managed IT services', href: '/service-category/managed-it-services', description: 'What a managed plan includes and how the transition works.' },
-    { label: 'Live IT support', href: '/service-category/live-it-support', description: 'Support tiers, ticket tracking and escalation.' },
-    { label: 'Cybersecurity', href: '/service-category/cybersecurity', description: 'Threat detection and response, endpoint protection and security awareness training.' },
-    { label: 'Cloud solutions and Microsoft 365', href: '/service-category/cloud-solutions', description: 'Microsoft 365 management, cloud migration and hybrid environments.' },
-    { label: 'Network infrastructure', href: '/service-category/network-infrastructure', description: 'Network design, cabling, WiFi, firewalls and remote access.' },
-    { label: 'IT repair and upgrades', href: '/service-category/it-repair-upgrades', description: 'Diagnostics, repair and upgrades for laptops, desktops and servers.' },
-    { label: 'Pricing', href: '/pricing', description: 'The published monthly rates and a quote builder.' },
-  ],
-  relatedTitle: 'A page for each area and service',
-  ctaTitle: 'Need managed IT services in South Florida?',
-  ctaDescription: 'Start with a free IT assessment and a written quote built from the published rates.',
-  ctaLabel: 'Get a free IT assessment',
-};
+const areaServed: ServiceArea[] = counties.flatMap((county) => [
+  { '@type': 'AdministrativeArea' as const, name: county.name },
+  ...county.cities.map((city) => ({ '@type': 'City' as const, name: city })),
+]);
 
 // The Service and FAQPage nodes: written into the raw HTML at build time and by usePageMeta at runtime.
 const jsonLd = servicePageJsonLd({
   path: PATH,
-  name: page.name,
+  name: 'Managed IT Services in South Florida',
   description:
-    "Managed IT services and IT support for businesses in Broward, Miami-Dade and Palm Beach counties from New Wave IT's Fort Lauderdale office, at published monthly rates.",
+    "Managed IT services, IT support and cybersecurity for businesses in Broward, Miami-Dade and Palm Beach counties, from New Wave IT's Fort Lauderdale office, at published monthly rates.",
   serviceType: 'Managed IT Services',
-  areaServed: [
-    { '@type': 'AdministrativeArea', name: 'Broward County' },
-    { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
-    { '@type': 'AdministrativeArea', name: 'Palm Beach County' },
-  ],
+  areaServed,
   faqs,
 });
 
+const linkClass = 'font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]';
+const hairline = { borderColor: 'var(--nw-mist-gray)' };
+
+function ArrowLink({ to, children }: { to: string; children: string }) {
+  return (
+    <Link to={to} className={`inline-flex items-center gap-1.5 text-base ${linkClass}`}>
+      {children}
+      <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function OfficeLine({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-3 text-base leading-relaxed text-[var(--nw-current-navy)]">
+      <Icon size={18} className="mt-1 shrink-0 text-[var(--nw-tide-blue)]" aria-hidden="true" />
+      <div>{children}</div>
+    </li>
+  );
+}
+
 export default function SouthFloridaServiceAreasPage() {
   usePageMeta({ ...IT_PAGE_META[PATH], jsonLd });
+  // The same phone and email the footer shows on this page.
+  const footer = useContent('footer');
+  const phone = footer.phone || '(561) 564-1846';
+  const email = footer.email || 'support@newwaveitfl.com';
+  const phoneHref = `tel:${phone.replace(/\D/g, '')}`;
 
-  return <ServiceCategoryPage data={page} breadcrumbs={IT_PAGE_META[PATH].breadcrumbs} />;
+  return (
+    <div className="min-h-screen bg-[var(--nw-cloud-white)]">
+      <Navbar />
+      <PageHeader
+        breadcrumbs={IT_PAGE_META[PATH].breadcrumbs}
+        title="Managed IT services and IT support in South Florida"
+        description="New Wave IT keeps your computers, network and data running, and gives your staff someone to call when they are not. We work with businesses across Broward, Miami-Dade and Palm Beach counties."
+        actions={
+          <>
+            <Link to="/contact" className="btn-primary">
+              Get a free IT assessment
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a href={phoneHref} className="btn-ghost-dark">
+              <Phone size={16} aria-hidden="true" />
+              Call {phone}
+            </a>
+          </>
+        }
+        facts={['Office in Fort Lauderdale', 'Published monthly rates', 'No long-term contract required']}
+      />
+
+      <main>
+        <Section id="office-and-areas" tone="white">
+          <SectionHeading
+            title="Our office and the areas we serve"
+            description="New Wave IT is a managed service provider (MSP) based in Fort Lauderdale. From there, our team supports businesses in three South Florida counties, remotely and on site."
+          />
+          <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div className="self-start rounded-lg border p-6 sm:p-8" style={{ background: 'var(--nw-cloud-white)', ...hairline }}>
+              <h3 className="text-xl font-bold text-[var(--nw-current-navy)]">Fort Lauderdale office</h3>
+              <ul className="mt-5 space-y-4">
+                <OfficeLine icon={MapPin}>
+                  <address className="not-italic">
+                    {OFFICE.street}
+                    <br />
+                    {OFFICE.city}
+                  </address>
+                  <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>Get directions</a>
+                </OfficeLine>
+                <OfficeLine icon={Phone}>
+                  <a href={phoneHref} className={linkClass}>{phone}</a>
+                </OfficeLine>
+                <OfficeLine icon={Mail}>
+                  <a href={`mailto:${email}`} className={`break-words ${linkClass}`}>{email}</a>
+                </OfficeLine>
+                <OfficeLine icon={Clock}>Monday to Friday, 8am to 6pm</OfficeLine>
+                <OfficeLine icon={Siren}>24/7 emergency line for urgent problems</OfficeLine>
+              </ul>
+            </div>
+            <div>
+              {counties.map((county) => (
+                <div key={county.name} className="border-t py-6 first:border-t-0 first:pt-0 last:pb-0" style={hairline}>
+                  <h3 className="text-xl font-bold text-[var(--nw-current-navy)]">{county.name}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-[var(--nw-slate)]">Including {listed(county.cities)}.</p>
+                  <ul className="mt-3 flex flex-col gap-x-8 gap-y-2 sm:flex-row sm:flex-wrap">
+                    {county.links.map((link) => (
+                      <li key={link.href}><ArrowLink to={link.href}>{link.label}</ArrowLink></li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Section>
+
+        <Section id="services" tone="base">
+          <SectionHeading
+            title="IT services for South Florida businesses"
+            description="Hand us all of your IT, or start with the part that is causing trouble."
+          />
+          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {services.map(({ icon: Icon, title, href, description }) => (
+              <li key={href} className="rounded-lg border p-6" style={{ background: 'var(--nw-pure-white)', ...hairline }}>
+                <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
+                <h3 className="mt-5 text-lg font-bold">
+                  <Link to={href} className="text-[var(--nw-current-navy)] underline decoration-[var(--nw-signal-cyan)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--nw-tide-blue)]">{title}</Link>
+                </h3>
+                <p className="mt-2 text-base leading-relaxed text-[var(--nw-slate)]">{description}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8"><ArrowLink to="/services">See all IT services</ArrowLink></p>
+        </Section>
+
+        <Section id="why-new-wave-it" tone="white">
+          <SectionHeading title="Why choose New Wave IT as your managed service provider?" />
+          <ul className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+            {reasons.map((reason) => (
+              <li key={reason.title} className="border-t-2 pt-4" style={{ borderColor: 'var(--nw-signal-cyan)' }}>
+                <h3 className="text-lg font-bold text-[var(--nw-current-navy)]">{reason.title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-[var(--nw-slate)]">{reason.description}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="cost" tone="base">
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <SectionHeading
+                title="What do managed IT services cost in South Florida?"
+                description="New Wave IT charges per unit, per month, from a published price list. These are the main rates; your quote depends on how many of each you have."
+              />
+              <p className="mt-6"><ArrowLink to="/pricing">See the full price list and build a quote</ArrowLink></p>
+            </div>
+            <dl className="self-start rounded-lg border px-6" style={{ background: 'var(--nw-pure-white)', ...hairline }}>
+              {rates.map(({ key, label }) => (
+                <div key={key} className="flex items-baseline justify-between gap-6 border-t py-4 first:border-t-0" style={hairline}>
+                  <dt className="text-base font-bold text-[var(--nw-current-navy)]">{label}</dt>
+                  <dd className="text-right text-base text-[var(--nw-slate)]">
+                    <span className="nw-display text-xl text-[var(--nw-current-navy)]">{usd(PUBLISHED_RATES[key].dollars)}</span> per {PUBLISHED_RATES[key].per}, per month
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Section>
+
+        <Section id="getting-started" tone="white">
+          <SectionHeading title="How getting started works" description="The assessment is free, and you see the price in writing before you decide." />
+          <CheckList items={steps} ordered className="mt-8 max-w-4xl" />
+        </Section>
+
+        <FaqSection title="Questions about IT services in South Florida" items={faqs} tone="base" />
+
+        <CtaBand
+          title="Need IT support in South Florida?"
+          description="Tell us what is slowing your business down. We start with a free IT assessment and follow it with a written quote."
+          actionLabel="Get a free IT assessment"
+        />
+      </main>
+      <Footer />
+    </div>
+  );
 }

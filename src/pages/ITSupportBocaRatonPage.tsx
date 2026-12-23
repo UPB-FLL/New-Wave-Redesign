@@ -9,9 +9,9 @@ import { usePageMeta } from '../lib/usePageMeta';
 // in Boca Raton, where those outrank "managed IT services"; managed IT is the
 // page's second subject. It covers the south of Palm Beach County (Boca Raton,
 // Delray Beach, Boynton Beach) and leaves the rest of the county to
-// /managed-it-services-west-palm-beach. New Wave IT has no office in Palm
-// Beach County, and the page says so in the overview, the service-area section
-// and the FAQ: service comes from the Fort Lauderdale office. Every statement
+// /managed-it-services-west-palm-beach. The page gives the Fort
+// Lauderdale office the county is served from, and never says where there is
+// no office (owner, 2026-12-23). Every statement
 // about the business is one the owner has confirmed or the site already makes
 // (docs/geo/fact-sheet.md), and every price comes from publishedRates.ts.
 const PATH = '/it-support-boca-raton';
@@ -26,8 +26,8 @@ const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLI
 // Shown on the page and handed to the FAQPage node, so the markup states exactly what a visitor reads.
 const faqs: FaqItem[] = [
   {
-    question: 'Does New Wave IT have an office in Boca Raton?',
-    answer: `No. New Wave IT has no office in Boca Raton or anywhere else in Palm Beach County. Its staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County. Boca Raton businesses are supported from that office by remote support and on-site visits.`,
+    question: 'Where is the New Wave IT office that serves Boca Raton?',
+    answer: `New Wave IT's staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County. Boca Raton businesses are supported from that office by remote support and on-site visits.`,
   },
   {
     question: 'Which parts of Palm Beach County does New Wave IT cover?',
@@ -70,7 +70,6 @@ const page: ServiceCategoryPageData = {
   details:
     'New Wave IT provides IT support for businesses in Boca Raton, a city in the south of Palm Beach County. ' +
     'Founded in 2022, it is an IT company and managed service provider (MSP) with a team of 5 to 10 people. ' +
-    'New Wave IT has no office in Boca Raton. ' +
     `Its staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County, and Boca Raton is served from that office by remote support and on-site visits. ` +
     'Beyond day-to-day support, New Wave IT provides managed IT services, cybersecurity, cloud solutions including Microsoft 365, network infrastructure, and IT repair and upgrades. ' +
     `IT support is priced at published monthly rates, such as ${rate('computer')}, and no long-term contract is required.`,
@@ -125,7 +124,6 @@ const page: ServiceCategoryPageData = {
       title: 'Where New Wave IT works in Palm Beach County',
       body: [
         'New Wave IT serves the south of Palm Beach County, including Boca Raton, Delray Beach and Boynton Beach, from its office in Fort Lauderdale. ' +
-          'It has no office in Palm Beach County. ' +
           `The staffed office is at ${OFFICE_ADDRESS}, in Broward County, and is open Monday to Friday from 8am to 6pm. ` +
           `The phone number is ${PHONE}, the email address is ${EMAIL}, and a 24/7 emergency line covers urgent problems outside office hours. ` +
           'West Palm Beach and the rest of Palm Beach County have their own page, linked below.',
