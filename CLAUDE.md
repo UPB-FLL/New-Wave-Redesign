@@ -2,6 +2,31 @@
 
 ## Recent Changes
 
+### Supabase migration history matches the repo (2026-12-23)
+
+Owner's ask: "fix the Supabase migration version mismatch". Supabase's check
+on `main` failed on every push ("Remote migration versions not found in local
+migrations directory"): migrations applied by hand through `apply_migration`
+were recorded under the time of applying, some in parts, six not at all.
+Full notes and the old-to-new mapping: `docs/supabase-migration-history.md`.
+
+- **Checked first**: every file's effects are in production (130 of 133
+  objects, the other three explained; constraints, data and buckets), so
+  marking them applied re-runs nothing. One gap, left out on the owner's
+  word: the `groundswell-partner-cleanup` job of `20261021140000` was never
+  created.
+- **Run** (`execute_sql`, never `apply_migration`):
+  `supabase/repairs/20261223_migration_history_to_repo_versions.sql`; the
+  history now holds exactly the 32 files' versions. The old 33 rows are in
+  `supabase_migrations.schema_migrations_backup_20261223`; restore:
+  `supabase/rollbacks/20261223_restore_migration_history.sql`. No schema or
+  data changed. The "recorded there as version …" notes in older entries
+  describe the history before this.
+- **From now on**: a migration is applied by the integration when its PR
+  merges, or by hand with `execute_sql` plus an insert into
+  `supabase_migrations.schema_migrations` under the file's own version.
+  `supabase/repairs/` and `supabase/rollbacks/` are never applied by Supabase.
+
 ### South Florida page: the office, the areas, a sales structure (2026-12-23)
 
 Owner's ask: `/managed-it-services-south-florida` lists the office and the
