@@ -43,8 +43,12 @@ and never names Huntress, as a partner or a tool.
 - **CMS**: migration `20261221120000` rewrites `whyus.feature_cards` (the
   /why-us card "Partner-Backed Engineers"), guarded on the md5 of the
   snapshot in `docs/geo/evidence/2026-12-21/`; the exact restore is in
-  `supabase/rollbacks/`. `trustbar.items` still names Huntress, unread
-  since the carousel went.
+  `supabase/rollbacks/`. Migration `20261223120000` (owner, 2026-12-23:
+  "remove the trustbar Huntress row from the CMS too") drops the "Huntress
+  Partner" item from `trustbar.items` (unread since the carousel went; the
+  other four items stay), guarded the same way (snapshot in
+  `docs/geo/evidence/2026-12-23/`, restore in `supabase/rollbacks/`). No CMS
+  row names a tool now.
 - **The other tools too** (2026-12-22, owner: "remove the other tools from
   the pages too"): the "tools its team runs include Microsoft 365, NinjaOne,
   ConnectWise and Cloudflare" lines on the managed IT (service, Fort
