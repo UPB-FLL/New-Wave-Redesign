@@ -211,9 +211,9 @@ export const IT_PAGE_META = withBreadcrumbs({
     crumb: 'Managed IT Services West Palm Beach',
   },
   '/managed-it-services-south-florida': {
-    title: 'Managed IT Services in South Florida — Areas We Serve',
-    description: "Managed IT services and IT support across Broward, Miami-Dade and Palm Beach counties from New Wave IT's Fort Lauderdale office. See the areas we serve.",
-    keywords: 'managed IT services South Florida, IT support South Florida, MSP South Florida, IT company South Florida, managed IT Broward County, managed IT Miami-Dade County, managed IT Palm Beach County',
+    title: 'Managed IT Services & IT Support in South Florida',
+    description: 'IT services for South Florida businesses from our Fort Lauderdale office: managed IT, IT support and cybersecurity across Broward, Miami-Dade and Palm Beach.',
+    keywords: 'IT services South Florida, IT support South Florida, managed IT services South Florida, managed service provider South Florida, managed services South Florida, MSP South Florida, IT consulting South Florida, network support South Florida, computer services South Florida, IT support Broward County, IT support Palm Beach County',
     canonical: 'https://www.newwaveitfl.com/managed-it-services-south-florida',
     crumb: 'South Florida Service Areas',
   },

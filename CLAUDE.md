@@ -2,6 +2,27 @@
 
 ## Recent Changes
 
+### South Florida page: the office, the areas, a sales structure (2026-12-23)
+
+Owner's ask: `/managed-it-services-south-florida` lists the office and the
+areas served, says nothing about where there is no office, and is built to
+rank and to sell.
+
+- **Page** (`src/pages/SouthFloridaServiceAreasPage.tsx`): its own layout from
+  the brand components, no longer `ServiceCategoryPage`: the office card
+  (address, directions by address since the Google listing's pin is wrong,
+  phone, hours) beside the three counties with their cities and local pages;
+  six services; reasons; the main rates; three steps; six FAQs (also the
+  FAQPage node). The Service node's `areaServed` names the counties and the
+  cities. Phone and email come from the CMS `footer` rows, like the footer's.
+- **Keywords**: `docs/geo/keywords-south-florida-2026-12-23.md` (Ahrefs).
+  Title "Managed IT Services & IT Support in South Florida".
+- **Unchanged**: the Miami, Boca Raton, West Palm Beach, live IT support, IT
+  repair, cloud, network and cybersecurity pages still say there is no office
+  in those counties. Open owner question: on-site visits in all three
+  counties (fact sheet, section 13).
+- **Test**: `SouthFloridaServiceAreasPage.prerender.test.tsx`.
+
 ### Huntress and the other tools are off the site (2026-12-21, 2026-12-22)
 
 Owner's ask: "remove the huntress partner from the page, they dont need to
