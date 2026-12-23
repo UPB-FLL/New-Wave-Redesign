@@ -43,6 +43,12 @@ a framed panel on the right, contour lines behind, in New Wave IT's colours.
   entries carry December 23, 2026. `COOKIE_INVENTORY_REVIEWED` stays October
   15, 2026: no full re-scan was made, only the Pexels image host was checked.
   `LegalPages.test.tsx` forbids "homepage video" in either policy.
+- **No label above the headline** (owner, same day: "remove the fort
+  lauderdale fl from the top"): the line with the cyan dash is gone, so the
+  CMS `hero.badge` (production: "24/7 IT Support — Always On, Always Ready")
+  is no longer shown; the row stays in the database, unread, and the admin's
+  "Badge text" field is gone (`SectionPage.test.tsx` edits "Headline part 1"
+  now).
 - **Tests**: `src/components/hero/HeroScene.test.tsx` (links and order, no
   heading or chip, no invented figure, the cycle, hold on focus and hover,
   reduced motion, the contours) and the layer and no-video cases in

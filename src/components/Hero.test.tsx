@@ -85,6 +85,15 @@ describe('Hero', () => {
     expect(grid.children[1]).toContainElement(screen.getByTestId('hero-scene'));
   });
 
+  it('shows no label above the headline, not even a badge stored in the CMS', () => {
+    vi.mocked(useContent).mockReturnValue({ badge: '24/7 IT Support — Always On, Always Ready' });
+    const { container } = renderHero();
+    expect(screen.queryByText('24/7 IT Support — Always On, Always Ready')).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/Fort Lauderdale, Florida/);
+    const copy = screen.getByRole('heading', { level: 1 }).closest('.text-left');
+    expect(copy?.firstElementChild).toContainElement(screen.getByRole('heading', { level: 1 }));
+  });
+
   it('loads no video: the stock clips are gone from the hero', () => {
     const { container } = renderHero();
     expect(container.querySelector('video')).toBeNull();

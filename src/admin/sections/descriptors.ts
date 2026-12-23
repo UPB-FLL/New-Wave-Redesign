@@ -31,9 +31,8 @@ export const HERO: SectionDescriptor = {
     {
       anchor: 'hero', id: 'headline',
       title: 'Headline',
-      description: 'Badge, headline, and the text under it',
+      description: 'Headline and the text under it',
       fields: [
-        text('badge', 'Badge text', 'Small label above the main headline'),
         text('headline_part1', 'Headline part 1', 'First part of the main headline'),
         text('headline_accent', 'Headline accent 1 (teal)', 'Word that gets the teal gradient'),
         text('headline_part2', 'Headline part 2', 'Second part of the headline'),

@@ -85,15 +85,9 @@ export default function Hero() {
       />
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-14 lg:px-8">
+        {/* No label above the headline (owner, 2026-12-23: "remove the fort lauderdale fl from the top"):
+            the CMS hero.badge is no longer shown. */}
         <div className="text-left">
-          <MotionDiv delay={0}>
-            <div className="mb-5 flex items-center gap-3 sm:mb-6">
-              <span className="h-0.5 w-8 bg-[var(--nw-signal-cyan)]" />
-              <span className="nw-meta text-xs font-semibold text-[var(--nw-cloud-white)] sm:text-sm">
-                {content.badge || 'Fort Lauderdale, Florida'}
-              </span>
-            </div>
-          </MotionDiv>
 
           <MotionDiv delay={0.1}>
             <h1 className="nw-display mb-5 text-4xl leading-[1.05] text-[var(--nw-cloud-white)] sm:mb-6 sm:text-6xl lg:text-[clamp(3rem,4.4vw,4.25rem)]">
