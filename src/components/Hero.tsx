@@ -1,11 +1,11 @@
 import { ArrowRight, Phone } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
 import { FADE_UP, DURATION, EASE, revealInitial } from '../lib/animation';
-import { CurrentField } from './brand/CurrentField';
-import { HeroVideoRotator } from './hero/HeroVideoRotator';
+import { HeroContours } from './hero/HeroContours';
+import { HeroScene } from './hero/HeroScene';
+import { useMotionAllowed } from './hero/useMotionAllowed';
 
 type Stat = { value: string; label: string };
 
@@ -46,18 +46,7 @@ function MotionDiv({
 export default function Hero() {
   const content = useContent('hero');
   const navigate = useNavigate();
-  const reducedMotion = Boolean(useReducedMotion());
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const handleVideoReady = useCallback(() => setVideoReady(true), []);
-  const handleVideoFailure = useCallback(() => {
-    setVideoReady(false);
-    setVideoFailed(true);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) setVideoReady(false);
-  }, [reducedMotion]);
+  const motionAllowed = useMotionAllowed();
 
   let stats: Stat[] = defaultStats;
   try {
@@ -76,34 +65,14 @@ export default function Hero() {
     navigate('/support');
   };
 
-  const fallbackVisible = reducedMotion || videoFailed || !videoReady;
-
   return (
     <section
       id="hero"
       className="relative flex min-h-[640px] items-center overflow-hidden pb-16 pt-28 sm:min-h-[82vh] sm:pb-20 sm:pt-32"
       style={{ background: 'var(--nw-deep-current)', zIndex: 20 }}
     >
-      <div
-        data-testid="hero-current-fallback"
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${
-          fallbackVisible ? 'opacity-80' : 'opacity-25'
-        }`}
-      >
-        <CurrentField
-          density="highImpact"
-          tone="dark"
-          strokeColor="#F7FBFA"
-          className="h-full w-full"
-        />
-      </div>
-
-      <HeroVideoRotator
-        disabled={reducedMotion || videoFailed}
-        onReady={handleVideoReady}
-        onFailure={handleVideoFailure}
-      />
+      {/* The GroundSwell hero's ground, in New Wave IT's colours: contour lines that drift. */}
+      <HeroContours motion={motionAllowed} />
 
       <div
         data-testid="hero-readability-veil"
@@ -111,12 +80,12 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(90deg, rgba(9,19,29,0.96) 0%, rgba(9,19,29,0.78) 44%, rgba(9,19,29,0.18) 78%, rgba(9,19,29,0.08) 100%)',
+            'linear-gradient(90deg, rgba(9,19,29,0.92) 0%, rgba(9,19,29,0.6) 46%, rgba(9,19,29,0.12) 100%)',
         }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl text-left">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-14 lg:px-8">
+        <div className="text-left">
           <MotionDiv delay={0}>
             <div className="mb-5 flex items-center gap-3 sm:mb-6">
               <span className="h-0.5 w-8 bg-[var(--nw-signal-cyan)]" />
@@ -127,7 +96,7 @@ export default function Hero() {
           </MotionDiv>
 
           <MotionDiv delay={0.1}>
-            <h1 className="nw-display mb-5 text-4xl leading-[1.05] text-[var(--nw-cloud-white)] sm:mb-6 sm:text-6xl lg:text-7xl">
+            <h1 className="nw-display mb-5 text-4xl leading-[1.05] text-[var(--nw-cloud-white)] sm:mb-6 sm:text-6xl lg:text-[clamp(3rem,4.4vw,4.25rem)]">
               {content.headline_part1 || 'Technology that keeps business moving.'}{' '}
               {content.headline_accent ? <span className="text-[var(--nw-signal-cyan)]">{content.headline_accent}</span> : null}
               {/* A second part that opens with punctuation (", make sure…") follows the accent without a space. */}
@@ -173,6 +142,10 @@ export default function Hero() {
             </div>
           </MotionDiv>
         </div>
+
+        <MotionDiv delay={0.25}>
+          <HeroScene />
+        </MotionDiv>
       </div>
     </section>
   );

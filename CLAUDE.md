@@ -2,6 +2,45 @@
 
 ## Recent Changes
 
+### Homepage hero: an interactive picture in the GroundSwell hero's manner (2026-12-23)
+
+Owner's ask: "fix the hero image, can we make an interactive image that
+depicts security, IT, and support that moves and looks like the groundswell
+hero image". The rotating Pexels video (blurred server racks) is gone; the
+hero now reads like `/social-engineering/groundswell`'s: copy on the left,
+a framed panel on the right, contour lines behind, in New Wave IT's colours.
+
+- **Contours** (`src/components/hero/HeroContours.tsx`, `heroContours.ts`):
+  sixteen generated waves rising to the upper right (tide blue and cyan, one
+  Continuity Green accent, `ACCENT_LINE`), in two layers that drift slowly
+  and lean away from the mouse (CSS variables, mouse pointers only).
+- **Picture** (`src/components/hero/HeroScene.tsx`): the New Wave mark sends
+  packets (SVG `animateMotion`) down three currents to Security (a scan ring
+  round the shield), IT (status lights) and Support (a reply being typed).
+  The rows under it (`HERO_PILLARS` in `heroPillars.ts`) link to the Cybersecurity, Managed IT
+  and Live IT support pages, in the site's own service copy (no figure but
+  "24/7", no "every endpoint"). Pointing at or tabbing to a row (or pointing
+  at a node) lights its part; with nobody pointing, the light moves on every
+  `CYCLE_MS` (3.6 s). The drawing is `aria-hidden`; the panel adds no
+  heading and no chip, so the homepage's heading list is unchanged.
+- **Motion** (`useMotionAllowed`): off on the build render and the first
+  browser render (the prerendered HTML is the still picture and hydration
+  matches it), then on unless the reader asks for reduced motion, followed
+  live. Packets and the auto-cycle exist only with motion on; every CSS
+  animation in `heroScene.css` runs only under `data-motion="on"` and the
+  reduced-motion query stops them again. Off-screen, the drawing's SMIL
+  animations pause and the cycle stops (`IntersectionObserver`).
+- **Removed**: `HeroVideoRotator.tsx`, its test and `heroVideoClips.ts`; the
+  hero no longer uses `CurrentField`. The CSP's `media-src` drops
+  `https://videos.pexels.com` (nothing plays video now).
+- **Not changed** (owner's or the attorney's word first): the Cookie Policy
+  and Privacy Policy still describe the homepage video and Pexels' Cloudflare
+  cookies.
+- **Tests**: `src/components/hero/HeroScene.test.tsx` (links and order, no
+  heading or chip, no invented figure, the cycle, hold on focus and hover,
+  reduced motion, the contours) and the layer and no-video cases in
+  `Hero.test.tsx`.
+
 ### Supabase migration history matches the repo (2026-12-23)
 
 Owner's ask: "fix the Supabase migration version mismatch". Supabase's check
@@ -3025,6 +3064,9 @@ No New Wave IT URL, title, canonical, or structured data changed. Full notes:
   sitemap URL and the IT homepage head.
 
 ### Rotating Hero Video (2026-09-09)
+
+Superseded on 2026-12-23 by the interactive hero picture (above): the video,
+its clips and its component are gone.
 
 The home hero's animated WebGL wave (`HeroRibbonField` / `ribbonScene`) was
 replaced with a full-bleed background video that rotates through muted
