@@ -2,6 +2,58 @@
 
 ## Recent Changes
 
+### Homepage hero: an interactive picture in the GroundSwell hero's manner (2026-12-23)
+
+Owner's ask: "fix the hero image, can we make an interactive image that
+depicts security, IT, and support that moves and looks like the groundswell
+hero image". The rotating Pexels video (blurred server racks) is gone; the
+hero now reads like `/social-engineering/groundswell`'s: copy on the left,
+a framed panel on the right, contour lines behind, in New Wave IT's colours.
+
+- **Contours** (`src/components/hero/HeroContours.tsx`, `heroContours.ts`):
+  sixteen generated waves rising to the upper right (tide blue and cyan, one
+  Continuity Green accent, `ACCENT_LINE`), in two layers that drift slowly
+  and lean away from the mouse (CSS variables, mouse pointers only).
+- **Picture** (`src/components/hero/HeroScene.tsx`): the New Wave mark sends
+  packets (SVG `animateMotion`) down three currents to Security (a scan ring
+  round the shield), IT (status lights) and Support (a reply being typed).
+  The rows under it (`HERO_PILLARS` in `heroPillars.ts`) link to the Cybersecurity, Managed IT
+  and Live IT support pages, in the site's own service copy (no figure but
+  "24/7", no "every endpoint"). Pointing at or tabbing to a row (or pointing
+  at a node) lights its part; with nobody pointing, the light moves on every
+  `CYCLE_MS` (3.6 s). The drawing is `aria-hidden`; the panel adds no
+  heading and no chip, so the homepage's heading list is unchanged.
+- **Motion** (`useMotionAllowed`): off on the build render and the first
+  browser render (the prerendered HTML is the still picture and hydration
+  matches it), then on unless the reader asks for reduced motion, followed
+  live. Packets and the auto-cycle exist only with motion on; every CSS
+  animation in `heroScene.css` runs only under `data-motion="on"` and the
+  reduced-motion query stops them again. Off-screen, the drawing's SMIL
+  animations pause and the cycle stops (`IntersectionObserver`).
+- **Removed**: `HeroVideoRotator.tsx`, its test and `heroVideoClips.ts`; the
+  hero no longer uses `CurrentField`. The CSP's `media-src` drops
+  `https://videos.pexels.com` (nothing plays video now).
+- **Policies** (owner, same day: "Update the policies"): neither the Cookie
+  Policy nor the Privacy Policy mentions the homepage video. Pexels stays
+  named, for the images on the blog and the SEO landing pages (all 15 posts
+  and 4 pages use `images.pexels.com`), and so do its two Cloudflare cookies:
+  `images.pexels.com` was checked on 2026-12-23 and sets `__cf_bm` (30
+  minutes) and `_cfuvid` (session). The data-saver paragraph (it described
+  the video) is gone. Both policies, `legalDocuments.ts` and their sitemap
+  entries carry December 23, 2026. `COOKIE_INVENTORY_REVIEWED` stays October
+  15, 2026: no full re-scan was made, only the Pexels image host was checked.
+  `LegalPages.test.tsx` forbids "homepage video" in either policy.
+- **No label above the headline** (owner, same day: "remove the fort
+  lauderdale fl from the top"): the line with the cyan dash is gone, so the
+  CMS `hero.badge` (production: "24/7 IT Support — Always On, Always Ready")
+  is no longer shown; the row stays in the database, unread, and the admin's
+  "Badge text" field is gone (`SectionPage.test.tsx` edits "Headline part 1"
+  now).
+- **Tests**: `src/components/hero/HeroScene.test.tsx` (links and order, no
+  heading or chip, no invented figure, the cycle, hold on focus and hover,
+  reduced motion, the contours) and the layer and no-video cases in
+  `Hero.test.tsx`.
+
 ### Supabase migration history matches the repo (2026-12-23)
 
 Owner's ask: "fix the Supabase migration version mismatch". Supabase's check
@@ -3025,6 +3077,9 @@ No New Wave IT URL, title, canonical, or structured data changed. Full notes:
   sitemap URL and the IT homepage head.
 
 ### Rotating Hero Video (2026-09-09)
+
+Superseded on 2026-12-23 by the interactive hero picture (above): the video,
+its clips and its component are gone.
 
 The home hero's animated WebGL wave (`HeroRibbonField` / `ribbonScene`) was
 replaced with a full-bleed background video that rotates through muted

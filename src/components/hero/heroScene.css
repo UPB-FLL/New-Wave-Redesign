@@ -1,0 +1,322 @@
+/*
+ * The homepage hero's contours and interactive picture (HeroContours,
+ * HeroScene). Brand colours only: Deep Current and Current Navy grounds,
+ * Signal Cyan, Tide Blue and one Continuity Green line. Every animation runs
+ * only under data-motion="on" (set after hydration, never with reduced motion)
+ * and the reduced-motion query stops them again as a second guard.
+ */
+
+/* ---- Contours ---------------------------------------------------------- */
+
+.nw-hero-contours {
+  --nw-hero-px: 0;
+  --nw-hero-py: 0;
+}
+
+.nw-hero-contour {
+  fill: none;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.nw-hero-contour.tone-tide { stroke: #317b92; opacity: 0.5; }
+.nw-hero-contour.tone-cyan { stroke: #31c6cf; opacity: 0.42; }
+.nw-hero-contour.tone-green { stroke: #62be68; opacity: 0.62; }
+
+.nw-hero-contours-layer {
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.nw-hero-contours-near {
+  transform: translate(calc(var(--nw-hero-px) * -22px), calc(var(--nw-hero-py) * -12px));
+}
+
+.nw-hero-contours-far {
+  transform: translate(calc(var(--nw-hero-px) * -9px), calc(var(--nw-hero-py) * -5px));
+}
+
+.nw-hero-contours[data-motion='on'] .nw-hero-drift-a {
+  animation: nw-hero-drift 26s ease-in-out infinite alternate;
+}
+
+.nw-hero-contours[data-motion='on'] .nw-hero-drift-b {
+  animation: nw-hero-drift 34s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes nw-hero-drift {
+  from { transform: translate3d(-36px, 8px, 0); }
+  to { transform: translate3d(36px, -8px, 0); }
+}
+
+/* ---- Panel ------------------------------------------------------------- */
+
+.nw-hero-scene {
+  position: relative;
+  border: 1px solid rgba(232, 239, 241, 0.14);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(16, 30, 45, 0.94) 0%, rgba(9, 19, 29, 0.9) 100%);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.75);
+  padding: 24px;
+  color: #f7fafb;
+}
+
+@media (min-width: 640px) {
+  .nw-hero-scene { padding: 28px; }
+}
+
+.nw-hero-scene-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nw-hero-scene-heading p {
+  margin: 0;
+  font-family: var(--nw-font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  color: #e8eff1;
+}
+
+.nw-hero-scene-heading strong {
+  font-weight: 700;
+  color: #f7fafb;
+}
+
+.nw-hero-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 14px 0 6px;
+  overflow: visible;
+}
+
+/* The rect's fill is the dot pattern (an attribute), so only the dot is coloured here. */
+.nw-hero-dots { opacity: 0.16; }
+#nw-hero-dots circle { fill: #e8eff1; }
+
+/* Currents from the hub to each part. */
+.nw-hero-link {
+  fill: none;
+  stroke: #317b92;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3 6;
+  opacity: 0.75;
+  transition: stroke 0.4s ease, opacity 0.4s ease;
+}
+
+.nw-hero-link[data-active] {
+  stroke: #31c6cf;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.nw-hero-packets circle { fill: #317b92; opacity: 0.8; }
+.nw-hero-packets[data-active] circle { fill: #31c6cf; opacity: 1; }
+.nw-hero-packets[data-active] circle + circle { fill: #62be68; }
+
+/* The hub: the New Wave mark, with a ping going out. */
+.nw-hero-hub-disc {
+  fill: #101e2d;
+  stroke: #31c6cf;
+  stroke-width: 1.6;
+}
+
+.nw-hero-ping {
+  fill: none;
+  stroke: #31c6cf;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nw-hero-scene[data-motion='on'] .nw-hero-ping {
+  animation: nw-hero-ping 3.6s ease-out infinite;
+}
+
+.nw-hero-scene[data-motion='on'] .nw-hero-ping-late {
+  animation-delay: 1.8s;
+}
+
+@keyframes nw-hero-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+/* The three parts. */
+.nw-hero-node { cursor: pointer; }
+
+.nw-hero-node-disc {
+  fill: #101e2d;
+  stroke: #317b92;
+  stroke-width: 1.6;
+  transition: fill 0.4s ease, stroke 0.4s ease;
+}
+
+.nw-hero-node[data-active] .nw-hero-node-disc {
+  fill: rgba(49, 198, 207, 0.16);
+  stroke: #31c6cf;
+}
+
+.nw-hero-node-icon {
+  color: #e8eff1;
+  transition: color 0.4s ease;
+}
+
+.nw-hero-node[data-active] .nw-hero-node-icon { color: #31c6cf; }
+
+.nw-hero-node-label {
+  font-family: var(--nw-font-technical);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: rgba(232, 239, 241, 0.7);
+  transition: fill 0.4s ease;
+}
+
+.nw-hero-node[data-active] .nw-hero-node-label { fill: #31c6cf; }
+
+/* Security: a ring that sweeps round the shield. */
+.nw-hero-scan {
+  fill: none;
+  stroke: #31c6cf;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 8;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nw-hero-scene[data-motion='on'] .nw-hero-scan {
+  animation: nw-hero-spin 14s linear infinite;
+}
+
+@keyframes nw-hero-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* IT: status lights. */
+.nw-hero-led { fill: #62be68; opacity: 0.85; }
+
+.nw-hero-scene[data-motion='on'] .nw-hero-led {
+  animation: nw-hero-blink 1.8s ease-in-out infinite;
+}
+
+@keyframes nw-hero-blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* Support: a reply being typed. */
+.nw-hero-chat rect,
+.nw-hero-chat path {
+  fill: #101e2d;
+  stroke: #31c6cf;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.nw-hero-typing { fill: #e8eff1; opacity: 0.85; }
+
+.nw-hero-scene[data-motion='on'] .nw-hero-typing {
+  animation: nw-hero-typing 1.2s ease-in-out infinite;
+}
+
+@keyframes nw-hero-typing {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* Rows. */
+.nw-hero-eyebrow {
+  margin: 8px 0 8px;
+  font-family: var(--nw-font-technical);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #31c6cf;
+}
+
+.nw-hero-rows {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  border-top: 1px solid rgba(232, 239, 241, 0.12);
+}
+
+.nw-hero-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 16px;
+  align-items: start;
+  gap: 14px;
+  margin: 0 -10px;
+  padding: 11px 10px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.nw-hero-row[data-active] { background: rgba(49, 198, 207, 0.09); }
+
+.nw-hero-row:focus-visible {
+  outline: 2px solid #31c6cf;
+  outline-offset: 2px;
+}
+
+.nw-hero-row-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: rgba(49, 198, 207, 0.14);
+  color: #31c6cf;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.nw-hero-row[data-active] .nw-hero-row-icon {
+  background: #31c6cf;
+  color: #09131d;
+}
+
+.nw-hero-row-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f7fafb;
+}
+
+.nw-hero-row-text span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(232, 239, 241, 0.8);
+}
+
+.nw-hero-row-arrow {
+  margin-top: 3px;
+  color: rgba(232, 239, 241, 0.45);
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.nw-hero-row[data-active] .nw-hero-row-arrow,
+.nw-hero-row:hover .nw-hero-row-arrow {
+  color: #31c6cf;
+}
+
+.nw-hero-row:hover .nw-hero-row-arrow { transform: translate(2px, -2px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-hero-contours *,
+  .nw-hero-scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

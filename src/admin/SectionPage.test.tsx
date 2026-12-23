@@ -38,7 +38,7 @@ beforeEach(() => {
   contentManager.discardChanges();
   db.rows.length = 0;
   db.rows.push(
-    { section: 'hero', key: 'badge', value: 'Fort Lauderdale IT', updated_at: at },
+    { section: 'hero', key: 'headline_part1', value: 'When technology', updated_at: at },
     { section: 'hero', key: 'phone', value: '+15615641846', updated_at: at },
     { section: 'hero', key: 'feature_cards', value: JSON.stringify([{ title: 'Fast help', desc: 'Real people' }, { title: 'Flat rate', desc: 'No surprises' }]), updated_at: at },
   );
@@ -58,16 +58,16 @@ describe('SectionPage', () => {
     fireEvent.click(cards);
     expect(cards).toHaveAttribute('aria-expanded', 'true');
     expect(headline).toHaveAttribute('aria-expanded', 'false');
-    expect(within(headline).getByText('Fort Lauderdale IT')).toBeInTheDocument();
+    expect(within(headline).getByText('When technology')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /View on site/ })).toHaveAttribute('href', '/?preview=1');
     expect(screen.getByRole('link', { name: 'View Feature cards on the site' })).toHaveAttribute('href', '/?preview=1#hero');
   });
 
   it('writes an edit to the content manager and marks the block', async () => {
     renderAt('/admin/hero', 'hero');
-    const badge = await screen.findByLabelText('Badge text');
-    fireEvent.change(badge, { target: { value: 'South Florida IT' } });
-    expect(contentManager.getState().pendingChanges.hero).toEqual({ badge: 'South Florida IT' });
+    const headlinePart = await screen.findByLabelText('Headline part 1');
+    fireEvent.change(headlinePart, { target: { value: 'When IT' } });
+    expect(contentManager.getState().pendingChanges.hero).toEqual({ headline_part1: 'When IT' });
     expect(within(screen.getByRole('button', { name: /^Headline/ })).getByLabelText('unsaved changes')).toBeInTheDocument();
   });
 

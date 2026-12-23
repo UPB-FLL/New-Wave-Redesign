@@ -87,7 +87,9 @@ describe('PrivacyPolicyPage', () => {
     expect(screen.getByText(/unless a law requires continued retention or deletion cannot be completed immediately because of backup or system constraints/i)).toBeInTheDocument();
     expect(screen.queryByText(/securely retain information when those purposes no longer require it/i)).not.toBeInTheDocument();
     expect(screen.getByText(/does not sell sensitive personal data/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pexels \(the homepage video\s+and images, delivered through its content-delivery network\)/i)).toBeInTheDocument();
+    // The homepage video went on 2026-12-23; Pexels still serves the blog's and some other pages' images.
+    expect(screen.getByText(/Pexels \(images on the blog\s+and some other pages, delivered through its content-delivery network\)/i)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/homepage video|background video/i);
     expect(screen.getByText(/screen website submissions for spam and automated abuse/i)).toBeInTheDocument();
     expect(screen.getByText(/opt out of marketing email at any time/i)).toBeInTheDocument();
     const gpcSection = screen.getByRole('heading', { name: 'Do Not Track and Global Privacy Control' }).closest('section');
@@ -95,9 +97,10 @@ describe('PrivacyPolicyPage', () => {
     expect(gpcSection).toHaveTextContent(/does not respond to browser Do Not Track signals/i);
     expect(gpcSection).toHaveTextContent(/current practices described in this Policy do not involve the sale or sharing of personal information for cross-context behavioral advertising, so a Global Privacy Control signal does not presently change how this website behaves/i);
     expect(gpcSection).toHaveTextContent(/support@newwaveitfl\.com/i);
-    expect(screen.getByText('Effective date: December 22, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Effective date: December 23, 2026')).toBeInTheDocument();
     // Intercom ran on the site on November 17, 2026 and was removed the same day (owner cancelled it); the
-    // policy was revised again on December 22, 2026, when its providers came to be described by role.
+    // policy was revised on December 22, 2026, when its providers came to be described by role, and on
+    // December 23, 2026, when the homepage video was removed.
     expect(screen.queryByText(/Intercom/i)).not.toBeInTheDocument();
     expect(screen.getByText(/710 NW 5th Ave, Suite 1072/)).toBeInTheDocument();
     expect(screen.getByText(/Fort Lauderdale, FL 33311/)).toBeInTheDocument();
@@ -122,8 +125,12 @@ describe('CookiePolicyPage', () => {
     expect(screen.getByText(/Google Analytics is not currently active/i)).toBeInTheDocument();
     expect(screen.getByText(/website and services are offered only in the United States/i)).toBeInTheDocument();
     expect(screen.getByText(/support@newwaveitfl\.com/i)).toBeInTheDocument();
-    expect(screen.getByText('Effective date: November 17, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Effective date: December 23, 2026')).toBeInTheDocument();
     // Intercom ran on the site on November 17, 2026 and was removed the same day (owner cancelled it).
+    // Revised December 23, 2026: the homepage video is gone; Pexels' two Cloudflare cookies now come
+    // from the images on the blog and some other pages (images.pexels.com sets them, checked that day).
+    expect(screen.getByText(/Images on the blog and some other pages are loaded from Pexels/i)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/homepage video|background video|poster images|data-saver/i);
     expect(screen.queryByText(/Intercom/i)).not.toBeInTheDocument();
     // The inventory lists what the production scan found: every first-party storage key,
     // the cookieless analytics, Pexels' Cloudflare cookies, and Google Fonts. The Elfsight chat
