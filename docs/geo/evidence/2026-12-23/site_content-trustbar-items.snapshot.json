@@ -1,0 +1,9 @@
+{
+  "table": "site_content",
+  "section": "trustbar",
+  "key": "items",
+  "read_at": "2026-12-23",
+  "updated_at": "2026-10-20 19:46:27.522+00",
+  "md5": "26cff3076939c113f3fdf384aa59140b",
+  "value": "[{\"icon\":\"Shield\",\"label\":\"Huntress Partner\",\"sub\":\"Managed threat detection\"},{\"icon\":\"Award\",\"label\":\"Microsoft Partner\",\"sub\":\"Microsoft 365 and Azure\"},{\"icon\":\"Users\",\"label\":\"Cisco Partner\",\"sub\":\"Network solutions\"},{\"icon\":\"Star\",\"label\":\"Flat-Rate Pricing\",\"sub\":\"Published per-device rates\"},{\"icon\":\"Briefcase\",\"label\":\"Local Team\",\"sub\":\"Fort Lauderdale based\"}]"
+}
