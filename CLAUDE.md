@@ -49,6 +49,14 @@ a framed panel on the right, contour lines behind, in New Wave IT's colours.
   is no longer shown; the row stays in the database, unread, and the admin's
   "Badge text" field is gone (`SectionPage.test.tsx` edits "Headline part 1"
   now).
+- **Search description** (owner, same day: "remove fort lauderdale from the
+  search description too"): `DEFAULT_DESCRIPTION` (`pageMeta.ts`, the
+  homepage's and every page without its own) and the shell's description,
+  `og:description` and `twitter:description` say "a South Florida managed IT
+  services and IT support company serving Broward, Miami-Dade and Palm Beach
+  counties"; `pageMeta.test.ts` keeps the city out. The title ("… in Fort
+  Lauderdale | New Wave IT") and the JSON-LD's "an office in Fort
+  Lauderdale" are unchanged.
 - **Tests**: `src/components/hero/HeroScene.test.tsx` (links and order, no
   heading or chip, no invented figure, the cycle, hold on focus and hover,
   reduced motion, the contours) and the layer and no-video cases in
