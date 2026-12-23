@@ -41,7 +41,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Which areas does New Wave IT serve with cloud solutions?',
     answer:
-      'New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties, including Fort Lauderdale, Miami, Boca Raton and West Palm Beach. Its office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. New Wave IT has no office in Miami-Dade or Palm Beach County; businesses there are served from Fort Lauderdale by remote support and on-site visits.',
+      'New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties, including Fort Lauderdale, Miami, Boca Raton and West Palm Beach. Its office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. Businesses in all three counties are served from that office by remote support and on-site visits.',
   },
   {
     question: 'How does a business start a cloud project with New Wave IT?',

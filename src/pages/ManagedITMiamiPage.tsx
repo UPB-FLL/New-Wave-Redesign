@@ -7,10 +7,9 @@ import { usePageMeta } from '../lib/usePageMeta';
 
 // Local landing page for "managed IT services Miami" searches, and for the
 // IT support, IT services and IT company searches behind them: Miami has one
-// page, so it covers both the managed plan and the help desk. New Wave IT has
-// no office in Miami-Dade County, and the page says so in the overview, in
-// its own section and in the first question: service comes from the Fort
-// Lauderdale office. Every statement about the business is one the owner has
+// page, so it covers both the managed plan and the help desk. The page gives
+// the Fort Lauderdale office Miami is served from, and never says where there
+// is no office (owner, 2026-12-23). Every statement about the business is one the owner has
 // confirmed or the site already makes (docs/geo/fact-sheet.md), and every
 // price comes from publishedRates.ts.
 const PATH = '/managed-it-services-miami';
@@ -26,8 +25,8 @@ const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLI
 // same list, so the markup states exactly what a visitor reads.
 const faqs: FaqItem[] = [
   {
-    question: 'Does New Wave IT have an office in Miami?',
-    answer: `No. New Wave IT has no office in Miami or elsewhere in Miami-Dade County. Its office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Miami-Dade. Businesses in Miami are served from that office by remote support and on-site visits.`,
+    question: 'Where is the New Wave IT office that serves Miami?',
+    answer: `New Wave IT's office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Miami-Dade. Businesses in Miami and across Miami-Dade County are served from that office by remote support and on-site visits.`,
   },
   {
     question: 'Which parts of Miami-Dade County does New Wave IT cover?',
@@ -72,7 +71,6 @@ const page: ServiceCategoryPageData = {
   details:
     'New Wave IT provides managed IT services and IT support to businesses in Miami and the rest of Miami-Dade County. ' +
     'It is an IT company and managed IT services provider (MSP), founded in 2022, with a team of 5 to 10 people. ' +
-    'New Wave IT does not have an office in Miami. ' +
     `Its staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county directly north of Miami-Dade, and service reaches Miami from that office by remote support and on-site visits. ` +
     "Under a managed IT plan, New Wave IT monitors and maintains a company's computers, servers and network, applies patches, manages backups, protects endpoints and runs a help desk for the staff. " +
     `Its monthly rates are published, for example ${rate('computer')}, and no long-term contract is required.`,
@@ -82,7 +80,7 @@ const page: ServiceCategoryPageData = {
   highlights: [
     'Managed IT services and IT support',
     'Serves Miami and Miami-Dade County',
-    'Office in Fort Lauderdale, none in Miami',
+    'Staffed office in Fort Lauderdale',
     'Remote support and on-site visits',
     'Published monthly rates, no long-term contract required',
     '24/7 emergency line',
@@ -106,7 +104,7 @@ const page: ServiceCategoryPageData = {
     {
       title: 'How does New Wave IT serve Miami from Fort Lauderdale?',
       body: [
-        'New Wave IT serves Miami from its Fort Lauderdale office by remote support and on-site visits, and it has no office in Miami-Dade County. ' +
+        'New Wave IT serves Miami from its Fort Lauderdale office by remote support and on-site visits. ' +
           `The office is at ${OFFICE_ADDRESS}. Fort Lauderdale is in Broward County, which borders Miami-Dade County to the north. ` +
           'The office is staffed, and its hours are Monday to Friday, 8am to 6pm. After hours, urgent problems go to the 24/7 emergency line. ' +
           `Reach the office by phone at ${PHONE} or by email at ${EMAIL}. ` +

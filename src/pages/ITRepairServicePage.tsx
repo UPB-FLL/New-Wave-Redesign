@@ -39,7 +39,7 @@ const faqs: FaqItem[] = [
   {
     question: 'Which areas does New Wave IT cover for repairs and upgrades?',
     answer:
-      'New Wave IT carries out repair and upgrade work for businesses in Broward, Miami-Dade and Palm Beach counties, in cities such as Fort Lauderdale, Miami, Boca Raton and West Palm Beach. Its office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. New Wave IT has no office in Miami-Dade or Palm Beach County, and on-site visits there are made from Fort Lauderdale.',
+      'New Wave IT carries out repair and upgrade work for businesses in Broward, Miami-Dade and Palm Beach counties, in cities such as Fort Lauderdale, Miami, Boca Raton and West Palm Beach. Its office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. On-site visits in all three counties are made from that office.',
   },
   {
     question: 'How do I request a repair or upgrade from New Wave IT?',
