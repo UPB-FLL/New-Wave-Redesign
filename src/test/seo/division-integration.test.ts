@@ -224,7 +224,7 @@ describe('index.html (the parent shell every New Wave IT URL is served)', () => 
 
   it('keeps the parent homepage identity untouched', () => {
     expect(shell).toContain(
-      '<title>Managed IT Services & IT Support in Fort Lauderdale | New Wave IT</title>',
+      '<title>New Wave IT | Managed IT Services & Support in South Florida</title>',
     );
     expect(shell).toContain('<link rel="canonical" href="https://www.newwaveitfl.com/" />');
     expect(shell).toContain('<meta property="og:site_name" content="New Wave IT" />');

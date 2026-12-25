@@ -54,9 +54,14 @@ a framed panel on the right, contour lines behind, in New Wave IT's colours.
   homepage's and every page without its own) and the shell's description,
   `og:description` and `twitter:description` say "a South Florida managed IT
   services and IT support company serving Broward, Miami-Dade and Palm Beach
-  counties"; `pageMeta.test.ts` keeps the city out. The title ("… in Fort
-  Lauderdale | New Wave IT") and the JSON-LD's "an office in Fort
-  Lauderdale" are unchanged.
+  counties"; `pageMeta.test.ts` keeps the city out. The JSON-LD's "an
+  office in Fort Lauderdale" is unchanged.
+- **Homepage title** (owner, same day: "Change the title too", brand first):
+  "New Wave IT | Managed IT Services & Support in South Florida"
+  (`HOME_PAGE_META`, the shell's `<title>`, `og:title`, `twitter:title`).
+  "Managed IT Services & IT Support in South Florida | New Wave IT" was
+  ruled out: it is the South Florida page's title. `it-prerender.test.ts`
+  keeps the city out, the length at 60 and the title unshared.
 - **Tests**: `src/components/hero/HeroScene.test.tsx` (links and order, no
   heading or chip, no invented figure, the cycle, hold on focus and hover,
   reduced motion, the contours) and the layer and no-video cases in

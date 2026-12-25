@@ -23,7 +23,7 @@ type StaticPageEntry = Omit<StaticPageMeta, 'breadcrumbs'> & { crumb: string };
 
 /** The homepage head: exactly what index.html declares, so hydration never changes it. */
 export const HOME_PAGE_META: StaticPageMeta = {
-  title: 'Managed IT Services & IT Support in Fort Lauderdale | New Wave IT',
+  title: 'New Wave IT | Managed IT Services & Support in South Florida',
   description: DEFAULT_DESCRIPTION,
   keywords: DEFAULT_KEYWORDS,
   includeSiteName: false,
