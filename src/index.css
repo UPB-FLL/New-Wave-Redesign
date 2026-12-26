@@ -131,6 +131,7 @@
      shows through it. */
   .nw-surface,
   .nw-surface-dark,
+  .nw-panel-dark,
   .nw-panel-muted,
   .btn-primary,
   .btn-secondary,
@@ -155,6 +156,20 @@
   .nw-panel-muted {
     background: var(--nw-cloud-white);
     border: 1px solid var(--nw-mist-gray);
+  }
+
+  /* The homepage's dark bands (2026-12-26): a panel framed like the hero's
+     picture (.nw-hero-scene): a hairline of light and a Current Navy to Deep
+     Current fall, so a card reads on either dark ground. */
+  .nw-panel-dark {
+    background: linear-gradient(180deg, rgba(16, 30, 45, 0.94) 0%, rgba(9, 19, 29, 0.9) 100%);
+    border: 1px solid rgba(232, 239, 241, 0.14);
+    box-shadow: 0 30px 70px -50px rgba(0, 0, 0, 0.75);
+    transition: border-color 0.2s ease;
+  }
+
+  .nw-panel-dark:hover {
+    border-color: rgba(49, 198, 207, 0.45);
   }
 
   .nw-divider {

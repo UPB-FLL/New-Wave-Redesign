@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
+import { bandGround, bandHairline, type BandTone } from './bandTone';
 
 type SectionProps = {
   id?: string;
-  /** white: a Pure White band; base: the page's Cloud White, so the wave shows through. */
-  tone?: 'white' | 'base';
+  tone?: BandTone;
   className?: string;
   children: ReactNode;
 };
@@ -13,8 +13,8 @@ export function Section({ id, tone = 'white', className = '', children }: Sectio
   return (
     <section
       id={id}
-      className={`relative z-10 border-t py-16 sm:py-20 ${tone === 'white' ? 'bg-[var(--nw-pure-white)]' : ''} ${className}`}
-      style={{ borderColor: 'var(--nw-mist-gray)' }}
+      className={`relative z-10 border-t py-16 sm:py-20 ${bandGround(tone)} ${className}`}
+      style={{ borderColor: bandHairline(tone) }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">{children}</div>
     </section>

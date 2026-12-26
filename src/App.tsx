@@ -83,6 +83,7 @@ import NotFoundPage from './pages/NotFoundPage';
 import GroundswellSignInPage from './pages/GroundswellSignInPage';
 import { usePageMeta } from './lib/usePageMeta';
 import { HOME_PAGE_JSON_LD, HOME_PAGE_META } from './lib/routeMeta';
+import { HOME_BANDS } from './lib/homeTheme';
 import {
   DIVISION_BASE_PATH,
   DIVISION_CONTACT_PATH,
@@ -159,9 +160,9 @@ function HomePage() {
     <div className="min-h-screen relative bg-[var(--nw-cloud-white)]">
       <Navbar />
       <Hero />
-      <Services />
-      <WhyUs />
-      <AreasWeServe />
+      <Services tone={HOME_BANDS.services} />
+      <WhyUs tone={HOME_BANDS.whyUs} />
+      <AreasWeServe tone={HOME_BANDS.areas} />
       <Footer />
     </div>
   );
