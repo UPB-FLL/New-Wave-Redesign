@@ -50,6 +50,12 @@ describe('Hero', () => {
     expect(screen.getByText('Local')).toBeInTheDocument();
     expect(screen.getByText('Flat-rate')).toBeInTheDocument();
 
+    // Owner, 2026-12-26: the three stats are centred on phones, left-aligned from sm up.
+    const stats = screen.getByTestId('hero-stats');
+    expect(stats).toHaveClass('justify-center', 'sm:justify-start');
+    expect(stats.children).toHaveLength(3);
+    for (const stat of Array.from(stats.children)) expect(stat).toHaveClass('text-center', 'sm:text-left');
+
     const section = screen.getByRole('heading', { level: 1 }).closest('section');
     expect(section).toHaveClass('min-h-[640px]', 'pb-16', 'pt-28', 'sm:min-h-[82vh]', 'sm:pb-20', 'sm:pt-32');
 

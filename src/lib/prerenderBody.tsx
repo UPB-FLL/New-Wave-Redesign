@@ -54,6 +54,7 @@ import { seedContentCache, type ContentMap } from './content';
 import { beginJsonLdCapture, endJsonLdCapture } from './jsonLdCapture';
 import { seedPricingUnits, type PricingUnit } from './pricingUnits';
 import { HOME_PAGE_JSON_LD, HOME_PAGE_META } from './routeMeta';
+import { HOME_BANDS } from './homeTheme';
 import { serviceGuidePath } from './serviceGuides';
 import { usePageMeta } from './usePageMeta';
 
@@ -64,9 +65,9 @@ function HomeBody() {
     <div className="min-h-screen relative bg-[var(--nw-cloud-white)]">
       <Navbar />
       <Hero />
-      <Services />
-      <WhyUs />
-      <AreasWeServe />
+      <Services tone={HOME_BANDS.services} />
+      <WhyUs tone={HOME_BANDS.whyUs} />
+      <AreasWeServe tone={HOME_BANDS.areas} />
       <Footer />
     </div>
   );
