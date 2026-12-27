@@ -126,9 +126,15 @@ export default function Hero() {
           </MotionDiv>
 
           <MotionDiv delay={0.4}>
-            <div className="flex flex-wrap gap-x-10 gap-y-6 border-t pt-7 sm:gap-x-14 sm:pt-8" style={{ borderColor: 'var(--nw-slate)' }}>
+            {/* Centred on phones (owner, 2026-12-26), so the stat that wraps sits under the
+                others' middle; left-aligned with the copy from sm up. */}
+            <div
+              data-testid="hero-stats"
+              className="flex flex-wrap justify-center gap-x-10 gap-y-6 border-t pt-7 sm:justify-start sm:gap-x-14 sm:pt-8"
+              style={{ borderColor: 'var(--nw-slate)' }}
+            >
               {stats.map((stat) => (
-                <div key={stat.label} className="text-left">
+                <div key={stat.label} className="text-center sm:text-left">
                   <div className="nw-display text-3xl text-[var(--nw-signal-cyan)] sm:text-4xl">{stat.value}</div>
                   <div className="mt-1 text-xs font-medium text-[var(--nw-mist-gray)] sm:text-sm">{stat.label}</div>
                 </div>

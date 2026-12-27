@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { endJsonLdCapture } from './jsonLdCapture';
 import { isPrerenderedItPath, renderItBody, renderItPage } from './prerenderBody';
 import { HOME_PAGE_JSON_LD, prerenderedItRoutes } from './routeMeta';
+import { HOME_BANDS } from './homeTheme';
+import { bandGround } from '../components/brand/bandTone';
 
 const appSource = readFileSync(path.resolve(__dirname, '../App.tsx'), 'utf8');
 const bodyRoutes = ['/', ...prerenderedItRoutes().map((route) => route.path)].filter(isPrerenderedItPath);
@@ -120,5 +122,18 @@ describe('renderItPage', () => {
     expect(types('/it-support-fort-lauderdale')).not.toContain('ContactPage');
     expect(types('/contact')).not.toContain('Service');
     expect(types('/l/it-repair-guide')).not.toContain('ContactPage');
+  });
+});
+
+// Owner, 2026-12-26: the homepage's bands under the hero take the hero's dark
+// grounds. The built HTML must carry the grounds the page hydrates to.
+describe('the homepage dark bands in the built HTML', () => {
+  it('renders Services, Why Us and Service areas on their HOME_BANDS grounds', () => {
+    const html = renderItBody('/');
+    const ground = (id: string) => html.match(new RegExp(`<section id="${id}" class="([^"]*)"`))?.[1] ?? '';
+    expect(ground('services')).toContain(bandGround(HOME_BANDS.services));
+    expect(ground('why-us')).toContain(bandGround(HOME_BANDS.whyUs));
+    expect(ground('areas-we-serve')).toContain(bandGround(HOME_BANDS.areas));
+    expect(ground('services')).not.toContain('bg-white');
   });
 });

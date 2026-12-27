@@ -6,6 +6,7 @@ import { FadeIn } from './ui/fade-in';
 import { FADE_UP, DURATION, EASE, STAGGER_CONTAINER, revealInitial } from '../lib/animation';
 import { cmsHeadline } from './brand/cmsHeadline';
 import { SectionHeading } from './brand/SectionHeading';
+import { bandGround, bandHairline, isDarkBand, type BandTone } from './brand/bandTone';
 import { SEAWALL_RATE, seawallPrice, usd } from '../lib/publishedRates';
 
 const iconMap: Record<string, React.ElementType> = {
@@ -253,9 +254,13 @@ const INDUSTRIES = [
 export default function Services({
   variant = 'home',
   showOtherSpecialties = false,
-}: { variant?: 'home' | 'page'; showOtherSpecialties?: boolean } = {}) {
+  tone = 'white',
+}: { variant?: 'home' | 'page'; showOtherSpecialties?: boolean; tone?: BandTone } = {}) {
   const c = useContent('services');
   const reduced = useReducedMotion();
+  // On a dark ground (the homepage, 2026-12-26) the navy cards read as panels;
+  // on white they read as grey, which is what the owner asked to change there.
+  const headingTone = isDarkBand(tone) ? 'dark' : 'light';
 
   let cards = defaultCards;
   try { if (c.cards) cards = JSON.parse(c.cards); } catch { /* use default */ }
@@ -263,17 +268,22 @@ export default function Services({
   const [cyberCard, ...restCards] = cards;
 
   return (
-    <section id="services" className="relative scroll-mt-20 border-t bg-white py-16 sm:py-20" style={{ borderColor: 'var(--nw-mist-gray)', zIndex: 10 }}>
+    <section
+      id="services"
+      className={`relative scroll-mt-20 border-t py-16 sm:py-20 ${tone === 'white' ? 'bg-white' : bandGround(tone)}`}
+      style={{ borderColor: bandHairline(tone), zIndex: 10 }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FadeIn>
           {variant === 'home' ? (
             <SectionHeading
               className="mb-10"
+              tone={headingTone}
               title={cmsHeadline(c, SERVICES_DEFAULT_TITLE)}
               description={c.subheadline || SERVICES_DEFAULT_DESCRIPTION}
             />
           ) : (
-            <SectionHeading className="mb-10" title="Core services" />
+            <SectionHeading className="mb-10" tone={headingTone} title="Core services" />
           )}
         </FadeIn>
 
@@ -328,10 +338,11 @@ export default function Services({
         )}
 
         {/* Industry solutions */}
-        <div className="mt-16 border-t pt-12" style={{ borderColor: 'var(--nw-mist-gray)' }}>
+        <div className="mt-16 border-t pt-12" style={{ borderColor: bandHairline(tone) }}>
           <FadeIn>
             <SectionHeading
               className="mb-8"
+              tone={headingTone}
               title="Industry solutions"
               description="Tailored technology for specialized industries with unique challenges and compliance requirements."
             />

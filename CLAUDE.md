@@ -2,6 +2,33 @@
 
 ## Recent Changes
 
+### Homepage: the bands under the hero in the dark theme; the hero's stats centred on phones (2026-12-26)
+
+Owner's asks, from a phone screenshot: "Center the 3 of 24/7 local and flat
+rate on mobile", then "the bottom sections of the home page are just black
+text on white, and then above is gray bubbles. Update the colors and design
+with the new theme".
+
+- **Stats** (`Hero.tsx`, `data-testid="hero-stats"`): centred below `sm`
+  (the third, which wraps, sits under the middle of the first two),
+  left-aligned with the copy from `sm` up.
+- **Dark bands** (homepage only): `HOME_BANDS` (`src/lib/homeTheme.ts`)
+  gives Services `navy`, Why Us `deep`, Service areas `navy`, between the
+  Deep Current hero and footer; `App.tsx`'s `HomePage` and the build's
+  `HomeBody` both read it. `BandTone` (`brand/bandTone.ts`: `white`, `base`,
+  `deep`, `navy`; `bandGround`, `bandHairline`, `isDarkBand`) is the ground
+  of `Section`, `Services`, `WhyUs` and `AreasWeServe`, each defaulting to
+  white, so `/services` and `/why-us` are unchanged. On dark: light
+  headings (`SectionHeading tone="dark"`), Why Us's cards and steps are
+  `.nw-panel-dark` (`index.css`, framed like the hero's picture) over the
+  footer's `CurrentField`, `CheckList tone="dark"`, Signal Cyan area links;
+  the Services cards (navy, accent borders) read as panels on the navy
+  ground, where on white they read as grey.
+- **Tests**: `src/components/homeTheme.test.tsx` (grounds, light headings,
+  panels, the white default, text contrast at 4.5:1 on both grounds), the
+  built-HTML case in `prerenderBody.test.tsx`, the stats case in
+  `Hero.test.tsx`.
+
 ### Homepage hero: an interactive picture in the GroundSwell hero's manner (2026-12-23)
 
 Owner's ask: "fix the hero image, can we make an interactive image that

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
 import { CheckList } from './brand/CheckList';
 import { cmsHeadline } from './brand/cmsHeadline';
+import { CurrentField } from './brand/CurrentField';
+import { bandGround, bandHairline, isDarkBand, type BandTone } from './brand/bandTone';
 import { SectionHeading } from './brand/SectionHeading';
 
 type FeatureCard = { title: string; desc: string };
@@ -61,8 +63,13 @@ function readFeatureCards(raw?: string): FeatureCard[] {
  * the CMS headline titles it; on /why-us the page header carries the
  * headline, and the band's own groups take plain titles.
  */
-export default function WhyUs({ variant = 'home' }: { variant?: 'home' | 'page' } = {}) {
+export default function WhyUs({ variant = 'home', tone = 'white' }: { variant?: 'home' | 'page'; tone?: BandTone } = {}) {
   const content = useContent('whyus');
+  const dark = isDarkBand(tone);
+  const headingTone = dark ? 'dark' : 'light';
+  const titleText = dark ? 'text-[var(--nw-cloud-white)]' : 'text-[var(--nw-current-navy)]';
+  // Mist Gray at 78% on the dark grounds: about 9:1 on Current Navy, more on Deep Current.
+  const bodyText = dark ? 'text-[rgba(232,239,241,0.78)]' : 'text-[var(--nw-slate)]';
   const proofPoints = readStringList(content.proof_points);
   const cards = readFeatureCards(content.feature_cards);
   const steps = [
@@ -81,21 +88,30 @@ export default function WhyUs({ variant = 'home' }: { variant?: 'home' | 'page' 
   ];
 
   return (
-    <section id="why-us" className="relative z-10 border-t bg-[var(--nw-pure-white)] py-16 sm:py-20" style={{ borderColor: 'var(--nw-mist-gray)' }}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="why-us"
+      className={`relative z-10 border-t py-16 sm:py-20 ${dark ? 'overflow-hidden' : ''} ${bandGround(tone)}`}
+      style={{ borderColor: bandHairline(tone) }}
+    >
+      {/* The footer's faint currents, so the dark homepage carries the hero's lines between the two. */}
+      {dark ? (
+        <CurrentField density="standard" tone="dark" className="pointer-events-none absolute inset-0 h-full w-full opacity-40" />
+      ) : null}
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           {/* The list is shorter than the six cards beside it, so it stays in view while they scroll past. */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             {variant === 'home' ? (
               <SectionHeading
+                tone={headingTone}
                 title={cmsHeadline(content, WHYUS_DEFAULT_TITLE)}
                 description={content.subheadline || WHYUS_DEFAULT_DESCRIPTION}
               />
             ) : (
-              <SectionHeading title="What you can expect" />
+              <SectionHeading tone={headingTone} title="What you can expect" />
             )}
 
-            <CheckList items={proofPoints} className="mt-8" />
+            <CheckList items={proofPoints} tone={headingTone} className="mt-8" />
 
             {variant === 'home' ? (
               <Link to="/contact" className="btn-primary mt-8">
@@ -109,31 +125,39 @@ export default function WhyUs({ variant = 'home' }: { variant?: 'home' | 'page' 
             {cards.map((feature, index) => {
               const Icon = iconList[index % iconList.length];
               return (
-                <article key={feature.title} className="nw-surface rounded-lg p-5 transition-colors hover:border-[var(--nw-tide-blue)]">
-                  <span className="nw-icon-signal h-10 w-10">
+                <article
+                  key={feature.title}
+                  className={dark ? 'nw-panel-dark rounded-lg p-5' : 'nw-surface rounded-lg p-5 transition-colors hover:border-[var(--nw-tide-blue)]'}
+                >
+                  <span className={`nw-icon-signal h-10 w-10 ${dark ? 'text-[var(--nw-signal-cyan)]' : ''}`}>
                     <Icon size={19} aria-hidden="true" />
                   </span>
-                  <h3 className="mt-5 font-bold text-[var(--nw-current-navy)]">{feature.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{feature.desc}</p>
+                  <h3 className={`mt-5 font-bold ${titleText}`}>{feature.title}</h3>
+                  <p className={`mt-2 text-sm leading-relaxed ${bodyText}`}>{feature.desc}</p>
                 </article>
               );
             })}
           </div>
         </div>
 
-        <div className="mt-16 border-t pt-12" style={{ borderColor: 'var(--nw-mist-gray)' }}>
+        <div className="mt-16 border-t pt-12" style={{ borderColor: bandHairline(tone) }}>
           <SectionHeading
+            tone={headingTone}
             title={content.how_it_works_title || 'How it works'}
             description={content.how_it_works_desc || 'A straightforward engagement from first conversation through continuous support.'}
           />
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {steps.map((step, index) => (
-              <li key={step.title} className="rounded-lg border p-6" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
+              <li
+                key={step.title}
+                className={dark ? 'nw-panel-dark rounded-lg p-6' : 'rounded-lg border p-6'}
+                style={dark ? undefined : { background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}
+              >
                 <span className="nw-display flex h-9 w-9 items-center justify-center rounded-full text-sm text-[var(--nw-deep-current)]" style={{ background: 'var(--nw-signal-cyan)' }} aria-hidden="true">
                   {index + 1}
                 </span>
-                <h3 className="mt-5 text-lg font-bold text-[var(--nw-current-navy)]">{step.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--nw-slate)]">{step.description}</p>
+                <h3 className={`mt-5 text-lg font-bold ${titleText}`}>{step.title}</h3>
+                <p className={`mt-3 text-sm leading-relaxed ${bodyText}`}>{step.description}</p>
               </li>
             ))}
           </ol>
