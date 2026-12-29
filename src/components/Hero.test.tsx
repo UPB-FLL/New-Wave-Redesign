@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -167,5 +169,24 @@ describe('Hero', () => {
     expect(screen.getByText('Service and monitoring')).toBeInTheDocument();
     expect(screen.getByText('Local')).toBeInTheDocument();
     expect(screen.getByText('Flat-rate')).toBeInTheDocument();
+  });
+
+  // Owner, 2026-12-29: "change the Local stat to South Florida team". The code
+  // default and the CMS row (migration 20261229120000) say the same.
+  it('labels the Local stat "South Florida team", in the code default and in the CMS row the migration writes', () => {
+    renderHero();
+    expect(screen.getByText('South Florida team')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-stats').textContent).not.toMatch(/Fort Lauderdale/i);
+
+    const migration = readFileSync(
+      path.resolve(__dirname, '../../supabase/migrations/20261229120000_hero_stats_south_florida_team.sql'),
+      'utf8',
+    );
+    const written = migration.match(/\$t\$(.*?)\$t\$/)?.[1] ?? '';
+    expect(JSON.parse(written)).toEqual([
+      { value: '24/7', label: 'Service and monitoring' },
+      { value: 'Local', label: 'South Florida team' },
+      { value: 'Flat-rate', label: 'Per-device pricing' },
+    ]);
   });
 });

@@ -1,0 +1,9 @@
+{
+  "table": "site_content",
+  "section": "hero",
+  "key": "stats",
+  "read_at": "2026-12-29",
+  "updated_at": "2026-08-15 14:37:44.852+00",
+  "md5": "6375d4a94d7db2c97ed4139083836cf7",
+  "value": "[{\"value\":\"24/7\",\"label\":\"Service and monitoring\"},{\"value\":\"Local\",\"label\":\"Fort Lauderdale team\"},{\"value\":\"Flat-rate\",\"label\":\"Per-device pricing\"}]"
+}

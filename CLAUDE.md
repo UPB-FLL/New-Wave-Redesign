@@ -2,6 +2,20 @@
 
 ## Recent Changes
 
+### Homepage: the "Local" stat says "South Florida team" (2026-12-29)
+
+Owner's ask: "change the Local stat to South Florida team". The second of
+the hero's three stats keeps "Local" and its label is "South Florida team"
+(was "Fort Lauderdale team"), in the code default (`Hero.tsx`) and in the
+CMS row production reads (`hero.stats`): migration `20261229120000`,
+guarded on the md5 of the snapshot in `docs/geo/evidence/2026-12-29/`, exact
+restore in `supabase/rollbacks/`. The migration is applied by hand
+(`execute_sql` plus its row in `supabase_migrations.schema_migrations`) just
+before the PR merges, so the build that follows reads the new label into the
+prerendered homepage. Test: the label case in `Hero.test.tsx` (code default
+and the migration's value). Not changed: the Why Us proof point "Local Fort
+Lauderdale team", the About fallback and the `/why-us` description.
+
 ### Homepage: the bands under the hero in the dark theme; the hero's stats centred on phones (2026-12-26)
 
 Owner's asks, from a phone screenshot: "Center the 3 of 24/7 local and flat
