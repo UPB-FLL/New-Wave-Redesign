@@ -11,7 +11,7 @@ type Stat = { value: string; label: string };
 
 const defaultStats: Stat[] = [
   { value: '24/7', label: 'Service and monitoring' },
-  { value: 'Local', label: 'Fort Lauderdale team' },
+  { value: 'Local', label: 'South Florida team' },
   { value: 'Flat-rate', label: 'Per-device pricing' },
 ];
 
