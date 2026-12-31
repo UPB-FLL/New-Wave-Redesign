@@ -13,7 +13,7 @@ restore in `supabase/rollbacks/`. The migration is applied by hand
 (`execute_sql` plus its row in `supabase_migrations.schema_migrations`) just
 before the PR merges, so the build that follows reads the new label into the
 prerendered homepage. Test: the label case in `Hero.test.tsx` (code default
-and the migration's value). Not changed: the About fallback.
+and the migration's value).
 
 - **Why Us checklist** (owner, 2026-12-31: "Yes" to changing it too): the
   item "Local Fort Lauderdale team" reads "Local South Florida team" on the
@@ -35,6 +35,14 @@ and the migration's value). Not changed: the About fallback.
   name follow). Code only. Its keywords meta still lists "best MSP Fort
   Lauderdale". Test: the title case in `it-prerender.test.ts` (no city
   but South Florida, unshared).
+- **About fallbacks** (owner, 2026-12-31: "change the About fallback to
+  South Florida too"): `About.tsx`'s defaults say South Florida
+  (`ABOUT_DEFAULT_TITLE` "South Florida's trusted IT partner", "A South
+  Florida team that understands…", "Based in South Florida, our certified
+  engineers…", "IT for businesses across / South Florida"). Production's CMS
+  has no `why_reason2_desc` row, so that line is the one /about shows; its
+  `about.headline` and `about.years_label` rows still name Fort Lauderdale
+  and are unchanged. Code only. Test: `src/components/About.test.tsx`.
 
 ### Homepage: the bands under the hero in the dark theme; the hero's stats centred on phones (2026-12-26)
 
