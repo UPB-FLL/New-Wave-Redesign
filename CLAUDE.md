@@ -13,8 +13,17 @@ restore in `supabase/rollbacks/`. The migration is applied by hand
 (`execute_sql` plus its row in `supabase_migrations.schema_migrations`) just
 before the PR merges, so the build that follows reads the new label into the
 prerendered homepage. Test: the label case in `Hero.test.tsx` (code default
-and the migration's value). Not changed: the Why Us proof point "Local Fort
-Lauderdale team", the About fallback and the `/why-us` description.
+and the migration's value). Not changed: the About fallback and the
+`/why-us` description.
+
+- **Why Us checklist** (owner, 2026-12-31: "Yes" to changing it too): the
+  item "Local Fort Lauderdale team" reads "Local South Florida team" on the
+  homepage and `/why-us`, in `WhyUs.tsx`'s default and in the CMS row
+  `whyus.proof_points` (migration `20261231120000`, snapshot in
+  `docs/geo/evidence/2026-12-31/`, restore in `supabase/rollbacks/`; the
+  CMS row's other four items, which differ from the code default's fifth,
+  stay). Applied by hand just before the merge, as above. Test:
+  `src/components/WhyUs.test.tsx`.
 
 ### Homepage: the bands under the hero in the dark theme; the hero's stats centred on phones (2026-12-26)
 
