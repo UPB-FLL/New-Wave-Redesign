@@ -13,8 +13,7 @@ restore in `supabase/rollbacks/`. The migration is applied by hand
 (`execute_sql` plus its row in `supabase_migrations.schema_migrations`) just
 before the PR merges, so the build that follows reads the new label into the
 prerendered homepage. Test: the label case in `Hero.test.tsx` (code default
-and the migration's value). Not changed: the About fallback and the
-`/why-us` description.
+and the migration's value). Not changed: the About fallback.
 
 - **Why Us checklist** (owner, 2026-12-31: "Yes" to changing it too): the
   item "Local Fort Lauderdale team" reads "Local South Florida team" on the
@@ -24,6 +23,13 @@ and the migration's value). Not changed: the About fallback and the
   CMS row's other four items, which differ from the code default's fifth,
   stay). Applied by hand just before the merge, as above. Test:
   `src/components/WhyUs.test.tsx`.
+- **`/why-us` description** (owner, 2026-12-31: "Yes" to changing it too):
+  `IT_PAGE_META['/why-us'].description` (its `description`, `og:description`
+  and `twitter:description`) reads "… and a local South Florida team. See
+  why businesses across the region choose New Wave IT." (was "a local Fort
+  Lauderdale team. See why South Florida businesses …"); code only, no CMS
+  row. The page's title still names Fort Lauderdale. Test: the `/why-us`
+  case in `it-prerender.test.ts`.
 
 ### Homepage: the bands under the hero in the dark theme; the hero's stats centred on phones (2026-12-26)
 

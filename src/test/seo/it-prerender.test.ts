@@ -82,6 +82,13 @@ describe('prerendered New Wave IT routes', () => {
 
   // Owner, 2026-12-23: Fort Lauderdale out of the homepage title; brand first, so it is not the
   // South Florida page's title ("Managed IT Services & IT Support in South Florida | New Wave IT").
+  // Owner, 2026-12-31: /why-us's search description says South Florida, like its checklist.
+  it('describes /why-us with a South Florida team, not a Fort Lauderdale one', () => {
+    const description = IT_PAGE_META['/why-us'].description ?? '';
+    expect(description).toContain('local South Florida team');
+    expect(description).not.toMatch(/Fort Lauderdale/i);
+  });
+
   it('gives the homepage a title of its own: no city, at most 60 characters, shared with no other page', () => {
     const home = resolvePageMeta(HOME_PAGE_META, '/').title;
     expect(home).not.toMatch(/Fort Lauderdale/i);
