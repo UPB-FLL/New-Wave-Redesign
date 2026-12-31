@@ -20,7 +20,9 @@ businesses' locations in the Social Engineering section.
 - **Copy**: "an MSP / IT company / provider in (or based in) Fort Lauderdale"
   on the cybersecurity, managed IT, cloud, network and pricing pages, the
   South Florida page's team lines, the blog index, the contact page's
-  JSON-LD, `ServiceDetailPage`'s meta, the footer's fallback tagline. A
+  JSON-LD, `ServiceDetailPage`'s meta, the footer's fallback tagline (now
+  the CMS row's words, owner 2026-12-31: "change the footer tagline
+  fallback to match"; test `src/components/Footer.test.tsx`). A
   service page's `areaServed` names `AdministrativeArea` "South Florida"
   where it named the city (the shell's six-city list stays).
 - **CMS** (migration `20261231130000`, snapshot in
