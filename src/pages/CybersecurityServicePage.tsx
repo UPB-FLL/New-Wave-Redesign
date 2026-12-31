@@ -17,7 +17,7 @@ const faqs: FaqItem[] = [
   {
     question: 'What does a managed service provider (MSP) do for cybersecurity?',
     answer:
-      "A managed service provider (MSP) is a company that runs another business's IT for a recurring fee, and security is part of that work. For cybersecurity an MSP typically keeps protection on computers and servers, monitors for threats, responds to incidents, tests for weaknesses and trains employees. New Wave IT is an MSP in Fort Lauderdale, Florida, and cybersecurity is one of the services it provides.",
+      "A managed service provider (MSP) is a company that runs another business's IT for a recurring fee, and security is part of that work. For cybersecurity an MSP typically keeps protection on computers and servers, monitors for threats, responds to incidents, tests for weaknesses and trains employees. New Wave IT is an MSP in South Florida, and cybersecurity is one of the services it provides.",
   },
   {
     question: "What does New Wave IT's cybersecurity service include?",
@@ -57,7 +57,7 @@ const service: ServiceCategoryPageData = {
   overviewTitle: 'What cybersecurity services does a small business need from an IT provider?',
   details:
     'A small business generally needs its IT provider to cover a short list of security work: protection on its computers and servers, threat monitoring with a plan for responding to incidents, regular testing for weaknesses, a network split into separate zones, security awareness training for employees, and help with the regulations and standards that apply to its data. ' +
-    'New Wave IT, an IT company in Fort Lauderdale, Florida, covers each item on that list in its cybersecurity program. The program provides threat monitoring, advanced detection capabilities and response protocols designed to protect the way an organization works.',
+    'New Wave IT, an IT company in South Florida, covers each item on that list in its cybersecurity program. The program provides threat monitoring, advanced detection capabilities and response protocols designed to protect the way an organization works.',
   overviewBody: [
     `New Wave IT is a managed IT services provider (MSP) founded in 2022, with a staffed office at ${OFFICE_ADDRESS}. ` +
       'From that office it provides cybersecurity services to businesses in Broward, Miami-Dade and Palm Beach counties by remote support and on-site visits. ' +
@@ -124,7 +124,7 @@ const jsonLd = servicePageJsonLd({
   description: 'Enterprise-grade cybersecurity for South Florida businesses including endpoint protection, SIEM, penetration testing, compliance management, and an optional managed EDR and 24/7 SOC package (Seawall).',
   serviceType: 'Cybersecurity',
   areaServed: [
-    { '@type': 'City', name: 'Fort Lauderdale' },
+    { '@type': 'AdministrativeArea', name: 'South Florida' },
     { '@type': 'AdministrativeArea', name: 'Broward County' },
     { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
     { '@type': 'AdministrativeArea', name: 'Palm Beach County' },

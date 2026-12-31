@@ -105,7 +105,7 @@ const jsonLd = servicePageJsonLd({
   serviceType: 'Managed security',
   offer: { price: SEAWALL_RATE.dollars, unitText: SEAWALL_RATE.per },
   areaServed: [
-    { '@type': 'City', name: 'Fort Lauderdale' },
+    { '@type': 'AdministrativeArea', name: 'South Florida' },
     { '@type': 'AdministrativeArea', name: 'Broward County' },
     { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
     { '@type': 'AdministrativeArea', name: 'Palm Beach County' },

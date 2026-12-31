@@ -58,7 +58,7 @@ const service: ServiceCategoryPageData = {
   heroDescription: 'Build a cloud environment that supports real work, clear governance, and the pace of your business.',
   overviewTitle: 'What cloud services does an IT provider manage for a small business?',
   details:
-    "For a small business, an IT provider such as New Wave IT in Fort Lauderdale plans, moves and manages the company's cloud services: business email and Microsoft 365, backup and disaster recovery, and the servers and applications hosted on a cloud platform. New Wave IT is a managed IT services provider that works with Microsoft Azure, Amazon Web Services (AWS) and Google Cloud. Those platforms let a business add or remove capacity as it changes, keep spending tied to what it uses, and adopt new tools without buying hardware first. New Wave IT handles the migration planning, the optimization of what is already running, and the ongoing management after the move.",
+    "For a small business, an IT provider such as New Wave IT in South Florida plans, moves and manages the company's cloud services: business email and Microsoft 365, backup and disaster recovery, and the servers and applications hosted on a cloud platform. New Wave IT is a managed IT services provider that works with Microsoft Azure, Amazon Web Services (AWS) and Google Cloud. Those platforms let a business add or remove capacity as it changes, keep spending tied to what it uses, and adopt new tools without buying hardware first. New Wave IT handles the migration planning, the optimization of what is already running, and the ongoing management after the move.",
   overviewBody: [
     "New Wave IT, a Microsoft partner, sets up and manages Microsoft 365 for businesses in South Florida. Microsoft 365 is Microsoft's subscription service for business email, the Office apps and file storage, and it is one of the tools the New Wave IT team runs. In Microsoft environments New Wave IT also supports identity, applications and productivity tools. After a migration, the service continues with backup and disaster recovery, cloud security and compliance work, and continuous monitoring of usage and spend. When some systems stay in the office, New Wave IT connects them to cloud services as a hybrid environment, with a plan for identity, data and operations.",
     `New Wave IT provides cloud solutions from its office at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311 to businesses in Broward, Miami-Dade and Palm Beach counties, by remote support and on-site visits. The published price list has two monthly licensing rates, listed there as Office 365: ${LICENSING_RATES}. Each is a rate for one account for one month, not a total. Migration projects and other cloud work are priced in a written quote after a free IT assessment, and the work is done by certified engineers.`,
@@ -129,7 +129,7 @@ const jsonLd = servicePageJsonLd({
   description: 'Expert cloud migration to Azure, Microsoft 365, and AWS with cost optimization and hybrid cloud management for South Florida businesses.',
   serviceType: 'Cloud Computing',
   areaServed: [
-    { '@type': 'City', name: 'Fort Lauderdale' },
+    { '@type': 'AdministrativeArea', name: 'South Florida' },
     { '@type': 'AdministrativeArea', name: 'Broward County' },
     { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
     { '@type': 'AdministrativeArea', name: 'Palm Beach County' },

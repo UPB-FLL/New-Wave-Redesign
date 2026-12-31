@@ -15,7 +15,7 @@ const faqs: FaqItem[] = [
   {
     question: 'What is a managed service provider (MSP)?',
     answer:
-      "A managed service provider (MSP) is a company that takes ongoing responsibility for another organization's IT under an agreement, usually for a fixed monthly fee, instead of billing for each repair. Its work typically covers monitoring, updates, backups, security and user support. New Wave IT is a managed service provider based in Fort Lauderdale, Florida.",
+      "A managed service provider (MSP) is a company that takes ongoing responsibility for another organization's IT under an agreement, usually for a fixed monthly fee, instead of billing for each repair. Its work typically covers monitoring, updates, backups, security and user support. New Wave IT is a managed service provider based in South Florida.",
   },
   {
     question: 'What is the difference between managed IT services and break-fix support?',
@@ -112,7 +112,7 @@ const jsonLd = servicePageJsonLd({
   description: 'Fully managed IT services for South Florida businesses with 24/7 monitoring, patch management, backup, and disaster recovery at flat-rate pricing.',
   serviceType: 'Managed IT Services',
   areaServed: [
-    { '@type': 'City', name: 'Fort Lauderdale' },
+    { '@type': 'AdministrativeArea', name: 'South Florida' },
     { '@type': 'AdministrativeArea', name: 'Broward County' },
     { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
     { '@type': 'AdministrativeArea', name: 'Palm Beach County' },

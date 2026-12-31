@@ -46,7 +46,7 @@ const SERVICE_JSON_LD = {
   provider: { '@id': 'https://www.newwaveitfl.com/#business' },
   name: 'Luxury Property IT Services',
   description: 'Smart home automation, premium guest connectivity, and white-glove technical support for luxury residences, resorts, and high-end hospitality in South Florida.',
-  areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+  areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
   serviceType: 'Luxury Property IT',
   url: 'https://www.newwaveitfl.com/service-category/luxury',
 };

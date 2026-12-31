@@ -2,6 +2,43 @@
 
 ## Recent Changes
 
+### Site wide: South Florida, not Fort Lauderdale (2026-12-31)
+
+Owner's ask: "Enforce that site wide" (after the Why Us and About changes
+below). The site describes New Wave IT as a South Florida company. Fort
+Lauderdale is named only as the office (its address; "from its office in
+Fort Lauderdale", which every local page states), the two Fort Lauderdale
+city pages and links to them (owner: keep them, they rank for Fort
+Lauderdale searches), one city in a list of cities served, and other
+businesses' locations in the Social Engineering section.
+
+- **Heads**: every non-city page's title, description and keywords
+  (`routeMeta.ts`), `DEFAULT_KEYWORDS` and the shell's keywords. The Miami
+  and South Florida pages' descriptions keep "from … Fort Lauderdale
+  office". Titles stay unique and within 60 characters; `/services`'
+  description is 157.
+- **Copy**: "an MSP / IT company / provider in (or based in) Fort Lauderdale"
+  on the cybersecurity, managed IT, cloud, network and pricing pages, the
+  South Florida page's team lines, the blog index, the contact page's
+  JSON-LD, `ServiceDetailPage`'s meta, the footer's fallback tagline. A
+  service page's `areaServed` names `AdministrativeArea` "South Florida"
+  where it named the city (the shell's six-city list stays).
+- **CMS** (migration `20261231130000`, snapshot in
+  `docs/geo/evidence/2026-12-31/`, restore in `supabase/rollbacks/`):
+  `about.headline` "South Florida's trusted IT partner", `about.years_label`
+  "IT for businesses across / South Florida", `footer.tagline` "South
+  Florida's trusted IT services partner. Protecting and powering businesses
+  across the region." Applied by hand just before the merge. Left: the
+  address rows and `trustbar.items` (unread).
+- **Blog** (owner: new posts only): the generator writes for South Florida
+  (prompt; `LOCATION` in `blogQuality.ts` requires "South Florida" in the
+  meta title; the closing line says "our team"). The 16 published posts
+  are unchanged.
+- **Test**: `src/test/copy/south-florida.test.ts` (every line of site source
+  that names Fort Lauderdale is one of the allowed kinds; no non-city page
+  head; the shell; the migration), plus the blog location case in
+  `blog-quality.test.ts`. A CMS edit in the admin is not checked.
+
 ### Homepage: the "Local" stat says "South Florida team" (2026-12-29)
 
 Owner's ask: "change the Local stat to South Florida team". The second of

@@ -61,7 +61,7 @@ describe('assembleContent', () => {
     expect(content).toMatch(/^## Frequently asked questions$/m);
     expect(content.match(/^### How often should backups run\?$/m)).not.toBeNull();
     expect(content.trim().split('\n').pop()).toBe(
-      '**Next steps:** explore our [managed backup and disaster recovery](/service-category/managed-it-services), read the [Managed IT Services Strategy Guide](/l/managed-it-guide), or [book a free IT assessment](/contact) with our Fort Lauderdale team. We work with businesses across [South Florida](/managed-it-services-south-florida).',
+      '**Next steps:** explore our [managed backup and disaster recovery](/service-category/managed-it-services), read the [Managed IT Services Strategy Guide](/l/managed-it-guide), or [book a free IT assessment](/contact) with our team. We work with businesses across [South Florida](/managed-it-services-south-florida).',
     );
   });
 });
@@ -111,6 +111,15 @@ describe('reviewDraft', () => {
     expect(length?.targets).toEqual(['section:0', 'section:1', 'section:2']);
     expect(length?.message).toMatch(/section:0 \(now \d+ words\)/);
     expect(length?.blocking).toBe(false);
+  });
+
+  // Owner, 2026-12-31: new posts are written for South Florida as a whole, never one city.
+  it('flags a meta title that names a single city instead of South Florida', () => {
+    for (const meta_title of ['Managed Backup in Fort Lauderdale', 'Managed Backup in Miami']) {
+      const codes = reviewDraft(goodDraft({ meta_title }), 'IT Support').issues.map((issue) => issue.code);
+      expect(codes, meta_title).toContain('meta-title-location');
+    }
+    expect(reviewDraft(goodDraft(), 'IT Support').issues.map((issue) => issue.code)).not.toContain('meta-title-location');
   });
 
   it('flags a meta title without a location', () => {

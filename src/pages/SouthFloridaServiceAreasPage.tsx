@@ -117,7 +117,7 @@ const reasons: { title: string; description: string }[] = [
   },
   {
     title: 'A local, staffed office',
-    description: 'You work with a team of 5 to 10 people in Fort Lauderdale, by remote support and on-site visits.',
+    description: 'You work with a South Florida team of 5 to 10 people, by remote support and on-site visits.',
   },
   {
     title: 'A line for emergencies',
@@ -241,7 +241,7 @@ export default function SouthFloridaServiceAreasPage() {
         <Section id="office-and-areas" tone="white">
           <SectionHeading
             title="Our office and the areas we serve"
-            description="New Wave IT is a managed service provider (MSP) based in Fort Lauderdale. From there, our team supports businesses in three South Florida counties, remotely and on site."
+            description="New Wave IT is a South Florida managed service provider (MSP) with its office in Fort Lauderdale. From there, our team supports businesses in Broward, Miami-Dade and Palm Beach counties, remotely and on site."
           />
           <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div className="self-start rounded-lg border p-6 sm:p-8" style={{ background: 'var(--nw-cloud-white)', ...hairline }}>
