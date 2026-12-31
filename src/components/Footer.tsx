@@ -35,7 +35,9 @@ const companyLinks = [
   { label: 'Status', href: '/status' },
 ];
 
-const linkClass = 'text-sm text-[var(--nw-mist-gray)] transition-colors hover:text-[var(--nw-signal-cyan)]';
+// On phones each link is a 44px-tall target; from sm up it is the line of text it was.
+const linkClass =
+  'inline-flex min-h-[44px] min-w-[44px] items-center text-sm text-[var(--nw-mist-gray)] transition-colors hover:text-[var(--nw-signal-cyan)] sm:inline sm:min-h-0 sm:min-w-0';
 const sectionHeadingClass = 'mb-5 text-sm font-semibold uppercase text-[var(--nw-cloud-white)]';
 
 export default function Footer() {
@@ -76,10 +78,10 @@ export default function Footer() {
                   aria-label={label}
                   target={href !== '#' ? '_blank' : undefined}
                   rel={href !== '#' ? 'noopener noreferrer' : undefined}
-                  className="flex h-9 w-9 items-center justify-center rounded-md border text-[var(--nw-mist-gray)] transition-colors hover:border-[var(--nw-signal-cyan)] hover:text-[var(--nw-signal-cyan)]"
+                  className="flex h-11 w-11 items-center justify-center rounded-md border text-[var(--nw-mist-gray)] transition-colors hover:border-[var(--nw-signal-cyan)] hover:text-[var(--nw-signal-cyan)]"
                   style={{ borderColor: 'var(--nw-slate)' }}
                 >
-                  <Icon size={16} />
+                  <Icon size={16} aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -87,7 +89,7 @@ export default function Footer() {
 
           <div>
             <h2 className={sectionHeadingClass}>Services</h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-0 sm:gap-3">
               {serviceLinks.map(({ label, href }) => (
                 <li key={href}>
                   <Link to={href} className={linkClass} onClick={() => window.scrollTo({ top: 0 })}>
@@ -100,7 +102,7 @@ export default function Footer() {
 
           <div>
             <h2 className={sectionHeadingClass}>Company</h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-0 sm:gap-3">
               {companyLinks.map(({ label, href }) => (
                 <li key={href}>
                   <Link to={href} className={linkClass} onClick={() => window.scrollTo({ top: 0 })}>
@@ -118,17 +120,17 @@ export default function Footer() {
 
           <div>
             <h2 className={sectionHeadingClass}>Get in touch</h2>
-            <div className="flex flex-col gap-4 text-[var(--nw-mist-gray)]">
-              <a href={`tel:${phone.replace(/\D/g, '')}`} className="flex items-start gap-3 text-sm transition-colors hover:text-[var(--nw-cloud-white)]">
-                <Phone size={16} className="mt-0.5 shrink-0 text-[var(--nw-signal-cyan)]" />
+            <div className="flex flex-col gap-1 text-[var(--nw-mist-gray)] sm:gap-4">
+              <a href={`tel:${phone.replace(/\D/g, '')}`} className="flex min-h-[44px] items-center gap-3 text-sm transition-colors hover:text-[var(--nw-cloud-white)] sm:min-h-0 sm:items-start">
+                <Phone size={16} className="mt-0.5 shrink-0 text-[var(--nw-signal-cyan)]" aria-hidden="true" />
                 <span>{phone}</span>
               </a>
-              <a href={`mailto:${email}`} className="flex items-start gap-3 text-sm transition-colors hover:text-[var(--nw-cloud-white)]">
-                <Mail size={16} className="mt-0.5 shrink-0 text-[var(--nw-signal-cyan)]" />
+              <a href={`mailto:${email}`} className="flex min-h-[44px] items-center gap-3 text-sm transition-colors hover:text-[var(--nw-cloud-white)] sm:min-h-0 sm:items-start">
+                <Mail size={16} className="mt-0.5 shrink-0 text-[var(--nw-signal-cyan)]" aria-hidden="true" />
                 <span>{email}</span>
               </a>
-              <div className="flex items-start gap-3 text-sm">
-                <MapPin size={16} className="mt-0.5 shrink-0 text-[var(--nw-tide-blue)]" />
+              <div className="flex min-h-[44px] items-center gap-3 text-sm sm:min-h-0 sm:items-start">
+                <MapPin size={16} className="mt-0.5 shrink-0 text-[var(--nw-tide-blue)]" aria-hidden="true" />
                 <span>{address}</span>
               </div>
             </div>
@@ -138,7 +140,7 @@ export default function Footer() {
         {/* A row under the columns: a list on phones, one line from the lg breakpoint. */}
         <div className="mb-10 lg:mb-12 lg:flex lg:items-baseline lg:gap-10">
           <h2 className={`${sectionHeadingClass} shrink-0 lg:mb-0`}>Service areas</h2>
-          <ul className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
+          <ul className="flex flex-col gap-0 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-3">
             {areaLinks.map(({ label, href }) => (
               <li key={href}>
                 <Link to={href} className={linkClass} onClick={() => window.scrollTo({ top: 0 })}>
@@ -151,7 +153,7 @@ export default function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 border-t pt-7 sm:flex-row" style={{ borderColor: 'var(--nw-slate)' }}>
           <p className="text-sm text-[var(--nw-mist-gray)]">&copy; {new Date().getFullYear()} New Wave IT. All rights reserved.</p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 pb-16 sm:pb-0">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-0 pb-16 sm:gap-y-2 sm:pb-0">
             {[
               { label: 'Legal', to: '/legal' },
               { label: 'Privacy Policy', to: '/privacy-policy' },

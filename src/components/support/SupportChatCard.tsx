@@ -148,7 +148,7 @@ export default function SupportChatCard() {
     <div className="overflow-hidden rounded-lg nw-surface">
       <div className="flex items-start gap-4 border-b p-6 pb-5 sm:p-8 sm:pb-5" style={{ borderColor: 'var(--nw-mist-gray)' }}>
         <div className="nw-icon-signal h-11 w-11 shrink-0">
-          <MessageCircle size={20} />
+          <MessageCircle size={20} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="nw-display text-xl text-brand-navy sm:text-2xl">Live chat</h3>
@@ -212,7 +212,7 @@ export default function SupportChatCard() {
                     >
                       <p className="whitespace-pre-wrap break-words">{message.body}</p>
                     </div>
-                    <p className={`mt-1 text-[11px] text-[var(--nw-slate)] ${message.sender === 'visitor' ? 'text-right' : 'text-left'}`}>
+                    <p className={`mt-1 text-xs text-[var(--nw-slate)] ${message.sender === 'visitor' ? 'text-right' : 'text-left'}`}>
                       {message.sender === 'visitor' ? 'You' : 'New Wave IT'} - {formatTime(message.createdAt)}
                     </p>
                   </div>
@@ -236,7 +236,7 @@ export default function SupportChatCard() {
                 <label htmlFor="chat-draft" className="sr-only">Message</label>
                 <input id="chat-draft" type="text" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Type your message..." maxLength={1000} className="input-light flex-1" />
                 <button type="submit" disabled={sending || !draft.trim()} aria-label="Send message" title="Send message" className="btn-primary px-4 disabled:cursor-not-allowed disabled:opacity-50">
-                  <Send size={18} />
+                  <Send size={18} aria-hidden="true" />
                 </button>
               </div>
             </form>

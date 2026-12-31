@@ -52,7 +52,7 @@ export default function SupportEmailCard() {
     <div className="rounded-lg p-6 sm:p-8 nw-surface">
       <div className="mb-6 flex items-start gap-4">
         <div className="nw-icon-signal h-11 w-11 shrink-0">
-          <Mail size={20} />
+          <Mail size={20} aria-hidden="true" />
         </div>
         <div>
           <h3 className="nw-display text-xl text-brand-navy sm:text-2xl">Email support</h3>
@@ -108,7 +108,7 @@ export default function SupportEmailCard() {
             </>
           ) : (
             <>
-              <Send size={16} />
+              <Send size={16} aria-hidden="true" />
               Send to support
             </>
           )}

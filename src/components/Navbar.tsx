@@ -92,6 +92,14 @@ export default function Navbar() {
   };
 
   return (
+    <>
+    {/* The first stop for a keyboard reader; it shows only while focused. */}
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-[var(--nw-current-navy)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--nw-cloud-white)]"
+    >
+      Skip to main content
+    </a>
     <nav
       className="fixed inset-x-0 top-0 z-50 border-b transition-shadow duration-200"
       style={{
@@ -128,6 +136,7 @@ export default function Navbar() {
                 Services
                 <ChevronDown
                   size={16}
+                  aria-hidden="true"
                   className={`transition-transform duration-200 ${servicesDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </button>
@@ -222,13 +231,13 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="rounded-md p-2 text-brand-navy transition-colors hover:bg-[var(--nw-mist-gray)] lg:hidden"
+            className="rounded-md p-2.5 text-brand-navy transition-colors hover:bg-[var(--nw-mist-gray)] lg:hidden"
             onClick={() => setIsOpen((open) => !open)}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isOpen}
             aria-controls="mobile-nav-menu"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -251,6 +260,7 @@ export default function Navbar() {
                 Services
                 <ChevronDown
                   size={16}
+                  aria-hidden="true"
                   className={`transition-transform duration-200 ${servicesDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </button>
@@ -321,5 +331,8 @@ export default function Navbar() {
         </div>
       ) : null}
     </nav>
+    {/* Where the skip link lands: the top of the page, under the fixed menu. */}
+    <div id="main-content" tabIndex={-1} className="outline-none" />
+    </>
   );
 }

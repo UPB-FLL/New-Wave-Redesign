@@ -19,7 +19,7 @@ export function FaqSection({ title, items, tone = 'white' }: FaqSectionProps) {
   return (
     <Section tone={tone}>
       <SectionHeading title={title || 'Frequently asked questions'} />
-      <div className="mt-8 max-w-3xl">
+      <div className="nw-measure mt-8">
         {items.map((item) => (
           <div key={item.question} className="border-t py-6 last:pb-0" style={{ borderColor: 'var(--nw-mist-gray)' }}>
             <h3 className="text-lg font-bold text-[var(--nw-current-navy)]">{item.question}</h3>

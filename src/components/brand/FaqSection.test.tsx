@@ -27,6 +27,15 @@ describe('FaqSection', () => {
     expect(base.container.querySelector('section')?.className).not.toContain('bg-[var(--nw-pure-white)]');
   });
 
+  // Design audit, 2026-12-31: answers ran 89 to 95 characters a line in the 768px column.
+  it('keeps the answers to a readable measure', () => {
+    const { container } = render(<FaqSection items={items} />);
+    const list = container.querySelector('h3')?.parentElement?.parentElement;
+
+    expect(list?.className).toContain('nw-measure');
+    expect(list?.className).not.toContain('max-w-3xl');
+  });
+
   it('renders nothing without questions', () => {
     const { container } = render(<FaqSection items={[]} />);
 

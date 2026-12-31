@@ -68,7 +68,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[640px] items-center overflow-hidden pb-16 pt-28 sm:min-h-[82vh] sm:pb-20 sm:pt-32"
+      className="relative flex min-h-[640px] items-center overflow-hidden pb-16 pt-28 sm:min-h-[82svh] sm:pb-20 sm:pt-32"
       style={{ background: 'var(--nw-deep-current)', zIndex: 20 }}
     >
       {/* The GroundSwell hero's ground, in New Wave IT's colours: contour lines that drift. */}
@@ -109,7 +109,7 @@ export default function Hero() {
             <div className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row">
               <button type="button" onClick={() => navigate('/contact')} className="btn-primary">
                 {content.cta_primary || 'Request an assessment'}
-                <ArrowRight size={16} />
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
               {/* With a phone in the CMS the second button calls it (its label reads "Call Us Now"). */}
               {content.phone ? (

@@ -497,7 +497,7 @@ export default function ServiceGuidePage() {
         <Section tone="white">
           <div className="max-w-4xl">
             <SectionHeading title="Overview" />
-            <p className="mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{guide.overview}</p>
+            <p className="nw-measure mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{guide.overview}</p>
             <h3 className="mt-10 text-lg font-bold text-[var(--nw-current-navy)]">Key benefits</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {guide.keyBenefits.map((benefit) => (
@@ -514,10 +514,10 @@ export default function ServiceGuidePage() {
           <Section key={section.title} tone={index % 2 ? 'white' : 'base'}>
             <div className="max-w-4xl">
               <div className="flex items-center gap-3">
-                <span className="nw-icon-signal h-10 w-10 shrink-0">{section.icon}</span>
+                <span className="nw-icon-signal h-10 w-10 shrink-0" aria-hidden="true">{section.icon}</span>
                 <SectionHeading title={section.title} />
               </div>
-              <div className="mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">{section.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
+              <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">{section.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
             </div>
           </Section>
         ))}
@@ -536,7 +536,7 @@ export default function ServiceGuidePage() {
               {guide.faq.map((item) => (
                 <details key={item.question} className="group rounded-lg border p-5 transition-colors hover:border-[var(--nw-tide-blue)]" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
                   <summary className="flex cursor-pointer list-none items-start gap-3 font-semibold text-[var(--nw-current-navy)]"><ChevronDown size={19} className="mt-0.5 shrink-0 text-[var(--nw-tide-blue)] transition-transform group-open:rotate-180" aria-hidden="true" />{item.question}</summary>
-                  <p className="mt-4 pl-8 text-sm leading-relaxed text-[var(--nw-slate)]">{item.answer}</p>
+                  <p className="nw-measure mt-4 pl-8 text-sm leading-relaxed text-[var(--nw-slate)]">{item.answer}</p>
                 </details>
               ))}
             </div>

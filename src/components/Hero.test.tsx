@@ -59,7 +59,8 @@ describe('Hero', () => {
     for (const stat of Array.from(stats.children)) expect(stat).toHaveClass('text-center', 'sm:text-left');
 
     const section = screen.getByRole('heading', { level: 1 }).closest('section');
-    expect(section).toHaveClass('min-h-[640px]', 'pb-16', 'pt-28', 'sm:min-h-[82vh]', 'sm:pb-20', 'sm:pt-32');
+    // svh, not vh: the hero does not jump when a phone browser's toolbar shows or hides (2026-12-31).
+    expect(section).toHaveClass('min-h-[640px]', 'pb-16', 'pt-28', 'sm:min-h-[82svh]', 'sm:pb-20', 'sm:pt-32');
 
     fireEvent.click(primary);
     fireEvent.click(secondary);

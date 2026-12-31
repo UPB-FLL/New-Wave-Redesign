@@ -157,7 +157,7 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
           <Section key={section.title} tone={bandTone(firstSection + index)}>
             <SectionHeading title={section.title} description={section.description} />
             {section.body?.length ? (
-              <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">
+              <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">
                 {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               </div>
             ) : null}

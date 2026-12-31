@@ -13,16 +13,23 @@ function ScrollToTop() {
 // the global New Wave IT chrome (background art + floating quick-nav).
 const BARE_ROUTES = ['/codenest'];
 
-function SiteChrome() {
+// Division and Groundswell pages bring their own background and navigation.
+const hasSiteChrome = (pathname: string) =>
+  !(BARE_ROUTES.includes(pathname) || isDivisionPath(pathname) || isGroundswellPath(pathname));
+
+function SiteBackground() {
   const { pathname } = useLocation();
-  // Division and Groundswell pages bring their own background and navigation.
-  if (BARE_ROUTES.includes(pathname) || isDivisionPath(pathname) || isGroundswellPath(pathname)) return null;
-  return (
-    <>
-      <WaveBackground />
-      <FloatingNav />
-    </>
-  );
+  return hasSiteChrome(pathname) ? <WaveBackground /> : null;
+}
+
+/**
+ * The floating quick-nav. It is fixed to the corner, so where it sits in the
+ * document only decides its place in the tab order: after the page, so a
+ * keyboard reader meets the page's own skip link, logo and menu first.
+ */
+function SiteQuickNav() {
+  const { pathname } = useLocation();
+  return hasSiteChrome(pathname) ? <FloatingNav /> : null;
 }
 import { Analytics } from '@vercel/analytics/react';
 import WaveBackground from './components/WaveBackground';
@@ -175,7 +182,7 @@ export default function App() {
       <BrowserRouter>
         <ScrollToTop />
         <PreviewBanner />
-        <SiteChrome />
+        <SiteBackground />
         <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/codenest" element={<CodeNestPage />} />
@@ -299,6 +306,7 @@ export default function App() {
         {/* Anything unmatched, including unknown /social-engineering/* paths: a noindex page, not a blank one. */}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+        <SiteQuickNav />
       </BrowserRouter>
     </>
   );

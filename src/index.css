@@ -196,6 +196,15 @@
 }
 
 @layer components {
+  /* The measure for running text: about 78 characters a line in Inter (the
+     768px column ran 89 to 101). On the legal pages it holds each paragraph
+     and list item; their tables and headings keep the column's full width. */
+  .nw-measure,
+  .legal-document p,
+  .legal-document li {
+    max-width: 60ch;
+  }
+
   /* Long-form article text (blog posts). Tailwind's reset strips heading sizes,
      paragraph spacing, and list markers, and the typography plugin is not
      installed, so a post's Markdown needs these to read as an article. */
