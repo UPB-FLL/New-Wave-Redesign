@@ -19,7 +19,7 @@ export const WHYUS_DEFAULT_CTA = 'Schedule a Free Assessment';
 const defaultProofPoints = [
   'No long-term contracts required',
   'Flat-rate transparent pricing',
-  'Local Fort Lauderdale team',
+  'Local South Florida team',
   'Dedicated account manager for every client',
   'Proactive support before issues become disruptions',
 ];
