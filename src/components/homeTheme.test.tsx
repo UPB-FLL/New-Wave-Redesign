@@ -125,3 +125,84 @@ describe('the homepage bands in the dark theme', () => {
     }
   });
 });
+
+// Design audit, 2026-12-31. On /services the see-through cards sat on a white
+// band, washed out to grey, and eleven texts inside them fell under 4.5:1. The
+// cards are the same on any ground now, sit on the page at rest (the hero's
+// picture is the one moving part), and keep their small labels at 12px.
+describe('the service cards', () => {
+  const TINT: [number, number, number] = [26, 47, 63];
+  const cards = () => [...section('services').querySelectorAll<HTMLElement>('a.rounded-2xl')];
+
+  it('lays the see-through card over Current Navy on a light band, and leaves it see-through on a dark one', () => {
+    const light = render(
+      <MemoryRouter>
+        <Services variant="page" />
+      </MemoryRouter>,
+    );
+    expect(cards().length).toBe(8);
+    for (const card of cards()) {
+      expect(card.style.background).toContain('var(--nw-current-navy)');
+      expect(card.style.background).toContain('rgba(26, 47, 63, 0.8)');
+    }
+    light.unmount();
+
+    render(
+      <MemoryRouter>
+        <Services tone={HOME_BANDS.services} />
+      </MemoryRouter>,
+    );
+    for (const card of cards()) {
+      expect(card.style.background).toBe('rgba(26, 47, 63, 0.8)');
+    }
+  });
+
+  it('keeps every text colour inside a card at 4.5:1 or more, whatever the band', () => {
+    // The card's ground is the tint at 80% over Current Navy: on the navy band and, since the fix, on a white one.
+    const card = over(TINT, 0.8, NAVY);
+    const statTile = over([94, 188, 103], 0.08, card);
+    const featureTile = over(hex('#31C6CF'), 0x0d / 255, card);
+    const soft: [number, number, number] = [224, 242, 241];
+    for (const ground of [card, statTile, featureTile]) {
+      expect(contrast(hex('#E8EFF1'), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(over(soft, 0.9, ground), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(over(soft, 0.6, ground), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex('#62BE68'), ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex('#31C6CF'), ground)).toBeGreaterThanOrEqual(4.5);
+    }
+    // What the white band used to give: the same tint over white, and the small text under 4.5:1.
+    const washed = over(TINT, 0.8, hex('#FFFFFF'));
+    expect(contrast(over(soft, 0.6, washed), washed)).toBeLessThan(4.5);
+  });
+
+  it('shows every card and heading at rest: nothing in the band waits for a scroll', () => {
+    render(
+      <MemoryRouter>
+        <Services tone={HOME_BANDS.services} />
+      </MemoryRouter>,
+    );
+    const band = section('services');
+    expect(band.querySelector('[data-testid="service-bento-grid"]')).not.toBeNull();
+    expect(band.querySelectorAll('[data-testid="industry-service-card"]').length).toBe(2);
+    for (const el of band.querySelectorAll<HTMLElement>('*')) {
+      expect(el.style.opacity === '' || el.style.opacity === '1', el.className).toBe(true);
+    }
+  });
+
+  it('names what it animates, keeps labels at 12px or more, and marks its icons as decoration', () => {
+    render(
+      <MemoryRouter>
+        <Services tone={HOME_BANDS.services} />
+      </MemoryRouter>,
+    );
+    const band = section('services');
+    for (const el of band.querySelectorAll('[class]')) {
+      const classes = el.getAttribute('class') ?? '';
+      expect(classes).not.toMatch(/transition-all/);
+      expect(classes).not.toMatch(/text-\[(9|10|11)px\]/);
+    }
+    for (const icon of band.querySelectorAll('svg')) {
+      expect(icon.closest('[aria-hidden="true"]'), icon.getAttribute('class') ?? 'svg').not.toBeNull();
+    }
+  });
+});

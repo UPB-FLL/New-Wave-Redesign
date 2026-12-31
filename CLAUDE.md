@@ -2,6 +2,63 @@
 
 ## Recent Changes
 
+### Design audit: the nine findings fixed (2026-12-31)
+
+Owner's asks: "Then run these site wide" (a screenshot naming five design
+skills: UI UX Pro Max, Taste, Impeccable, Hallmark, frontend-design), then
+"Fix and do all recommendations". The skills were read and run as audits
+over the 48 New Wave IT pages, measured in a browser at 390, 1280 and 1440px
+(their installers, hooks and binaries were never run; only Hallmark's static
+linter, which uses Node built-ins alone). The two defects and seven polish
+items were fixed. Nothing on the division side changed: its 21 built pages
+are byte-identical, and no page's head, JSON-LD, `llms.txt` or sitemap moved.
+
+- **Service cards on /services** (`Services.tsx`): the see-through cards sat
+  on a white band and washed out to grey (11 texts under 4.5:1).
+  `serviceCardGround(tone)` lays the same tint over Current Navy on a light
+  band, so the card is the homepage's on any ground; all 11 pass.
+- **Floating quick-nav** (`FloatingNav.tsx`, `App.tsx`): from 1024px to about
+  1390px its buttons sat on the copy's left edge and hid focused links. It
+  shows from 1440px only (`min-[1440px]:flex`), where the gutter beside the
+  1280px column is free; narrower, the fixed top menu carries the same
+  links. `SiteQuickNav` renders it after the routes, so it is no longer the
+  first tab stop (`SiteBackground` keeps the wave art before them).
+- **Skip link** (`Navbar.tsx`): "Skip to main content", first in the tab
+  order and shown only while focused, lands on `#main-content`, an empty
+  focusable div after the menu. The navbar returns a fragment now.
+- **Line length**: `.nw-measure` (`index.css`, 60ch, about 78 characters a
+  line) holds service page section bodies, FAQ answers and the guides'
+  text; `.legal-document p, li` take the same width, their tables and
+  headings keeping the column. Was 89 to 101 characters on 102 paragraphs.
+- **Page titles**: `PageHeader`'s H1 is `text-balance` (8 titles left one
+  word on its own line).
+- **Motion**: the Services band no longer fades in on scroll (headings,
+  cards, industry cards are plain elements; the hero's picture is the one
+  moving part). `FadeIn` itself and its uses in `Contact` and `SupportPage`
+  are unchanged (`Contact` is shared with the division).
+- **Small things**: no `transition-all` in `src/components` or `src/pages`;
+  no text under 12px (the hero panel's eyebrow, the cards' two diagram
+  labels, the chat's timestamp); the hero's height is `82svh`, not `82vh`.
+- **Phone tap targets**: the menu button is 44px (`p-2.5`), the footer's
+  social icons 44px, and every footer link and contact row a 44px target
+  below `sm` (`min-h-[44px] min-w-[44px]`, the list gaps closing to keep the
+  rhythm); from `sm` up the footer is as before. The footer is about 270px
+  taller on a phone.
+- **Icons**: every decorative Lucide icon on the IT pages is `aria-hidden`
+  (0 unmarked at 390, 1280 and 1440px; 122 before by the same count).
+- **Left for the owner's call** (style, not defects): card grids, arrows
+  after link text, caps labels, the hero's three stats, uniform section
+  spacing, colour literals in `heroScene.css`, eight nav items. Left as
+  found: form inputs are 42px tall (the form is shared with the division);
+  breadcrumb and in-text links are text-sized.
+- **Tests**: `src/test/design-floor.test.ts` (the source: no
+  `transition-all`, nothing under 12px, `svh`, the measure, balanced titles,
+  the quick-nav after the routes), `src/components/Navbar.test.tsx`, the
+  "service cards" cases in `homeTheme.test.tsx` (the ground on both bands,
+  contrast, nothing waiting for a scroll, icons), the tap-target and icon
+  cases in `Footer.test.tsx`, the measure in `FaqSection.test.tsx`, and the
+  floating menu's breakpoint in `SharedBrandSurfaces.test.tsx`.
+
 ### Site wide: South Florida, not Fort Lauderdale (2026-12-31)
 
 Owner's ask: "Enforce that site wide" (after the Why Us and About changes

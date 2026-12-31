@@ -167,7 +167,7 @@ export default function Contact({
     ...(phone
       ? [
           {
-            icon: icons?.phone ?? <Phone size={18} />,
+            icon: icons?.phone ?? <Phone size={18} aria-hidden="true" />,
             title: 'Call us',
             sub: intro?.phoneNote ?? (content.phone_sub || 'Available 24/7 for emergencies'),
             content: <a href={`tel:${phone.replace(/\D/g, '')}`} className="font-medium text-brand-tide-blue hover:underline">{phone}</a>,
@@ -176,14 +176,14 @@ export default function Contact({
         ]
       : []),
     {
-      icon: icons?.mail ?? <Mail size={18} />,
+      icon: icons?.mail ?? <Mail size={18} aria-hidden="true" />,
       title: 'Email us',
       sub: content.email_sub || 'Email the support team',
       content: <a href={`mailto:${email}`} className="font-medium text-brand-tide-blue hover:underline">{email}</a>,
       accent: 'var(--nw-tide-blue)',
     },
     {
-      icon: icons?.mapPin ?? <MapPin size={18} />,
+      icon: icons?.mapPin ?? <MapPin size={18} aria-hidden="true" />,
       title: 'Visit us',
       sub: address,
       content: content.address_sub ? <span className="text-sm text-[var(--nw-slate)]">{content.address_sub}</span> : null,
@@ -326,7 +326,7 @@ export default function Contact({
                     </span>
                   ) : (
                     <>
-                      {icons?.send ?? <Send size={18} />}
+                      {icons?.send ?? <Send size={18} aria-hidden="true" />}
                       Send message
                     </>
                   )}

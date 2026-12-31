@@ -136,7 +136,7 @@ export default function ServiceCategoryDetailPage() {
             {service.seo_link && (
               <Link
                 to={service.seo_link}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-200"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-colors duration-200"
                 style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1px solid rgba(255,255,255,0.3)' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = 'rgba(255,255,255,0.15)';
@@ -177,7 +177,7 @@ export default function ServiceCategoryDetailPage() {
               {service.highlights.map((highlight, i) => (
                 <div
                   key={i}
-                  className="p-5 rounded-xl flex gap-4 transition-all duration-200 hover:shadow-lg"
+                  className="p-5 rounded-xl flex gap-4 transition-shadow duration-200 hover:shadow-lg"
                   style={{ background: 'rgba(57, 204, 204, 0.08)', border: '1px solid rgba(57, 204, 204, 0.2)' }}
                 >
                   <div

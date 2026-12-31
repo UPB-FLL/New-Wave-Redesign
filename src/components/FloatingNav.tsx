@@ -38,7 +38,15 @@ export default function FloatingNav() {
   };
 
   return (
-    <div className="fixed bottom-8 left-8 z-50 hidden flex-col gap-2 lg:flex" style={{ color: 'var(--nw-current-navy)' }}>
+    // Shown only where the page leaves a free gutter beside its 1280px column
+    // (from 1440px the copy starts at 112px; the buttons end at 88px). Narrower
+    // than that they sat on top of the copy's left edge; the fixed top menu
+    // carries the same links there.
+    <div
+      data-testid="floating-nav"
+      className="fixed bottom-8 left-8 z-50 hidden flex-col gap-2 min-[1440px]:flex"
+      style={{ color: 'var(--nw-current-navy)' }}
+    >
       {showScroll ? (
         <button
           type="button"
@@ -48,7 +56,7 @@ export default function FloatingNav() {
           aria-label="Back to top"
           title="Back to top"
         >
-          <ArrowUp size={20} />
+          <ArrowUp size={20} aria-hidden="true" />
         </button>
       ) : null}
 
@@ -90,7 +98,7 @@ export default function FloatingNav() {
         aria-controls="floating-nav-menu"
         title={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
       >
-        {isOpen ? <X size={20} /> : <Menu size={20} />}
+        {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
       </button>
     </div>
   );

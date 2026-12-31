@@ -52,7 +52,7 @@ export function PageHeader({ title, description, breadcrumbs, actions, facts, ch
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
           {breadcrumbs?.length ? <Breadcrumbs trail={breadcrumbs} /> : null}
-          <h1 className="nw-display text-4xl leading-[1.08] text-[var(--nw-cloud-white)] sm:text-5xl">{title}</h1>
+          <h1 className="nw-display text-balance text-4xl leading-[1.08] text-[var(--nw-cloud-white)] sm:text-5xl">{title}</h1>
           {description ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--nw-mist-gray)]">{description}</p> : null}
           {children}
           {actions ? <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{actions}</div> : null}
