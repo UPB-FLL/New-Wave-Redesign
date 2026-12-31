@@ -89,6 +89,16 @@ describe('prerendered New Wave IT routes', () => {
     expect(description).not.toMatch(/Fort Lauderdale/i);
   });
 
+  // Owner, 2026-12-31: the /why-us title says South Florida too, and stays its own.
+  it('titles /why-us in South Florida, a title no other page has', () => {
+    const title = resolvePageMeta(IT_PAGE_META['/why-us'], '/why-us').title;
+    expect(title).toBe('Why Choose New Wave IT — Trusted MSP in South Florida');
+    expect(title).not.toMatch(/Fort Lauderdale/i);
+    for (const route of prerenderedItRoutes()) {
+      if (route.path !== '/why-us') expect(resolvePageMeta(route.meta, route.path).title, route.path).not.toBe(title);
+    }
+  });
+
   it('gives the homepage a title of its own: no city, at most 60 characters, shared with no other page', () => {
     const home = resolvePageMeta(HOME_PAGE_META, '/').title;
     expect(home).not.toMatch(/Fort Lauderdale/i);

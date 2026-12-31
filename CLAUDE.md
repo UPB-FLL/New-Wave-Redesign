@@ -28,8 +28,13 @@ and the migration's value). Not changed: the About fallback.
   and `twitter:description`) reads "… and a local South Florida team. See
   why businesses across the region choose New Wave IT." (was "a local Fort
   Lauderdale team. See why South Florida businesses …"); code only, no CMS
-  row. The page's title still names Fort Lauderdale. Test: the `/why-us`
-  case in `it-prerender.test.ts`.
+  row. Test: the `/why-us` case in `it-prerender.test.ts`.
+- **`/why-us` title** (owner, 2026-12-31: "Yes" to changing it too): "Why
+  Choose New Wave IT — Trusted MSP in South Florida" (was "… in Fort
+  Lauderdale"; its `<title>`, `og:title`, `twitter:title` and the WebPage
+  name follow). Code only. Its keywords meta still lists "best MSP Fort
+  Lauderdale". Test: the title case in `it-prerender.test.ts` (no city
+  but South Florida, unshared).
 
 ### Homepage: the bands under the hero in the dark theme; the hero's stats centred on phones (2026-12-26)
 
