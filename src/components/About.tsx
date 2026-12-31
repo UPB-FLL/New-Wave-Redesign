@@ -6,7 +6,7 @@ import { SectionHeading } from './brand/SectionHeading';
 const approachIcons: LucideIcon[] = [Shield, Users, Award, Zap];
 
 /** The headline and opening paragraph when the CMS has none; /about's page header shows them. */
-export const ABOUT_DEFAULT_TITLE = "Fort Lauderdale's trusted IT partner";
+export const ABOUT_DEFAULT_TITLE = "South Florida's trusted IT partner";
 export const ABOUT_DEFAULT_INTRO = 'New Wave IT was founded to give South Florida businesses enterprise-grade IT support they can rely on, without enterprise complexity.';
 
 /** The body of /about: the rest of the story, the approach, and why clients choose New Wave IT. */
@@ -37,7 +37,7 @@ export default function About() {
     },
     {
       title: content.why_reason2_title || 'Local Expertise',
-      description: content.why_reason2_desc || 'A Fort Lauderdale team that understands the organizations and industries it serves.',
+      description: content.why_reason2_desc || 'A South Florida team that understands the organizations and industries it serves.',
     },
     {
       title: content.why_reason3_title || 'True Partnership',
@@ -52,7 +52,7 @@ export default function About() {
           <div>
             <SectionHeading title="Our story" />
             <div className="mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">
-              <p>{content.paragraph2 || 'Based in Fort Lauderdale, our certified engineers and technology advisors have helped organizations modernize infrastructure, strengthen security, and support sustainable growth.'}</p>
+              <p>{content.paragraph2 || 'Based in South Florida, our certified engineers and technology advisors have helped organizations modernize infrastructure, strengthen security, and support sustainable growth.'}</p>
               <p>{content.paragraph3 || 'We are a hands-on technology partner focused on clear advice, dependable service, and practical results.'}</p>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function About() {
             <div className="relative">
               <p className="nw-display text-5xl text-[var(--nw-cloud-white)] sm:text-6xl">{content.years_badge || 'Local'}</p>
               <p className="mt-3 max-w-[16rem] whitespace-pre-line text-lg leading-relaxed text-[var(--nw-mist-gray)]">
-                {content.years_label || 'IT for Fort Lauderdale\nand South Florida'}
+                {content.years_label || 'IT for businesses across\nSouth Florida'}
               </p>
               <div className="mt-10 border-t pt-5" style={{ borderColor: 'var(--nw-tide-blue)' }}>
                 <p className="font-semibold text-[var(--nw-cloud-white)]">{content.team_tagline || 'Our team is ready'}</p>
