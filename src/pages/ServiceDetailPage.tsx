@@ -40,8 +40,8 @@ export default function ServiceDetailPage() {
 
   usePageMeta({
     noindex: !service && contentLoaded,
-    title: service ? `${service.name} in Fort Lauderdale` : 'IT Services',
-    description: service?.description ? `${service.description} Serving Fort Lauderdale and South Florida businesses 24/7.` : undefined,
+    title: service ? `${service.name} in South Florida` : 'IT Services',
+    description: service?.description ? `${service.description} Serving South Florida businesses 24/7.` : undefined,
     canonical: `https://www.newwaveitfl.com/service/${slug ?? ''}`,
     jsonLd: service
       ? {
@@ -50,7 +50,7 @@ export default function ServiceDetailPage() {
           provider: { '@id': 'https://www.newwaveitfl.com/#business' },
           name: service.name,
           description: service.description,
-          areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+          areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
           url: `https://www.newwaveitfl.com/service/${slug ?? ''}`,
         }
       : undefined,

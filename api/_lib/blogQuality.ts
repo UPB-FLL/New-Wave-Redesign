@@ -103,7 +103,7 @@ export function internalLinkLine(category: string): string {
   const links = CATEGORY_LINKS[category] ?? CATEGORY_LINKS['Managed IT Services'];
   return (
     `**Next steps:** explore our [${links.service.label}](${links.service.path}), ` +
-    `read the [${links.guide.label}](${links.guide.path}), or [book a free IT assessment](/contact) with our Fort Lauderdale team. ` +
+    `read the [${links.guide.label}](${links.guide.path}), or [book a free IT assessment](/contact) with our team. ` +
     `We work with businesses across [South Florida](${SERVICE_AREAS_PATH}).`
   );
 }
@@ -156,7 +156,8 @@ const truncateAtWord = (text: string, max: number) => {
 
 /** The site appends " | New Wave IT" itself; a model-written suffix would repeat or crowd out the keyword. */
 const BRAND_SUFFIX = /\s*[|:–—-]\s*New Wave IT\s*$/i;
-const LOCATION = /fort lauderdale|south florida|broward|miami|palm beach|florida/i;
+// Posts are written for South Florida as a whole (owner, 2026-12-31), never one city.
+const LOCATION = /south florida/i;
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -248,7 +249,7 @@ export function reviewDraft(draft: BlogDraft, category: string): QualityReport {
 
   if (draft.title.length < 40 || draft.title.length > 65) add('title-length', `The title is ${draft.title.length} characters; write 45-60.`, ['meta']);
   if (draft.meta_title.length > META_TITLE_MAX) add('meta-title-length', `The meta title is ${draft.meta_title.length} characters; keep it at ${META_TITLE_MAX} or fewer.`, ['meta']);
-  if (!LOCATION.test(draft.meta_title)) add('meta-title-location', `Add "Fort Lauderdale" or "South Florida" to the meta title, keeping it at ${META_TITLE_MAX} characters or fewer.`, ['meta']);
+  if (!LOCATION.test(draft.meta_title)) add('meta-title-location', `Add "South Florida" to the meta title, keeping it at ${META_TITLE_MAX} characters or fewer.`, ['meta']);
   if (countWords(draft.conclusion.body) < 60) add('conclusion', 'Write a 100-150 word conclusion that sums up and invites the reader to talk to New Wave IT.', ['conclusion']);
   if (draft.meta_description.length < META_DESCRIPTION.min) {
     add('meta-description-length', `The meta description is ${draft.meta_description.length} characters; write 140-155.`, ['meta']);

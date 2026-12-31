@@ -8,14 +8,14 @@ export const prose = (words: number, topic = 'managed backup') =>
 export function goodDraft(overrides: Partial<BlogDraft> = {}): BlogDraft {
   return normalizeDraft({
     primary_keyword: 'managed backup',
-    title: 'Managed Backup for Fort Lauderdale Small Businesses',
-    meta_title: 'Managed Backup in Fort Lauderdale',
+    title: 'Managed Backup for South Florida Small Businesses',
+    meta_title: 'Managed Backup in South Florida',
     meta_description:
-      'Managed backup for Fort Lauderdale businesses: automated, tested restores that keep your team working when a laptop, server, or cloud app fails you.',
-    slug: 'managed-backup-fort-lauderdale',
+      'Managed backup for South Florida businesses: automated, tested restores that keep your team working when a laptop, server, or cloud app fails you.',
+    slug: 'managed-backup-south-florida',
     excerpt: 'How managed backup protects South Florida businesses, and what to ask a provider.',
     featured_image_query: 'server room backup',
-    tags: ['backup', 'disaster recovery', 'fort lauderdale', 'managed it'],
+    tags: ['backup', 'disaster recovery', 'south florida', 'managed it'],
     intro: `Managed backup is the safety net most small businesses only think about after a bad day. ${prose(140)}`,
     sections: [
       { heading: 'What managed backup covers for a small business', body: prose(260) },

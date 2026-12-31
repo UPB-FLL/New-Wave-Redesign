@@ -46,7 +46,7 @@ const SERVICE_JSON_LD = {
   provider: { '@id': 'https://www.newwaveitfl.com/#business' },
   name: 'Family Office IT Services',
   description: 'Privacy-first, compliant IT infrastructure and wealth management technology for family offices and multi-generational family enterprises in South Florida.',
-  areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+  areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
   serviceType: 'Family Office IT',
   url: 'https://www.newwaveitfl.com/service-category/family-offices',
 };

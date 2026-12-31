@@ -106,7 +106,7 @@ const jsonLd = servicePageJsonLd({
   description: 'Laptop, desktop, and server repair with data protection, plus hardware upgrades that extend equipment life and improve performance for South Florida businesses.',
   serviceType: 'IT Repair & Upgrades',
   areaServed: [
-    { '@type': 'City', name: 'Fort Lauderdale' },
+    { '@type': 'AdministrativeArea', name: 'South Florida' },
     { '@type': 'AdministrativeArea', name: 'Broward County' },
     { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
     { '@type': 'AdministrativeArea', name: 'Palm Beach County' },

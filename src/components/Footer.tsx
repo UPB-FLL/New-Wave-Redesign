@@ -62,7 +62,7 @@ export default function Footer() {
               <Logo tone="onDark" />
             </Link>
             <p className="mb-6 text-sm leading-relaxed text-[var(--nw-mist-gray)]">
-              {content.tagline || 'Fort Lauderdale IT services that keep your business secure, supported, and moving.'}
+              {content.tagline || 'South Florida IT services that keep your business secure, supported, and moving.'}
             </p>
             <div className="flex gap-2">
               {[

@@ -117,7 +117,7 @@ const jsonLd = servicePageJsonLd({
   description: 'Round-the-clock technical support for South Florida businesses by phone, remote access, and on-site visits.',
   serviceType: 'IT Support',
   areaServed: [
-    { '@type': 'City', name: 'Fort Lauderdale' },
+    { '@type': 'AdministrativeArea', name: 'South Florida' },
     { '@type': 'AdministrativeArea', name: 'Broward County' },
     { '@type': 'AdministrativeArea', name: 'Miami-Dade County' },
     { '@type': 'AdministrativeArea', name: 'Palm Beach County' },

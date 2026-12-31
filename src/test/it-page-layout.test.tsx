@@ -170,9 +170,9 @@ describe('New Wave IT page layout', () => {
     }
   });
 
-  it('prints the production CMS headlines once (the stored rows, 2026-10-27)', async () => {
+  it('prints the production CMS headlines once (the stored rows, 2026-10-27; /about\'s since 2026-12-31)', async () => {
     Object.assign(cms, {
-      about: { headline: "Fort Lauderdale's trusted IT partner", section_label: 'About Us' },
+      about: { headline: "South Florida's trusted IT partner", section_label: 'About Us' },
       whyus: { headline: "Don't let your IT needs get lost in the current.", section_label: 'Why New Wave IT' },
       services: { headline: 'IT Services Built for Modern Business', section_label: 'What We Do' },
       contact: { headline: 'Ready to get started?', headline_accent: "Let's talk.", section_label: 'Get In Touch' },
@@ -180,7 +180,7 @@ describe('New Wave IT page layout', () => {
     });
     try {
       const expected: Record<string, string> = {
-        '/about': "Fort Lauderdale's trusted IT partner",
+        '/about': "South Florida's trusted IT partner",
         '/why-us': "Don't let your IT needs get lost in the current.",
         '/services': 'IT Services Built for Modern Business',
         '/contact': 'Ready to get started?',

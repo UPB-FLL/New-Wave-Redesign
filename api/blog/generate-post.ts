@@ -102,7 +102,7 @@ async function searchImage(query: string, width: number, height: number): Promis
 }
 
 const SYSTEM_PROMPT =
-  'You are a senior B2B technology writer for New Wave IT, a managed IT services provider in Fort Lauderdale, Florida. ' +
+  'You are a senior B2B technology writer for New Wave IT, a managed IT services provider in South Florida. ' +
   'You write accurate, practical, people-first articles for business owners, and you never invent facts, figures, or sources. ' +
   'You always return strict JSON matching the requested shape, with no Markdown fences.';
 
@@ -112,14 +112,14 @@ function draftPrompt(category: string, existingTitles: string[]): string {
   return `Write one blog article for New Wave IT.
 
 Category: ${category}
-Audience: owners and operations managers of small and mid-sized businesses in Fort Lauderdale and South Florida (Broward, Miami-Dade, and Palm Beach counties).
+Audience: owners and operations managers of small and mid-sized businesses in South Florida (Broward, Miami-Dade, and Palm Beach counties).
 Choose one specific, practical topic in this category that a business decision-maker is actively searching for. Do not repeat or closely overlap these existing articles:
 ${avoid}
 
 Requirements:
 - primary_keyword: the 2-4 word search phrase the article targets.
-- title (shown as the page H1): 45-60 characters; contains the primary keyword and "Fort Lauderdale" or "South Florida".
-- meta_title: at most ${META_TITLE_MAX} characters; contains the primary keyword and "Fort Lauderdale" or "South Florida". Do not include the brand name (the site appends " | New Wave IT").
+- title (shown as the page H1): 45-60 characters; contains the primary keyword and "South Florida".
+- meta_title: at most ${META_TITLE_MAX} characters; contains the primary keyword and "South Florida". Do not include the brand name (the site appends " | New Wave IT").
 - meta_description: 140-155 characters; contains the primary keyword, a location, and a concrete benefit.
 - slug: lowercase words joined by hyphens, at most 60 characters, containing the primary keyword.
 - excerpt: 1-2 sentences, at most 160 characters.
@@ -130,6 +130,7 @@ Requirements:
 - The intro, sections, FAQs, and conclusion together must total ${WORDS.target[0]}-${WORDS.target[1]} words.
 - Internal links: where they fit naturally, link to at most three of these pages with Markdown links and descriptive anchor text. Link to no other URL and add no external links.
 ${pages}
+- Location: call the area South Florida (or name its three counties); never describe New Wave IT as the IT company of a single city.
 - Accuracy: do not include statistics, percentages, dollar figures, or references to studies, surveys, reports, or named research. Explain benefits and risks qualitatively, from general industry knowledge.
 - Style: plain, confident American English. Avoid filler such as "in today's digital landscape", "delve", "in this blog post", or "game-changer".
 - tags: 4-6 lowercase tags.
@@ -146,7 +147,7 @@ ${issues.map((issue) => `- ${issue.message} (parts: ${issue.targets.join(', ') |
 Rewrite only the parts named above ("section:N" is sections[N], zero-based; "meta" means title, meta_title, and meta_description). Keep every other rule from the original brief: no statistics, percentages, dollar figures, or cited studies; no links except the site pages already used; no "#" or "##" inside bodies.
 
 Return JSON with only the fields you changed. Leave out every field you did not change: never return empty strings or placeholder items. A changed section is {"index": N, "heading": "...", "body": "<the full rewritten body>"}. If you change the FAQs, return all four. Allowed fields: title, meta_title, meta_description, intro, sections, faqs, conclusion ({"heading","body"}).
-Example: {"sections":[{"index":2,"heading":"How to test a restore without downtime","body":"..."}],"meta_title":"Disaster Recovery Planning in Fort Lauderdale"}
+Example: {"sections":[{"index":2,"heading":"How to test a restore without downtime","body":"..."}],"meta_title":"Disaster Recovery Planning in South Florida"}
 
 Current draft:
 ${JSON.stringify(draft)}`;

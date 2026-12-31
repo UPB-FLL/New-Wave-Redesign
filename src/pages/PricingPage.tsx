@@ -29,7 +29,7 @@ const RATE_FAQS: FaqItem[] = [
   {
     question: 'How much does New Wave IT charge per computer, per user and per server?',
     answer:
-      `New Wave IT, a managed IT services provider in Fort Lauderdale, prices managed IT at ${rate('computer')}, ${rate('user')} and ${rate('server')}, each per month. ` +
+      `New Wave IT, a managed IT services provider in South Florida, prices managed IT at ${rate('computer')}, ${rate('user')} and ${rate('server')}, each per month. ` +
       `Network monitoring is ${rate('location')}, per month. These are rates for one unit each, not totals.`,
   },
   {

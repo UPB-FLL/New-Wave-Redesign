@@ -12,7 +12,7 @@ export const DEFAULT_DESCRIPTION =
 export const DEFAULT_OG_IMAGE = 'https://www.newwaveitfl.com/brand/og/open-graph-1200x630.png';
 /** The shell's (index.html) keywords; a test keeps the two identical. */
 export const DEFAULT_KEYWORDS =
-  'managed IT services Fort Lauderdale, MSP South Florida, cybersecurity Fort Lauderdale, cloud migration South Florida, IT support Fort Lauderdale, network infrastructure, HIPAA compliance IT, 24/7 IT support';
+  'managed IT services South Florida, MSP South Florida, cybersecurity South Florida, cloud migration South Florida, IT support South Florida, network infrastructure, HIPAA compliance IT, 24/7 IT support';
 
 /** One step of a page's breadcrumb trail (Home is implied). */
 export interface Crumb {

@@ -38,7 +38,7 @@ export default function BlogPage() {
       '@type': 'Blog',
       name: 'New Wave IT Blog',
       url: 'https://www.newwaveitfl.com/blog',
-      description: 'IT support and managed services guidance for Fort Lauderdale and South Florida businesses.',
+      description: 'IT support and managed services guidance for South Florida businesses.',
       publisher: { '@id': 'https://www.newwaveitfl.com/#organization' },
     },
   });
@@ -47,7 +47,7 @@ export default function BlogPage() {
     <PageHeader
       breadcrumbs={IT_PAGE_META['/blog'].breadcrumbs}
       title="Recent IT support guides"
-      description="Practical guidance for Fort Lauderdale organizations planning managed IT, cybersecurity, cloud, Microsoft 365, backup, and network infrastructure work."
+      description="Practical guidance for South Florida organizations planning managed IT, cybersecurity, cloud, Microsoft 365, backup, and network infrastructure work."
     />
   );
 
