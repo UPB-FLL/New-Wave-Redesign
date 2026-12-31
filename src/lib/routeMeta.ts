@@ -99,7 +99,7 @@ export const IT_PAGE_META = withBreadcrumbs({
   },
   '/why-us': {
     title: 'Why Choose New Wave IT — Trusted MSP in Fort Lauderdale',
-    description: 'Flat-rate pricing, no long-term contracts, 24/7 monitoring, and a local Fort Lauderdale team. See why South Florida businesses choose New Wave IT.',
+    description: 'Flat-rate pricing, no long-term contracts, 24/7 monitoring, and a local South Florida team. See why businesses across the region choose New Wave IT.',
     keywords: 'best MSP Fort Lauderdale, why choose New Wave IT, IT provider comparison South Florida, flat-rate IT services',
     canonical: 'https://www.newwaveitfl.com/why-us',
     crumb: 'Why Us',
