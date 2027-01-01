@@ -1,6 +1,7 @@
-import { DollarSign, Monitor } from 'lucide-react';
+import { Monitor } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { faq } from '../lib/brief';
+import { OFFICE_ADDRESS } from '../lib/companyFacts';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -9,36 +10,39 @@ import { usePageMeta } from '../lib/usePageMeta';
 // gives the Fort Lauderdale office the county is served from, and never says
 // where there is no office (owner, 2026-12-23). Every statement about the business is
 // one the owner has confirmed or the site already makes
-// (docs/geo/fact-sheet.md), and every price comes from publishedRates.ts.
+// (docs/geo/fact-sheet.md), and every price is the rate list's (publishedRates.ts).
 const PATH = '/managed-it-services-west-palm-beach';
 
-/** "$105 per computer or device": one published rate with its unit. */
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
-
-const OFFICE_ADDRESS = '710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311';
 const PHONE = '(561) 564-1846';
 const EMAIL = 'support@newwaveitfl.com';
 
-// Shown on the page and handed to the FAQPage node, so the markup states exactly what a visitor reads.
+// Shown on the page and handed to the FAQPage node. Each answer is a Brief: the page shows its
+// parts and the node states the same parts as text (faq()).
 const faqs: FaqItem[] = [
-  {
-    question: 'Where is the New Wave IT office that serves West Palm Beach?',
-    answer: `New Wave IT's office is at ${OFFICE_ADDRESS}, in Broward County. Businesses in West Palm Beach and across Palm Beach County are served from that office by remote support and on-site visits.`,
-  },
-  {
-    question: 'Which parts of Palm Beach County does New Wave IT cover?',
-    answer:
-      "New Wave IT's service area includes Palm Beach County, along with Broward and Miami-Dade counties. This page covers West Palm Beach, Palm Beach Gardens and Jupiter. A separate page covers IT support in Boca Raton, Delray Beach and Boynton Beach. All of them are served from the office in Fort Lauderdale.",
-  },
-  {
-    question: 'Is there a long-term contract?',
-    answer:
-      'No long-term contract is required for managed IT services or IT support from New Wave IT. Pricing is flat and monthly, built from the published per-unit rates. The first step is a free IT assessment, followed by a written quote.',
-  },
-  {
-    question: 'How does a West Palm Beach business reach New Wave IT, and what are its hours?',
-    answer: `A West Palm Beach business reaches New Wave IT by phone at ${PHONE}, by email at ${EMAIL} or by opening a ticket. Office hours are Monday to Friday, 8am to 6pm. Outside those hours, New Wave IT has a 24/7 emergency line.`,
-  },
+  faq('Where is the New Wave IT office that serves West Palm Beach?', {
+    lead: `At ${OFFICE_ADDRESS}, in Broward County.`,
+    note: 'It serves businesses in West Palm Beach and across Palm Beach County by remote support and on-site visits.',
+  }),
+  faq('Which parts of Palm Beach County does New Wave IT cover?', {
+    lead: 'Its service area includes Palm Beach County, with Broward and Miami-Dade counties, all served from the office in Fort Lauderdale.',
+    facts: [
+      { label: 'This page', value: 'West Palm Beach, Palm Beach Gardens and Jupiter' },
+      { label: 'Other page', value: 'IT support in Boca Raton, Delray Beach and Boynton Beach' },
+    ],
+  }),
+  faq('Is there a long-term contract?', {
+    lead: 'No long-term contract is required for managed IT services or IT support. Pricing is flat and monthly, built from the published per-unit rates.',
+    note: 'The first step is a free IT assessment, followed by a written quote.',
+  }),
+  faq('How does a West Palm Beach business reach New Wave IT, and what are its hours?', {
+    lead: 'By phone, by email or by opening a ticket.',
+    facts: [
+      { label: 'Phone', value: PHONE },
+      { label: 'Email', value: EMAIL },
+      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm' },
+      { label: 'After hours', value: 'A 24/7 emergency line' },
+    ],
+  }),
 ];
 
 const page: ServiceCategoryPageData = {
@@ -49,13 +53,20 @@ const page: ServiceCategoryPageData = {
   heroDescription:
     'New Wave IT provides managed IT services and IT support for businesses in West Palm Beach and Palm Beach County. Service comes from its office in Fort Lauderdale, by remote support and on-site visits.',
   overviewTitle: 'Who provides managed IT services in West Palm Beach?',
-  details:
-    'New Wave IT provides managed IT services and IT support for businesses in West Palm Beach and elsewhere in Palm Beach County, including Palm Beach Gardens and Jupiter. ' +
-    'It is a managed IT services provider (MSP) and IT company, founded in 2022, with a team of 5 to 10 people. ' +
-    `New Wave IT's staffed office is at ${OFFICE_ADDRESS}, in Broward County, and serves Palm Beach County by remote support and on-site visits. ` +
-    'Monitoring and patching are remote work, the help desk takes requests from every user, and an on-site visit is for a problem that needs hands on the hardware. ' +
-    'Office hours are Monday to Friday, 8am to 6pm, and a 24/7 emergency line covers urgent problems outside those hours. ' +
-    'Managed IT is priced at a flat monthly amount built from published per-unit rates.',
+  // This page has never named the partners or the engineers, so it states its own company facts
+  // and not the shared COMPANY_FACTS rows.
+  details: {
+    lead: 'New Wave IT provides managed IT services and IT support for businesses in West Palm Beach and elsewhere in Palm Beach County, including Palm Beach Gardens and Jupiter.',
+    pointsTitle: 'How the work is done',
+    points: ['Remote monitoring and patching', 'A help desk for requests from every user', 'On-site visits for problems that need hands on hardware'],
+    facts: [
+      { label: 'Company', value: 'A managed IT services provider (MSP) and IT company, founded in 2022, with a team of 5 to 10 people' },
+      { label: 'Office', value: `Staffed office at ${OFFICE_ADDRESS}, in Broward County` },
+      { label: 'Serves', value: 'Palm Beach County, by remote support and on-site visits' },
+      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line for urgent problems' },
+      { label: 'Price', value: 'A flat monthly amount built from published per-unit rates' },
+    ],
+  },
   highlights: [
     'Managed IT services and IT support',
     'Serves West Palm Beach and Palm Beach County',
@@ -70,14 +81,13 @@ const page: ServiceCategoryPageData = {
   sections: [
     {
       title: 'What do managed IT services cost in West Palm Beach?',
+      // The six rates as a list, then the price block the local pages share.
       body: [
-        `New Wave IT prices managed IT services for West Palm Beach businesses per unit, per month, from its published price list. ${ratesSentence()} After a free IT assessment, New Wave IT writes a quote built from these rates, and no long-term contract is required. The full price list and a quote builder are on the pricing page.`,
-      ],
-      // The price block the local pages share.
-      cards: [
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.computer.dollars)} per computer`, description: `Per ${PUBLISHED_RATES.computer.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.user.dollars)} per user`, description: `Per ${PUBLISHED_RATES.user.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.server.dollars)} per server`, description: `Per ${PUBLISHED_RATES.server.per}, per month. Network monitoring is ${rate('location')}.` },
+        {
+          lead: 'Managed IT services are priced per unit, per month, from the published price list, with no long-term contract required.',
+          rates: true,
+          note: 'After a free IT assessment, a written quote is built from these rates. The pricing page has the full list and a quote builder.',
+        },
       ],
     },
     {

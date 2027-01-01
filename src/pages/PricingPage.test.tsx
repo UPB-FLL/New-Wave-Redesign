@@ -116,7 +116,9 @@ describe('PricingPage', () => {
     const question = main.querySelector('h2');
     expect(question?.textContent).toBe('How much do managed IT services cost?');
     expect(question?.nextElementSibling?.tagName).toBe('P');
-    expect(question?.nextElementSibling?.textContent).toMatch(/\$105 per computer or device, \$5 per employee or user account/);
+    // One line under the question; the table below it is the answer (no sentence restating the six rates).
+    expect(question?.nextElementSibling?.textContent).toMatch(/^Each figure is a monthly rate for one unit, not a total\. A written quote is built from these rates/);
+    expect(question?.nextElementSibling?.textContent).not.toMatch(/\$\d/);
     expect([...main.querySelector('table')!.querySelectorAll('tbody tr')].map((tr) => [tr.children[0].textContent, tr.children[2].textContent])).toEqual([
       ['Employees', '$5'],
       ['Server', '$175'],

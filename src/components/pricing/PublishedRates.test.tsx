@@ -28,14 +28,18 @@ const rows = (container: HTMLElement) =>
   [...container.querySelectorAll('tbody tr')].map((tr) => [...tr.children].map((cell) => cell.textContent));
 
 describe('PublishedRates', () => {
-  it('asks the question in an h2 and answers it in one paragraph with every rate', () => {
+  // Owner, 2027-01-01 ("these all seem too wordy"): the paragraph restated all six rates directly
+  // above the table that lists them. The table is the answer; one line says how a quote is built.
+  it('asks the question in an h2 and answers it with the table: one line under it, no sentence of rates', () => {
     const { container } = render(<PublishedRates units={PRICE_LIST} />);
 
     expect([...container.querySelectorAll('h1, h2, h3, h4')].map((heading) => `${heading.tagName}:${heading.textContent}`)).toEqual([`H2:${RATES_QUESTION}`]);
     expect(RATES_QUESTION).toMatch(/\?$/);
     const paragraphs = [...container.querySelectorAll('p')].map((paragraph) => paragraph.textContent);
-    expect(paragraphs).toEqual([`${ratesSentence()} ${RATES_NOTE}`]);
-    for (const price of ['$105', '$5', '$175', '$50', '$32', '$38']) expect(paragraphs[0]).toContain(`${price} per `);
+    expect(paragraphs).toEqual([RATES_NOTE]);
+    expect(paragraphs[0]).not.toMatch(/\$\d/);
+    expect(container.textContent).not.toContain(ratesSentence());
+    for (const price of ['$105', '$5', '$175', '$50', '$32', '$38']) expect(rows(container).some((row) => row[2] === price), price).toBe(true);
     expect(paragraphs[0]).toMatch(/not a total/);
     expect(paragraphs[0]).toMatch(/written quote/);
   });

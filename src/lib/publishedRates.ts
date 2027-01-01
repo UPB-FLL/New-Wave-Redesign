@@ -74,6 +74,29 @@ export const SEAWALL_INCLUDES: readonly string[] = [
   'A monthly security summary',
 ];
 
+/** True of every figure on the list, whatever a business has. */
+export const RATE_UNIT_NOTE = 'Each figure is a monthly rate for one unit, not a total.';
+
+/** One row of the rate list: "$105", "per computer or device", and what the unit is for where the name does not say. */
+export type RateRow = { key: RateKey; price: string; unit: string; detail?: string };
+
+/**
+ * The six rates as rows, in the order ratesSentence() states them. Read in
+ * order a row says what the sentence says: "$50 per location for network
+ * monitoring", "$32 per Office 365 account for licensing only".
+ */
+export function rateRows(): RateRow[] {
+  const row = (key: RateKey, unit = `per ${PUBLISHED_RATES[key].per}`, detail?: string): RateRow => ({ key, price: usd(PUBLISHED_RATES[key].dollars), unit, detail });
+  return [
+    row('computer'),
+    row('user'),
+    row('server'),
+    row('location', undefined, 'for network monitoring'),
+    row('microsoft365License', 'per Office 365 account', 'for licensing only'),
+    row('microsoft365LicenseWithEmail', 'per Office 365 account', 'for licensing and email'),
+  ];
+}
+
 /**
  * The rates in one sentence, each with its unit. It states monthly rates per
  * unit, never a total, so it is true for a business of any size.

@@ -1,5 +1,7 @@
 import { Cloud, Database, Globe, Lock, TrendingUp, Zap } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
+import { faq } from '../lib/brief';
+import { COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
 import { PUBLISHED_RATES, usd, type RateKey } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
@@ -12,42 +14,69 @@ const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLI
 // The price list names these two rows "Office 365"; the service itself is "Microsoft 365" in prose.
 const LICENSING_RATES = `${rate('microsoft365License')} for licensing only, or ${rate('microsoft365LicenseWithEmail')} for licensing and email`;
 
-// The questions the page shows. The same list feeds the FAQPage node, so the markup states what is visible.
+// The questions the page shows, and its FAQPage node. Each answer is a Brief: the page shows its parts
+// and the node states the same parts as text (faq()).
 const faqs: FaqItem[] = [
-  {
-    question: 'What is cloud migration?',
-    answer:
-      "Cloud migration is the move of a company's applications, data and email from servers and computers in its own office to services that run in a cloud provider's data centers. New Wave IT handles a migration in three steps: it assesses the applications, data, dependencies and operational requirements, builds a phased plan with clear ownership, validation and communication, then moves workloads in a controlled sequence and confirms performance after each stage.",
-  },
-  {
-    question: "What do New Wave IT's cloud solutions include?",
-    answer:
-      "New Wave IT's cloud solutions include cloud migration planning and execution, Microsoft 365 setup and management, multi-cloud architecture design, hybrid environments that connect office systems to cloud services, cloud security and compliance work, backup and disaster recovery, cost optimization, and continuous monitoring. Each engagement has a dedicated project manager.",
-  },
-  {
-    question: 'Does New Wave IT manage Microsoft 365?',
-    answer:
-      'Yes. New Wave IT is a Microsoft partner. Under cloud solutions, New Wave IT sets up and manages Microsoft 365 and supports identity, applications and productivity tools in Microsoft environments. Licensing is on the published price list, where the two rows are named Office 365.',
-  },
-  {
-    question: 'How much do cloud solutions and Microsoft 365 licensing cost?',
-    answer: `New Wave IT publishes two monthly licensing rates, listed on its price list as Office 365: ${LICENSING_RATES}. Each is a rate for one account, not a total. Cloud migrations and other cloud work are priced in a written quote after a free IT assessment. The full price list is on the pricing page.`,
-  },
-  {
-    question: 'Is cloud work done remotely or on site?',
-    answer:
-      "Both. New Wave IT provides remote support and on-site visits. Cloud platforms and Microsoft 365 are administered over the internet, so they can be managed remotely. On-site visits come from New Wave IT's office in Fort Lauderdale and reach businesses in Broward, Miami-Dade and Palm Beach counties.",
-  },
-  {
-    question: 'Which areas does New Wave IT serve with cloud solutions?',
-    answer:
-      'New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties, including Fort Lauderdale, Miami, Boca Raton and West Palm Beach. Its office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. Businesses in all three counties are served from that office by remote support and on-site visits.',
-  },
-  {
-    question: 'How does a business start a cloud project with New Wave IT?',
-    answer:
-      "Start with a free IT assessment. New Wave IT then prepares a written quote, and onboarding follows. To arrange the assessment, call (561) 564-1846, email support@newwaveitfl.com or use the contact form on this site. New Wave IT's office hours are Monday to Friday, 8am to 6pm.",
-  },
+  faq('What is cloud migration?', {
+    lead: "Moving a company's applications, data and email from servers and computers in its own office to services in a cloud provider's data centers.",
+    pointsTitle: "New Wave IT's three steps",
+    steps: true,
+    points: [
+      'Assess applications, data, dependencies and operational requirements',
+      'Build a phased plan: clear ownership, validation, communication',
+      'Move workloads in sequence, confirming performance after each stage',
+    ],
+  }),
+  faq("What do New Wave IT's cloud solutions include?", {
+    lead: 'Cloud migration planning and execution, and Microsoft 365 setup and management.',
+    pointsTitle: 'Also included',
+    points: [
+      'Multi-cloud architecture design',
+      'Hybrid environments connecting office systems to cloud services',
+      'Cloud security and compliance work',
+      'Backup and disaster recovery',
+      'Cost optimization',
+      'Continuous monitoring',
+    ],
+    note: 'Each engagement has a dedicated project manager.',
+  }),
+  faq('Does New Wave IT manage Microsoft 365?', {
+    lead: 'Yes. New Wave IT, a Microsoft partner, sets up and manages Microsoft 365 under cloud solutions.',
+    facts: [
+      { label: 'Supports', value: 'Identity, applications and productivity tools in Microsoft environments' },
+      { label: 'Licensing', value: 'On the published price list, in two rows named Office 365' },
+    ],
+  }),
+  faq('How much do cloud solutions and Microsoft 365 licensing cost?', {
+    lead: `Microsoft 365 licensing costs ${LICENSING_RATES}, each month.`,
+    facts: [
+      { label: 'Price list', value: 'Lists both as Office 365: rates per account, not totals. The full list is on the pricing page' },
+      { label: 'Cloud work', value: 'Migrations and other work: a written quote after a free IT assessment' },
+    ],
+  }),
+  faq('Is cloud work done remotely or on site?', {
+    lead: 'Both: remote support and on-site visits.',
+    facts: [
+      { label: 'Remote', value: 'Cloud platforms and Microsoft 365 are administered over the internet' },
+      { label: 'On site', value: `Visits from the office in Fort Lauderdale reach businesses in ${COUNTIES_SERVED}` },
+    ],
+  }),
+  faq('Which areas does New Wave IT serve with cloud solutions?', {
+    lead: `Businesses in ${COUNTIES_SERVED}, all served from the office by remote support and on-site visits.`,
+    facts: [
+      { label: 'Cities', value: 'Including Fort Lauderdale, Miami, Boca Raton and West Palm Beach' },
+      { label: 'Office', value: OFFICE_ADDRESS },
+    ],
+  }),
+  faq('How does a business start a cloud project with New Wave IT?', {
+    lead: 'Start with a free IT assessment. A written quote follows, then onboarding.',
+    facts: [
+      { label: 'Call', value: '(561) 564-1846' },
+      { label: 'Email', value: 'support@newwaveitfl.com' },
+      { label: 'Online', value: 'The contact form on this site' },
+      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm' },
+    ],
+  }),
 ];
 
 const service: ServiceCategoryPageData = {
@@ -57,11 +86,34 @@ const service: ServiceCategoryPageData = {
   description: 'Strategic cloud adoption with migration, optimization, and multi-cloud management.',
   heroDescription: 'Build a cloud environment that supports real work, clear governance, and the pace of your business.',
   overviewTitle: 'What cloud services does an IT provider manage for a small business?',
-  details:
-    "For a small business, an IT provider such as New Wave IT in South Florida plans, moves and manages the company's cloud services: business email and Microsoft 365, backup and disaster recovery, and the servers and applications hosted on a cloud platform. New Wave IT is a managed IT services provider that works with Microsoft Azure, Amazon Web Services (AWS) and Google Cloud. Those platforms let a business add or remove capacity as it changes, keep spending tied to what it uses, and adopt new tools without buying hardware first. New Wave IT handles the migration planning, the optimization of what is already running, and the ongoing management after the move.",
+  details: {
+    lead: "New Wave IT, a managed IT services provider in South Florida, plans, moves and manages a small business's cloud services.",
+    points: ['Business email and Microsoft 365', 'Backup and disaster recovery', 'Servers and applications hosted on a cloud platform'],
+    facts: [
+      { label: 'Its work', value: 'Migration planning, optimization of what is already running, ongoing management after the move' },
+      { label: 'Platforms', value: 'Microsoft Azure, Amazon Web Services (AWS) and Google Cloud' },
+      { label: 'Benefits', value: 'Add or remove capacity, keep spending tied to use, adopt new tools without buying hardware first' },
+    ],
+  },
   overviewBody: [
-    "New Wave IT, a Microsoft partner, sets up and manages Microsoft 365 for businesses in South Florida. Microsoft 365 is Microsoft's subscription service for business email, the Office apps and file storage, and it is one of the tools the New Wave IT team runs. In Microsoft environments New Wave IT also supports identity, applications and productivity tools. After a migration, the service continues with backup and disaster recovery, cloud security and compliance work, and continuous monitoring of usage and spend. When some systems stay in the office, New Wave IT connects them to cloud services as a hybrid environment, with a plan for identity, data and operations.",
-    `New Wave IT provides cloud solutions from its office at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311 to businesses in Broward, Miami-Dade and Palm Beach counties, by remote support and on-site visits. The published price list has two monthly licensing rates, listed there as Office 365: ${LICENSING_RATES}. Each is a rate for one account for one month, not a total. Migration projects and other cloud work are priced in a written quote after a free IT assessment, and the work is done by certified engineers.`,
+    {
+      lead: 'New Wave IT, a Microsoft partner, sets up and manages Microsoft 365 for businesses in South Florida.',
+      facts: [
+        { label: 'The service', value: "Microsoft's subscription service for business email, the Office apps and file storage" },
+        { label: 'Supports', value: 'Identity, applications and productivity tools in Microsoft environments' },
+        { label: 'Ongoing', value: 'After a migration: backup and disaster recovery, cloud security and compliance work, continuous monitoring of usage and spend' },
+        { label: 'Hybrid', value: 'Systems that stay in the office are connected to cloud services, with a plan for identity, data and operations' },
+      ],
+    },
+    {
+      facts: [
+        { label: 'Office', value: OFFICE_ADDRESS },
+        { label: 'Serves', value: `${COUNTIES_SERVED}, by remote support and on-site visits` },
+        { label: 'Licensing', value: `${LICENSING_RATES}. Monthly rates, published as Office 365, not totals` },
+        { label: 'Cloud work', value: 'Migration projects and other work: a written quote after a free IT assessment' },
+        { label: 'Done by', value: 'Certified engineers' },
+      ],
+    },
   ],
   highlights: ['Multi-cloud architecture design', 'Cloud migration planning & execution', 'Microsoft 365 & productivity tools', 'Hybrid cloud environments', 'Cloud security & compliance', 'Cost optimization & FinOps', 'Backup & disaster recovery', 'Continuous monitoring & optimization'],
   seoLink: '/l/cloud-solutions-guide',

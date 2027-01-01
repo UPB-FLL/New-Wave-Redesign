@@ -449,6 +449,14 @@ describe('htmlToText', () => {
     expect(htmlToText(html)).toBe('## Overview\n\nKept words.\n\nKept too.');
   });
 
+  // Owner, 2027-01-01 ("Build option A"): labelled facts replace a paragraph, and read as one line each.
+  it('writes a labelled fact as one line, and leaves every other description list as it was', () => {
+    const facts = '<h2>Overview</h2><p>The lead.</p><dl class="nw-facts"><div data-fact=""><dt>Founded</dt><dd>2022</dd></div><div data-fact=""><dt>Hours</dt><dd>Monday to Friday, 8am to 6pm</dd></div></dl>';
+    expect(htmlToText(facts)).toBe('## Overview\n\nThe lead.\n\n- Founded: 2022\n- Hours: Monday to Friday, 8am to 6pm');
+    const plain = '<h2>Overview</h2><dl><div><dt>Founded</dt><dd>2022</dd></div></dl>';
+    expect(htmlToText(plain)).toBe('## Overview\n\nFounded\n\n2022');
+  });
+
   it('keeps a page header, which holds the heading, without its breadcrumb and buttons', () => {
     const html = '<header><nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li></ol></nav><h1>Managed IT</h1><p>The lede.</p><div><a href="/contact">Get started</a><a href="/pricing">See pricing</a></div></header>';
     expect(htmlToText(html)).toBe('# Managed IT\n\nThe lede.');

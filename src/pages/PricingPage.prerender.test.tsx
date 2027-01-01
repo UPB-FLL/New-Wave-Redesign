@@ -92,7 +92,9 @@ describe('/pricing in the build-time render, with the price list', () => {
   it('asks the buyer’s question in an h2 and answers it in the paragraph under it', () => {
     const body = decoded(main(html));
     expect(body).toMatch(new RegExp(`<h2[^>]*>${QUESTION.replace('?', '\\?')}</h2><p[^>]*>`));
-    expect(body).toContain(ratesSentence());
+    // The table under the question is the answer: the six rates are no longer restated in a sentence above it.
+    expect(body).not.toContain(ratesSentence());
+    expect(body.indexOf('<table')).toBeGreaterThan(body.indexOf(QUESTION));
     for (const rate of ['$105 per computer or device', '$5 per employee or user account', '$175 per managed server', '$50 per location', '$32 per account', '$38 per account']) {
       expect(body).toContain(rate);
     }
@@ -149,8 +151,8 @@ describe('/pricing in the build-time render, with the price list', () => {
       expect(words, question).toBeGreaterThanOrEqual(40);
       expect(words, question).toBeLessThanOrEqual(90);
     }
-    // The rates sentence stays the answer paragraph's: the questions restate rates in their own words.
-    expect(decoded(body).split(ratesSentence())).toHaveLength(2);
+    // The questions state rates in their own words, never as the six-rate sentence.
+    expect(decoded(body).split(ratesSentence())).toHaveLength(1);
     expect(JSON.stringify(shown)).toContain('$32 per account for licensing only');
   });
 

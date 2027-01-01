@@ -1,6 +1,8 @@
-import { BarChart3, DollarSign, HardDrive, Headphones, Monitor, RefreshCw, ShieldCheck } from 'lucide-react';
+import { BarChart3, HardDrive, Headphones, Monitor, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
+import { faq } from '../lib/brief';
+import { COMPANY_FACTS, OFFICE_ADDRESS } from '../lib/companyFacts';
+import { PUBLISHED_RATES, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -14,7 +16,6 @@ import { usePageMeta } from '../lib/usePageMeta';
 // price comes from publishedRates.ts.
 const PATH = '/managed-it-services-miami';
 
-const OFFICE_ADDRESS = '710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311';
 const PHONE = '(561) 564-1846';
 const EMAIL = 'support@newwaveitfl.com';
 
@@ -22,42 +23,48 @@ const EMAIL = 'support@newwaveitfl.com';
 const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
 
 // The questions the page shows. The FAQPage node below is built from this
-// same list, so the markup states exactly what a visitor reads.
+// same list. Each answer is a Brief: the page shows its parts and the node
+// states the same parts as text (faq()).
 const faqs: FaqItem[] = [
-  {
-    question: 'Where is the New Wave IT office that serves Miami?',
-    answer: `New Wave IT's office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Miami-Dade. Businesses in Miami and across Miami-Dade County are served from that office by remote support and on-site visits.`,
-  },
-  {
-    question: 'Which parts of Miami-Dade County does New Wave IT cover?',
-    answer:
-      "New Wave IT's service area includes Miami-Dade County, along with Broward and Palm Beach counties. Cities it serves in Miami-Dade County include Miami, Coral Gables, Doral, Hialeah, Miami Beach and Aventura. All of them are served from the office in Fort Lauderdale.",
-  },
-  {
-    question: 'Does New Wave IT come on site in Miami?',
-    answer:
-      'Yes. New Wave IT makes on-site visits to businesses in Miami and elsewhere in Miami-Dade County, and the visits are made from its Fort Lauderdale office. A visit is for work that has to be done on the hardware itself. Problems that can be fixed remotely are handled by remote support.',
-  },
-  {
-    question: 'How much do managed IT services cost in Miami?',
-    answer:
-      `New Wave IT's published monthly rates for managed IT services in Miami are ${rate('computer')}, ${rate('user')}, ${rate('server')} and ${rate('location')} for network monitoring. ` +
-      'The list has both a per-device rate and a per-user rate. Each figure is the rate for one unit, not a total: a written quote is built from the rates after a free IT assessment.',
-  },
-  {
-    question: 'What is a managed service provider?',
-    answer:
-      "A managed service provider (MSP) is an outside company that looks after a business's IT for a recurring fee, usually a set monthly amount, rather than being called only when something breaks. It monitors the computers, servers and network, keeps them patched and backed up, and supports the staff. Paying per repair instead is known as break-fix. New Wave IT is a managed service provider that serves Miami from its office in Fort Lauderdale.",
-  },
-  {
-    question: 'Is there a long-term contract?',
-    answer:
-      'No long-term contract is required for managed IT services or IT support from New Wave IT. Pricing is flat and monthly, built from the published per-unit rates. A Miami business that wants the terms in detail can ask during the free IT assessment, before it accepts a quote.',
-  },
-  {
-    question: 'How does a Miami business reach New Wave IT, and what are its hours?',
-    answer: `A Miami business reaches New Wave IT by phone at ${PHONE}, by email at ${EMAIL} or by opening a ticket. Office hours are Monday to Friday, 8am to 6pm. Outside those hours, a 24/7 emergency line covers urgent problems.`,
-  },
+  faq('Where is the New Wave IT office that serves Miami?', {
+    lead: `At ${OFFICE_ADDRESS}, in Broward County, the county next to Miami-Dade.`,
+    note: 'It serves businesses in Miami and across Miami-Dade County by remote support and on-site visits.',
+  }),
+  faq('Which parts of Miami-Dade County does New Wave IT cover?', {
+    lead: 'Its service area includes Miami-Dade County, with Broward and Palm Beach counties, all served from the office in Fort Lauderdale.',
+    pointsTitle: 'Miami-Dade cities served include',
+    points: ['Miami', 'Coral Gables', 'Doral', 'Hialeah', 'Miami Beach', 'Aventura'],
+  }),
+  faq('Does New Wave IT come on site in Miami?', {
+    lead: 'Yes. On-site visits to businesses in Miami and elsewhere in Miami-Dade County are made from its Fort Lauderdale office.',
+    facts: [
+      { label: 'On site', value: 'Work that has to be done on the hardware itself' },
+      { label: 'Remote', value: 'Problems that can be fixed remotely' },
+    ],
+  }),
+  faq('How much do managed IT services cost in Miami?', {
+    lead: `Published monthly rates per unit, from ${rate('user')} and ${rate('computer')}. A written quote is built from them after a free IT assessment.`,
+    note: 'All six rates are under "What do managed IT services cost in Miami?" above.',
+  }),
+  faq('What is a managed service provider?', {
+    lead: "An outside company that looks after a business's IT for a recurring fee, usually a set monthly amount, not only when something breaks.",
+    pointsTitle: 'A managed service provider (MSP)',
+    points: ['Monitors the computers, servers and network', 'Keeps them patched and backed up', 'Supports the staff'],
+    note: 'Paying per repair instead is known as break-fix. New Wave IT is an MSP that serves Miami from its office in Fort Lauderdale.',
+  }),
+  faq('Is there a long-term contract?', {
+    lead: 'No long-term contract is required for managed IT services or IT support. Pricing is flat and monthly, built from the published per-unit rates.',
+    note: 'Ask for the terms in detail during the free IT assessment, before accepting a quote.',
+  }),
+  faq('How does a Miami business reach New Wave IT, and what are its hours?', {
+    lead: 'By phone, by email or by opening a ticket.',
+    facts: [
+      { label: 'Phone', value: PHONE },
+      { label: 'Email', value: EMAIL },
+      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm' },
+      { label: 'After hours', value: 'A 24/7 emergency line covers urgent problems' },
+    ],
+  }),
 ];
 
 const page: ServiceCategoryPageData = {
@@ -68,14 +75,18 @@ const page: ServiceCategoryPageData = {
   heroDescription:
     'New Wave IT provides managed IT services and IT support to businesses in Miami and Miami-Dade County from its office in Fort Lauderdale, at published monthly rates.',
   overviewTitle: 'Who provides managed IT services in Miami?',
-  details:
-    'New Wave IT provides managed IT services and IT support to businesses in Miami and the rest of Miami-Dade County. ' +
-    'It is an IT company and managed IT services provider (MSP), founded in 2022, with a team of 5 to 10 people. ' +
-    `Its staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county directly north of Miami-Dade, and service reaches Miami from that office by remote support and on-site visits. ` +
-    "Under a managed IT plan, New Wave IT monitors and maintains a company's computers, servers and network, applies patches, manages backups, protects endpoints and runs a help desk for the staff. " +
-    `Its monthly rates are published, for example ${rate('computer')}, and no long-term contract is required.`,
+  details: {
+    lead: 'New Wave IT, an IT company and managed IT services provider (MSP), provides managed IT services and IT support to businesses in Miami and the rest of Miami-Dade County.',
+    pointsTitle: 'Under a managed IT plan, New Wave IT',
+    points: ['Monitors and maintains computers, servers and network', 'Applies patches', 'Manages backups', 'Protects endpoints', 'Runs a help desk for the staff'],
+    note: `Its monthly rates are published, for example ${rate('computer')}, and no long-term contract is required.`,
+  },
+  // The company's own facts, once, and the one this page adds: where the office is from Miami.
   overviewBody: [
-    'New Wave IT is a Microsoft and Cisco partner. The work is done by certified engineers, and each client has a dedicated account manager.',
+    {
+      facts: COMPANY_FACTS,
+      note: 'The office is in Broward County, the county directly north of Miami-Dade.',
+    },
   ],
   highlights: [
     'Managed IT services and IT support',
@@ -103,44 +114,60 @@ const page: ServiceCategoryPageData = {
   sections: [
     {
       title: 'How does New Wave IT serve Miami from Fort Lauderdale?',
+      // The section's two paragraphs as one Brief. The address, "staffed" and the hours are in the
+      // overview's company facts; this keeps what the section adds.
       body: [
-        'New Wave IT serves Miami from its Fort Lauderdale office by remote support and on-site visits. ' +
-          `The office is at ${OFFICE_ADDRESS}. Fort Lauderdale is in Broward County, which borders Miami-Dade County to the north. ` +
-          'The office is staffed, and its hours are Monday to Friday, 8am to 6pm. After hours, urgent problems go to the 24/7 emergency line. ' +
-          `Reach the office by phone at ${PHONE} or by email at ${EMAIL}. ` +
-          'Cities served in Miami-Dade County include Miami, Coral Gables, Doral, Hialeah, Miami Beach and Aventura.',
-        'New Wave IT monitors and patches computers remotely, so this routine work reaches a computer in Miami the same way as one in Fort Lauderdale. ' +
-          'The help desk also works remotely first: it fixes what it can through remote support. ' +
-          'An on-site visit is for work that cannot be done over a connection, which means equipment that has to be handled, repaired or replaced.',
+        {
+          lead: 'New Wave IT serves Miami from its Fort Lauderdale office by remote support and on-site visits.',
+          facts: [
+            { label: 'Office', value: 'In Broward County, which borders Miami-Dade County to the north' },
+            { label: 'Contact', value: `${PHONE} or ${EMAIL}` },
+            { label: 'Cities', value: 'Including Miami, Coral Gables, Doral, Hialeah, Miami Beach and Aventura' },
+            { label: 'Remote', value: 'Monitoring and patching: routine work that reaches a computer in Miami the same way as one in Fort Lauderdale' },
+            { label: 'Help desk', value: 'Works remotely first: it fixes what it can through remote support' },
+            { label: 'On site', value: 'For equipment that has to be handled, repaired or replaced' },
+          ],
+        },
       ],
     },
     {
       title: 'What do managed IT services cost in Miami?',
+      // The six rates as a list, then the price block the local pages share.
       body: [
-        `New Wave IT prices managed IT services and IT support for Miami businesses per unit, per month, from its published price list. ${ratesSentence()} After a free IT assessment, New Wave IT writes a quote built from these rates. The full price list and a quote builder are on the pricing page.`,
-      ],
-      // The price block the local pages share: three cards under the sentence that states every rate.
-      cards: [
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.computer.dollars)} per computer`, description: `Per ${PUBLISHED_RATES.computer.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.user.dollars)} per user`, description: `Per ${PUBLISHED_RATES.user.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.server.dollars)} per server`, description: `Per ${PUBLISHED_RATES.server.per}, per month. Network monitoring is ${rate('location')}.` },
+        {
+          lead: 'Managed IT services and IT support are priced per unit, per month, from the published price list.',
+          rates: true,
+          note: 'After a free IT assessment, a written quote is built from these rates. The pricing page has the full list and a quote builder.',
+        },
       ],
     },
     {
       title: 'What does IT support cover for a Miami business?',
       body: [
-        "IT support for a Miami business is run from New Wave IT's Fort Lauderdale office and covers the day-to-day problems its employees run into: a forgotten password, an email or Microsoft 365 fault, a printer, a laptop that will not start. " +
-          'An employee asks for help by phone, by email or through a ticket, and every request stays on record as a ticket until it is solved. ' +
-          'The help desk is included in a managed IT plan. ' +
-          "New Wave IT's other IT services, each linked below, are IT repair and upgrades, cybersecurity, cloud solutions including Microsoft 365, and network infrastructure.",
+        {
+          lead: "Run from New Wave IT's Fort Lauderdale office, IT support covers the day-to-day problems a Miami business's employees run into.",
+          pointsTitle: 'Such as',
+          points: ['A forgotten password', 'An email or Microsoft 365 fault', 'A printer', 'A laptop that will not start'],
+          facts: [
+            { label: 'Requests', value: 'By phone, email or ticket; every request stays on record as a ticket until solved' },
+            { label: 'Help desk', value: 'Included in a managed IT plan' },
+          ],
+          note: 'Other IT services, each linked below: IT repair and upgrades, cybersecurity, cloud solutions including Microsoft 365, and network infrastructure.',
+        },
       ],
     },
     {
       title: 'IT for healthcare, family offices and luxury properties',
       body: [
-        "A healthcare practice, a family office or a luxury property in Miami-Dade County can read New Wave IT's page for its field. " +
-          'The healthcare page covers EHR and EMR system integration and telehealth platform support, the family offices page covers secure document management, and the luxury page covers building automation and guest WiFi for residences, resorts and hospitality venues. ' +
-          'All three are linked below.',
+        {
+          lead: 'A healthcare practice, family office or luxury property in Miami-Dade County can read the page for its field. All three are linked below.',
+          pointsTitle: 'Each page covers',
+          points: [
+            'Healthcare: EHR and EMR system integration, telehealth platform support',
+            'Family offices: secure document management',
+            'Luxury residences, resorts, hospitality venues: building automation, guest WiFi',
+          ],
+        },
       ],
     },
     {
