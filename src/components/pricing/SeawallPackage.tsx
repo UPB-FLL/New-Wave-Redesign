@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SEAWALL_INCLUDES, SEAWALL_RATE, seawallPrice, usd } from '../../lib/publishedRates';
 import { CheckList } from '../brand/CheckList';
@@ -49,9 +48,8 @@ export function SeawallPackage() {
       </div>
       <div className="mt-8 max-w-3xl">
         <CheckList items={[...SEAWALL_INCLUDES]} />
-        <Link to={SEAWALL_PATH} className="mt-6 inline-flex items-center gap-1.5 font-semibold text-[var(--nw-tide-blue)] underline decoration-[var(--nw-signal-cyan)] underline-offset-4 hover:text-[var(--nw-current-navy)]">
+        <Link to={SEAWALL_PATH} className="nw-link mt-6 inline-block font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
           See every Seawall feature
-          <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </Section>

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Eye, Gauge, Key, Lock, Shield, Users, type LucideIcon } from 'lucide-react';
+import { Eye, Gauge, Key, Lock, Shield, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDetailSlugs } from '../../lib/useDetailSlugs';
 import { CheckList } from '../brand/CheckList';
@@ -32,9 +32,8 @@ export default function CybersecurityServices() {
               icon={service.icon}
               title={
                 detailSlugs.has(service.slug) ? (
-                  <Link to={`/service/${service.slug}`} className="group inline-flex items-center gap-1.5 transition-colors hover:text-[var(--nw-tide-blue)]">
+                  <Link to={`/service/${service.slug}`} className="nw-link transition-colors hover:text-[var(--nw-tide-blue)]">
                     {service.title}
-                    <ArrowUpRight size={18} className="shrink-0 text-[var(--nw-slate)] transition-colors group-hover:text-[var(--nw-tide-blue)]" aria-hidden="true" />
                   </Link>
                 ) : (
                   service.title

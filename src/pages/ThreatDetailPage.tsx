@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Shield } from 'lucide-react';
+import { AlertTriangle, Shield } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { CtaBand } from '../components/brand/CtaBand';
 import { PageHeader } from '../components/brand/PageHeader';
@@ -68,7 +68,7 @@ export default function ThreatDetailPage() {
         <PageHeader
           title="Threat not found"
           description="This threat detail page is not available."
-          actions={<Link to="/cybersecurity" className="btn-primary">Back to threat coverage <ArrowRight size={14} /></Link>}
+          actions={<Link to="/cybersecurity" className="btn-primary">Back to threat coverage</Link>}
         />
         <Footer />
       </div>
@@ -84,7 +84,7 @@ export default function ThreatDetailPage() {
         description={threat.description}
         actions={
           <>
-            <Link to="/contact" className="btn-primary">Get a threat assessment <ArrowRight size={14} /></Link>
+            <Link to="/contact" className="btn-primary">Get a threat assessment</Link>
             <Link to="/pricing" className="btn-ghost-dark">See protection plans</Link>
           </>
         }

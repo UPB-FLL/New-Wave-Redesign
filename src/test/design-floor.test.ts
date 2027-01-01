@@ -86,4 +86,53 @@ describe('the design floor on the New Wave IT pages', () => {
     expect(app.indexOf('<SiteBackground />')).toBeLessThan(app.indexOf('<Routes>'));
     expect(app.match(/<FloatingNav \/>/g)?.length).toBe(1);
   });
+
+  // Owner, 2027-01-01: "Option A" from the link-arrow mockups. 186 arrows followed
+  // link and button text on 30 pages; buttons are plain now and a text link is
+  // underlined instead. The hero picture's three rows keep theirs.
+  it('puts no arrow after link or button text', () => {
+    const uses = (icon: RegExp) => sources.filter((file) => icon.test(readFileSync(file, 'utf8'))).map(rel);
+    expect(uses(/\bArrowRight\b/)).toEqual([]);
+    expect(uses(/\bArrowUpRight\b/)).toEqual(['src/components/hero/HeroScene.tsx']);
+    // An arrow typed as a character after a label.
+    expect(offenders(/>[^<{]*\s(?:→|->|»)\s*</)).toEqual([]);
+  });
+
+  it('underlines a text link in a colour that shows on its ground', () => {
+    const css = read('src/index.css');
+    expect(css).toMatch(/\.nw-link\s*\{\s*text-decoration-line:\s*underline;\s*text-decoration-thickness:\s*2px;\s*text-underline-offset:\s*4px;\s*\}/);
+    // No decoration colour of its own: the line takes the link's colour.
+    expect(css.match(/\.nw-link\s*\{[^}]*\}/)?.[0]).not.toMatch(/text-decoration-color/);
+
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const TIDE = '#317B92', CYAN = '#31C6CF', NAVY = '#101E2D', DEEP = '#09131D', WHITE = '#FFFFFF', CLOUD = '#F7FAFB';
+    // Light bands: the link and its line are Tide Blue.
+    for (const ground of [WHITE, CLOUD]) expect(contrast(TIDE, ground)).toBeGreaterThanOrEqual(4.5);
+    // Dark bands: Signal Cyan.
+    for (const ground of [NAVY, DEEP]) expect(contrast(CYAN, ground)).toBeGreaterThanOrEqual(4.5);
+    // Why the line is not Signal Cyan on a light band, as the mockup drew it.
+    expect(contrast(CYAN, WHITE)).toBeLessThan(3);
+  });
+
+  it('marks each link that lost its arrow with the underline', () => {
+    const uses: Record<string, number> = {
+      'src/components/brand/RelatedLinks.tsx': 1,
+      'src/components/brand/ServiceCategoryPage.tsx': 1,
+      'src/components/AreasWeServe.tsx': 2,
+      'src/components/pricing/SeawallPackage.tsx': 1,
+      'src/components/cybersecurity/CybersecurityServices.tsx': 1,
+      'src/components/Services.tsx': 1,
+      'src/components/Navbar.tsx': 2,
+      'src/pages/BlogPage.tsx': 1,
+      'src/pages/SouthFloridaServiceAreasPage.tsx': 1,
+    };
+    for (const [file, count] of Object.entries(uses)) expect(read(file).match(/\bnw-link\b/g)?.length, file).toBe(count);
+  });
 });

@@ -43,7 +43,8 @@ describe('ServiceCategoryPage in the build-time render', () => {
     expect(html).toMatch(/<p[^>]*>Every monthly rate is on the published price list\.<\/p>/);
     expect(html).toMatch(/<h2[^>]*>Frequently asked questions<\/h2>/);
     expect(html).toMatch(/<h3[^>]*>Is there a long-term contract\?<\/h3><p[^>]*>No\. Support runs without a long-term contract\.<\/p>/);
-    expect(html).toMatch(/<a[^>]*href="\/pricing"[^>]*>Pricing<svg/);
+    // Owner, 2027-01-01 ("Option A"): no arrow follows a link's text; the link is underlined.
+    expect(html).toMatch(/<a[^>]*class="nw-link [^"]*"[^>]*href="\/pricing"[^>]*>Pricing<\/a>/);
     expect(html).not.toContain('<details');
   });
 });

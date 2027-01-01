@@ -1,4 +1,4 @@
-import { Shield, Headphones, Wrench, Monitor, Cloud, Network, Briefcase, Stethoscope, Crown, Signal, Laptop, Lock, Mail, Eye, GraduationCap, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Shield, Headphones, Wrench, Monitor, Cloud, Network, Briefcase, Stethoscope, Crown, Signal, Laptop, Lock, Mail, Eye, GraduationCap, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useContent } from '../lib/useContent';
@@ -232,9 +232,8 @@ function ServiceCardInner({
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 mt-auto pt-4 text-sm font-semibold" style={{ color: service.accent }}>
+          <div className="nw-link mt-auto pt-4 text-sm font-semibold" style={{ color: service.accent }}>
             Explore cybersecurity services
-            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
           </div>
         </div>
       )}
@@ -341,7 +340,6 @@ export default function Services({
                       <h3 className="mb-2 text-lg font-bold" style={{ color: 'var(--nw-mist-gray)' }}>{service.title}</h3>
                       <p className="text-sm leading-relaxed" style={{ color: 'rgba(224,242,241,0.9)' }}>{service.description}</p>
                     </div>
-                    <ArrowRight size={18} className="mt-1 shrink-0 transition-transform duration-300 group-hover:translate-x-1" style={{ color: service.accent }} aria-hidden="true" />
                   </Link>
                 </div>
               );

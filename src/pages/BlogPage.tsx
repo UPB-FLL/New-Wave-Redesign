@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '../components/brand/PageHeader';
@@ -119,9 +118,8 @@ export default function BlogPage() {
                     </Link>
                   </h2>
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--nw-slate)]">{excerpt}</p>
-                  <Link to={`/blog/${slug}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
+                  <Link to={`/blog/${slug}`} className="nw-link mt-5 self-start text-sm font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
                     Read guide
-                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
