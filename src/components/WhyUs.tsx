@@ -17,7 +17,8 @@ const rowIcons: LucideIcon[] = [Clock, Award, Users, Lightbulb, CheckCircle2, Cl
 /** The section's title and description when the CMS has none. */
 export const WHYUS_DEFAULT_TITLE = 'Built for businesses that need continuity';
 export const WHYUS_DEFAULT_DESCRIPTION = 'We do more than resolve tickets. We create a technology relationship that keeps your business moving with confidence.';
-export const WHYUS_DEFAULT_CTA = 'Schedule a Free Assessment';
+/** The button's label when the CMS has none: the words of the homepage hero's button in production (owner, 2027-01-01). */
+export const WHYUS_DEFAULT_CTA = 'Get a Free Assessment';
 
 const defaultProofPoints = [
   'No long-term contracts required',

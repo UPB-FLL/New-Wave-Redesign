@@ -127,7 +127,8 @@ describe('New Wave IT page layout', () => {
     // Owner, 2027-01-01: "Match the wording". A page has one next step, and every button that takes a
     // reader to the contact page says it in the header button's words: the card beside the overview,
     // the strip, the block beside the questions and the closing band. The homepage is left out: its
-    // hero and its Why Us button are two CMS labels, the owner's to set.
+    // hero and its Why Us button are two CMS labels, which say the same since migration
+    // 20270101130000 (WhyUs.test.tsx holds that row to the hero's words).
     const headerButton = container.querySelector('header a.btn-primary[href="/contact"]');
     if (headerButton && routePath !== '/') {
       const others = [...container.querySelectorAll('a.btn-primary[href="/contact"]')].filter((button) => !button.closest('nav'));

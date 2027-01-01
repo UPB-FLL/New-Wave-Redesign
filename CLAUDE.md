@@ -78,9 +78,16 @@ head, JSON-LD, `llms.txt`, `llms-full.txt` or sitemap changed.
   takes the header's label now and `ctaLabel` is gone (a page sets
   `assessmentLabel` alone); `/cybersecurity`'s header, strip and band share
   `CYBERSECURITY_ACTION`. Twelve built pages change, by that one button
-  each. Left: the homepage's hero and Why Us buttons are two CMS labels
-  (production: "Get a Free Assessment" and "Schedule a Free Assessment"),
-  the owner's to set. Tests: every IT route's buttons to `/contact` say what
+  each. The homepage's hero and Why Us buttons are two CMS labels
+  (production: "Get a Free Assessment" and "Schedule a Free Assessment");
+  owner, same day: "Align homepage buttons": `whyus.cta_label` takes the
+  hero's words (migration `20270101130000`, guarded on the md5 of the
+  snapshot in `docs/geo/evidence/2027-01-01/`, restore in
+  `supabase/rollbacks/`; applied by hand just before the merge), and so does
+  `WHYUS_DEFAULT_CTA`. It is also `/why-us`'s header button. They stay two
+  rows: an admin edit to one is not checked against the other, and the
+  hero's code fallback is still "Request an assessment". Tests: the "button
+  label" cases in `WhyUs.test.tsx`; every IT route's buttons to `/contact` say what
   its header button says (`it-page-layout.test.tsx`, the homepage left
   out), two cases in `ServiceCategoryPage.test.tsx`, one in
   `design-floor.test.ts`.
