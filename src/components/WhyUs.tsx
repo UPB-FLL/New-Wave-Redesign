@@ -1,15 +1,18 @@
-import { ArrowRight, Award, CheckCircle2, Clock, Lightbulb, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2, Clock, Cloud, Lightbulb, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
 import { CheckList } from './brand/CheckList';
 import { cmsHeadline } from './brand/cmsHeadline';
 import { CurrentField } from './brand/CurrentField';
 import { bandGround, bandHairline, isDarkBand, type BandTone } from './brand/bandTone';
+import { Ledger, LedgerRow } from './brand/Ledger';
 import { SectionHeading } from './brand/SectionHeading';
 
 type FeatureCard = { title: string; desc: string };
 
 const iconList: LucideIcon[] = [Clock, Award, Users, Lightbulb, CheckCircle2, Award];
+// The light bands' rows: the same icons, with the sixth its own (the panels repeat the ribbon).
+const rowIcons: LucideIcon[] = [Clock, Award, Users, Lightbulb, CheckCircle2, Cloud];
 
 /** The section's title and description when the CMS has none. */
 export const WHYUS_DEFAULT_TITLE = 'Built for businesses that need continuity';
@@ -121,23 +124,29 @@ export default function WhyUs({ variant = 'home', tone = 'white' }: { variant?: 
             ) : null}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {cards.map((feature, index) => {
-              const Icon = iconList[index % iconList.length];
-              return (
-                <article
-                  key={feature.title}
-                  className={dark ? 'nw-panel-dark rounded-lg p-5' : 'nw-surface rounded-lg p-5 transition-colors hover:border-[var(--nw-tide-blue)]'}
-                >
-                  <span className={`nw-icon-signal h-10 w-10 ${dark ? 'text-[var(--nw-signal-cyan)]' : ''}`}>
-                    <Icon size={19} aria-hidden="true" />
-                  </span>
-                  <h3 className={`mt-5 font-bold ${titleText}`}>{feature.title}</h3>
-                  <p className={`mt-2 text-sm leading-relaxed ${bodyText}`}>{feature.desc}</p>
-                </article>
-              );
-            })}
-          </div>
+          {/* The homepage's dark bands keep their framed panels; a light band lists the same items as rows. */}
+          {dark ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {cards.map((feature, index) => {
+                const Icon = iconList[index % iconList.length];
+                return (
+                  <article key={feature.title} className="nw-panel-dark rounded-lg p-5">
+                    <span className="nw-icon-signal h-10 w-10 text-[var(--nw-signal-cyan)]">
+                      <Icon size={19} aria-hidden="true" />
+                    </span>
+                    <h3 className={`mt-5 font-bold ${titleText}`}>{feature.title}</h3>
+                    <p className={`mt-2 text-sm leading-relaxed ${bodyText}`}>{feature.desc}</p>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <Ledger>
+              {cards.map((feature, index) => (
+                <LedgerRow key={feature.title} layout="stacked" icon={rowIcons[index % rowIcons.length]} title={feature.title} description={feature.desc} />
+              ))}
+            </Ledger>
+          )}
         </div>
 
         <div className="mt-16 border-t pt-12" style={{ borderColor: bandHairline(tone) }}>
@@ -146,21 +155,25 @@ export default function WhyUs({ variant = 'home', tone = 'white' }: { variant?: 
             title={content.how_it_works_title || 'How it works'}
             description={content.how_it_works_desc || 'A straightforward engagement from first conversation through continuous support.'}
           />
-          <ol className="mt-10 grid gap-4 md:grid-cols-3">
-            {steps.map((step, index) => (
-              <li
-                key={step.title}
-                className={dark ? 'nw-panel-dark rounded-lg p-6' : 'rounded-lg border p-6'}
-                style={dark ? undefined : { background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}
-              >
-                <span className="nw-display flex h-9 w-9 items-center justify-center rounded-full text-sm text-[var(--nw-deep-current)]" style={{ background: 'var(--nw-signal-cyan)' }} aria-hidden="true">
-                  {index + 1}
-                </span>
-                <h3 className={`mt-5 text-lg font-bold ${titleText}`}>{step.title}</h3>
-                <p className={`mt-3 text-sm leading-relaxed ${bodyText}`}>{step.description}</p>
-              </li>
-            ))}
-          </ol>
+          {dark ? (
+            <ol className="mt-10 grid gap-4 md:grid-cols-3">
+              {steps.map((step, index) => (
+                <li key={step.title} className="nw-panel-dark rounded-lg p-6">
+                  <span className="nw-display flex h-9 w-9 items-center justify-center rounded-full text-sm text-[var(--nw-deep-current)]" style={{ background: 'var(--nw-signal-cyan)' }} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <h3 className={`mt-5 text-lg font-bold ${titleText}`}>{step.title}</h3>
+                  <p className={`mt-3 text-sm leading-relaxed ${bodyText}`}>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Ledger as="ol" className="mt-10">
+              {steps.map((step, index) => (
+                <LedgerRow key={step.title} as="li" step={index + 1} title={step.title} description={step.description} />
+              ))}
+            </Ledger>
+          )}
         </div>
       </div>
     </section>

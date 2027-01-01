@@ -237,3 +237,44 @@ describe('ServiceCategoryPage with the long-form fields', () => {
     expect(container.innerHTML).not.toContain('<script');
   });
 });
+
+// Owner, 2027-01-01: "Option a" (the card-grid mockups). A group of features is
+// a ledger of rows, not a grid of boxed cards with an icon tile above each title.
+describe('ServiceCategoryPage feature groups', () => {
+  const withItems: ServiceCategoryPageData = {
+    ...base,
+    featureCards: [
+      { icon: Headphones, title: 'Help Desk', description: 'Password resets, email problems, and printers.', items: ['Remote help', 'On-site visits'] },
+      { icon: DollarSign, title: 'Flat Pricing', description: 'One rate per computer.' },
+      { icon: Headphones, title: 'Monitoring', description: 'Watched around the clock.' },
+    ],
+  };
+
+  it('lists a group as rows: an article each, its title an h3, its text beside it', () => {
+    const { main } = renderPage(withItems);
+    const band = byText(main, 'h2', 'What IT support covers').closest('section') as HTMLElement;
+    const ledger = band.querySelector('[data-role="ledger"]') as HTMLElement;
+
+    expect(ledger).toHaveClass('nw-ledger');
+    const rows = [...ledger.children] as HTMLElement[];
+    expect(rows.map((row) => row.tagName)).toEqual(['ARTICLE', 'ARTICLE', 'ARTICLE']);
+    expect(rows.map((row) => row.querySelector('h3')?.textContent)).toEqual(['Help Desk', 'Flat Pricing', 'Monitoring']);
+    expect(rows[0].querySelector('p')?.textContent).toBe('Password resets, email problems, and printers.');
+    // A card's points follow its description, inside the same row.
+    expect([...rows[0].querySelectorAll('li')].map((point) => point.textContent)).toEqual(['Remote help', 'On-site visits']);
+    expect(rows[1].querySelector('ul')).toBeNull();
+  });
+
+  it('draws no box and no icon tile in any group', () => {
+    const { main } = renderPage(withItems);
+
+    for (const ledger of main.querySelectorAll('[data-role="ledger"]')) {
+      expect(ledger.querySelector('.rounded-lg, .nw-icon-signal, .nw-surface, [style*="background"]')).toBeNull();
+      for (const icon of ledger.querySelectorAll('article > div > svg')) expect(icon.getAttribute('aria-hidden')).toBe('true');
+    }
+    // Both groups of the fixture: the feature band and the section that holds cards.
+    expect(main.querySelectorAll('[data-role="ledger"]')).toHaveLength(2);
+    expect(main.querySelector('.grid.gap-4.lg\\:grid-cols-3')).toBeNull();
+  });
+});
+
