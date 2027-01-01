@@ -1,6 +1,8 @@
 import { ArrowUpRight, Eye, Gauge, Key, Lock, Shield, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDetailSlugs } from '../../lib/useDetailSlugs';
+import { CheckList } from '../brand/CheckList';
+import { Ledger, LedgerRow } from '../brand/Ledger';
 import { SectionHeading } from '../brand/SectionHeading';
 
 const services: { icon: LucideIcon; title: string; slug: string; description: string; features: string[] }[] = [
@@ -13,7 +15,7 @@ const services: { icon: LucideIcon; title: string; slug: string; description: st
 ];
 
 export default function CybersecurityServices() {
-  // /service/:slug pages come from the CMS; a card links only to one that exists.
+  // /service/:slug pages come from the CMS; a row links only to one that exists.
   const detailSlugs = useDetailSlugs('services-detail', 'services_list');
 
   return (
@@ -23,37 +25,27 @@ export default function CybersecurityServices() {
           title="Security services"
           description="Six connected pillars of defense deployed and operated by experienced security engineers."
         />
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => {
-            const Icon = service.icon;
-            const linked = detailSlugs.has(service.slug);
-            const cardStyle = { background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' };
-            const body = (
-              <>
-                <div className="flex items-start justify-between">
-                  <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
-                  {linked ? <ArrowUpRight size={18} className="text-[var(--nw-slate)] transition-colors group-hover:text-[var(--nw-tide-blue)]" aria-hidden="true" /> : null}
-                </div>
-                <h3 className="mt-5 text-lg font-bold text-[var(--nw-current-navy)]">{service.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{service.description}</p>
-                <ul className="mt-5 space-y-2 border-t pt-4 text-sm text-[var(--nw-current-navy)]" style={{ borderColor: 'var(--nw-mist-gray)' }}>
-                  {service.features.map((feature) => (
-                    <li key={feature} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[var(--nw-signal-cyan)]" aria-hidden="true" />{feature}</li>
-                  ))}
-                </ul>
-              </>
-            );
-            return linked ? (
-              <Link key={service.title} to={`/service/${service.slug}`} className="group flex h-full flex-col rounded-lg border p-5 no-underline transition-colors hover:border-[var(--nw-tide-blue)] hover:bg-[var(--nw-cloud-white)]" style={cardStyle}>
-                {body}
-              </Link>
-            ) : (
-              <div key={service.title} className="flex h-full flex-col rounded-lg border p-5" style={cardStyle}>
-                {body}
-              </div>
-            );
-          })}
-        </div>
+        <Ledger className="mt-10">
+          {services.map((service) => (
+            <LedgerRow
+              key={service.title}
+              icon={service.icon}
+              title={
+                detailSlugs.has(service.slug) ? (
+                  <Link to={`/service/${service.slug}`} className="group inline-flex items-center gap-1.5 transition-colors hover:text-[var(--nw-tide-blue)]">
+                    {service.title}
+                    <ArrowUpRight size={18} className="shrink-0 text-[var(--nw-slate)] transition-colors group-hover:text-[var(--nw-tide-blue)]" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  service.title
+                )
+              }
+              description={service.description}
+            >
+              <CheckList items={service.features} dense columns={2} className="mt-4" />
+            </LedgerRow>
+          ))}
+        </Ledger>
       </div>
     </section>
   );

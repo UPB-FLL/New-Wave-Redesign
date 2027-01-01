@@ -72,6 +72,30 @@ function expectStandardLayout(container: HTMLElement) {
   expect(chips.map((chip) => chip.textContent)).toEqual([]);
 }
 
+/**
+ * A group of boxed cards: three or more siblings that are each a rounded box
+ * with a border or a surface. Owner, 2027-01-01 ("Option a"): these groups are
+ * ledgers now (rows under hairlines, brand/Ledger.tsx).
+ */
+function boxedCardGroups(container: HTMLElement): string[] {
+  const isBox = (element: Element) => {
+    const classes = element.getAttribute('class') ?? '';
+    return /\brounded-(?:md|lg|xl|2xl)\b/.test(classes) && /(?:^|\s)(?:border|border-l-4|nw-surface|nw-panel-dark|nw-panel-muted)(?:\s|$)/.test(classes);
+  };
+  return [...container.querySelectorAll('main *, section *')]
+    // The contact block's ways to reach us stay boxes; it is shared with the Social Engineering pages.
+    .filter((parent) => !parent.closest('#contact'))
+    .filter((parent) => [...parent.children].filter(isBox).length >= 3)
+    .map((parent) => `${parent.tagName.toLowerCase()}.${(parent.getAttribute('class') ?? '').slice(0, 60)}`);
+}
+
+/**
+ * /codenest is a standalone product page with its own look (no site chrome);
+ * its tiles stay. The homepage is not in this list of routes: its dark panels
+ * and the service bento are the owner's own asks.
+ */
+const KEEPS_BOXES = ['/codenest'];
+
 const routes = prerenderedItRoutes().filter((route) => route.path !== '/groundswell');
 
 /** The local landing pages and the service-area hub. */
@@ -97,6 +121,7 @@ describe('New Wave IT page layout', () => {
     await waitFor(() => expect(container.querySelector('h1')).not.toBeNull());
 
     expectStandardLayout(container);
+    if (!KEEPS_BOXES.includes(routePath)) expect(boxedCardGroups(container), 'groups of boxed cards').toEqual([]);
     const trail = container.querySelector('nav[aria-label="Breadcrumb"]');
     expect(trail, 'breadcrumb').not.toBeNull();
     const crumbs = route.meta.breadcrumbs ?? [];

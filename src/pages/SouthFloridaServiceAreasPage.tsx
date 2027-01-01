@@ -6,6 +6,7 @@ import { CtaBand } from '../components/brand/CtaBand';
 import { FaqSection } from '../components/brand/FaqSection';
 import { PageHeader } from '../components/brand/PageHeader';
 import { Section } from '../components/brand/Section';
+import { Ledger, LedgerRow } from '../components/brand/Ledger';
 import { SectionHeading } from '../components/brand/SectionHeading';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
@@ -286,17 +287,17 @@ export default function SouthFloridaServiceAreasPage() {
             title="IT services for South Florida businesses"
             description="Hand us all of your IT, or start with the part that is causing trouble."
           />
-          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {services.map(({ icon: Icon, title, href, description }) => (
-              <li key={href} className="rounded-lg border p-6" style={{ background: 'var(--nw-pure-white)', ...hairline }}>
-                <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
-                <h3 className="mt-5 text-lg font-bold">
-                  <Link to={href} className="text-[var(--nw-current-navy)] underline decoration-[var(--nw-signal-cyan)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--nw-tide-blue)]">{title}</Link>
-                </h3>
-                <p className="mt-2 text-base leading-relaxed text-[var(--nw-slate)]">{description}</p>
-              </li>
+          <Ledger as="ul" className="mt-10">
+            {services.map(({ icon, title, href, description }) => (
+              <LedgerRow
+                key={href}
+                as="li"
+                icon={icon}
+                title={<Link to={href} className="text-[var(--nw-current-navy)] underline decoration-[var(--nw-signal-cyan)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--nw-tide-blue)]">{title}</Link>}
+                description={description}
+              />
             ))}
-          </ul>
+          </Ledger>
           <p className="mt-8"><ArrowLink to="/services">See all IT services</ArrowLink></p>
         </Section>
 

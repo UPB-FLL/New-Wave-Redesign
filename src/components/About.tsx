@@ -1,6 +1,7 @@
 import { Award, Shield, Users, Zap, type LucideIcon } from 'lucide-react';
 import { useContent } from '../lib/useContent';
 import { CurrentField } from './brand/CurrentField';
+import { Ledger, LedgerRow } from './brand/Ledger';
 import { SectionHeading } from './brand/SectionHeading';
 
 const approachIcons: LucideIcon[] = [Shield, Users, Award, Zap];
@@ -77,18 +78,11 @@ export default function About() {
             title={content.approach_title || 'Our approach'}
             description={content.approach_desc || 'We combine technical expertise with genuine partnership to deliver solutions that work for the people using them.'}
           />
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {approach.map((item, index) => {
-              const Icon = approachIcons[index];
-              return (
-                <article key={item.title} className="rounded-lg border p-5" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
-                  <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
-                  <h3 className="mt-5 font-bold text-[var(--nw-current-navy)]">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{item.description}</p>
-                </article>
-              );
-            })}
-          </div>
+          <Ledger className="mt-10">
+            {approach.map((item, index) => (
+              <LedgerRow key={item.title} icon={approachIcons[index]} title={item.title} description={item.description} />
+            ))}
+          </Ledger>
         </div>
 
         <div className="mt-16 border-t pt-12" style={{ borderColor: 'var(--nw-mist-gray)' }}>
@@ -96,14 +90,11 @@ export default function About() {
             title={content.why_choose_title || 'Why choose us'}
             description={content.why_choose_desc || 'A dependable technology relationship is built on visibility, accountability, and trust.'}
           />
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <Ledger className="mt-10">
             {reasons.map((reason) => (
-              <article key={reason.title} className="rounded-lg border-l-4 p-6" style={{ background: 'var(--nw-current-navy)', borderColor: 'var(--nw-signal-cyan)' }}>
-                <h3 className="text-lg font-bold text-[var(--nw-cloud-white)]">{reason.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--nw-mist-gray)]">{reason.description}</p>
-              </article>
+              <LedgerRow key={reason.title} title={reason.title} description={reason.description} />
             ))}
-          </div>
+          </Ledger>
         </div>
       </div>
     </section>

@@ -8,6 +8,7 @@ import Navbar from '../Navbar';
 import { CheckList } from './CheckList';
 import { CtaBand } from './CtaBand';
 import { FaqSection } from './FaqSection';
+import { Ledger, LedgerRow } from './Ledger';
 import { PageHeader } from './PageHeader';
 import { RelatedLinks, type RelatedLink } from './RelatedLinks';
 import { Section } from './Section';
@@ -70,20 +71,17 @@ function readNextLink(seoLink: string): boolean {
   return Object.prototype.hasOwnProperty.call(SERVICE_GUIDE_SUMMARIES, seoLink.slice(3));
 }
 
-function DetailCard({ card }: { card: ServicePageCard }) {
-  const Icon = card.icon;
-  return (
-    <article className="rounded-lg border p-6" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
-      <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
-      <h3 className="mt-5 text-lg font-bold text-[var(--nw-current-navy)]">{card.title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{card.description}</p>
-      {card.items?.length ? <CheckList items={card.items} dense className="mt-5 border-t pt-4" /> : null}
-    </article>
-  );
-}
-
+/** A group of features: one row each, the name on the left and what it means on the right. */
 function CardGrid({ cards }: { cards: ServicePageCard[] }) {
-  return <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{cards.map((card) => <DetailCard key={card.title} card={card} />)}</div>;
+  return (
+    <Ledger className="mt-10">
+      {cards.map((card) => (
+        <LedgerRow key={card.title} icon={card.icon} title={card.title} description={card.description}>
+          {card.items?.length ? <CheckList items={card.items} dense columns={2} className="mt-4" /> : null}
+        </LedgerRow>
+      ))}
+    </Ledger>
+  );
 }
 
 export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCategoryPageData; breadcrumbs?: readonly Crumb[] }) {

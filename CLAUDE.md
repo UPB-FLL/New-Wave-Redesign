@@ -2,6 +2,53 @@
 
 ## Recent Changes
 
+### Card grids are ledger rows ("Option a") (2027-01-01)
+
+Owner's asks: "Mock up the card grids" (the design audit's first style item:
+63 groups of repeated boxed cards on 32 pages, 45 with an icon tile above each
+heading, 38 three across), then "Option a" from the mockups of the current
+look, A (ledger rows) and B (rule columns). A group of repeated cards is a
+ledger now: rows under hairlines, no box, fill, radius or icon tile. Nothing
+on the division side changed (its 21 built pages are byte-identical), and the
+homepage is byte-identical too.
+
+- **Component** `src/components/brand/Ledger.tsx`: `Ledger` (`as` div | ul |
+  ol, `columns` 1 | 2, `tone` light | dark) and `LedgerRow` (`icon`, a small
+  line icon beside the name; `step`, shown as 01, 02, … for steps taken in
+  order; `meta`, a short label; `description`; children under it; `layout`
+  `wide`, the name on the left and the text on the right from md, or
+  `stacked` for a narrow column). Styles: `.nw-ledger`, `.nw-ledger-dark`,
+  `.nw-ledger-row` (`index.css`; the line is Current Navy at 14%, so it shows
+  on white and on Cloud White).
+- **Where**: the shared feature groups of `ServiceCategoryPage` (`CardGrid`;
+  the service, city and industry pages); `/why-us` (`WhyUs` on a light band:
+  the six reasons as stacked rows, each with its own icon, and "How it works"
+  as numbered rows); the guides (key benefits; the questions are rows, still
+  `<details>`); `/cybersecurity` (services, the threats in two columns of
+  rows, the four phases numbered, the compliance frameworks on the navy
+  band); `/about` (approach, and "Why choose us", which loses its navy
+  left-striped blocks); the South Florida page's six services.
+- **Kept as boxes**: the homepage (`WhyUs` on a dark band keeps its
+  `.nw-panel-dark` panels, the owner's ask of 2026-12-26, and the service
+  bento), `/services`' bento, the contact block's ways to reach us (shared
+  with the division), `/support`, `/pricing`, `/codenest`, the overview's
+  "Service highlights" aside and the navy callouts.
+- **A label's place**: a step's timing reads before its name ("Week 1",
+  then "Security Assessment"); any other label (a threat's risk level) after
+  it, so `llms-full.txt` files it under its own heading (it sat under the
+  previous threat's). That block is the only change in `llms-full.txt`.
+- **Measured** (48 pages, a browser at 390 and 1280px, against a build of
+  main): card groups 63 to 11 (the 11 are the ones kept), pages with a group
+  32 to 8, boxed cards 332 to 113, side stripes 6 to 3; every heading's level
+  and text the same; no head, JSON-LD, `llms.txt` or sitemap moved; 26 pages
+  changed. Desktop pages are a median 168px taller (`/cybersecurity` 993px),
+  phone pages a median 503px shorter (`/cybersecurity` 1,082px).
+- **Tests**: `src/components/brand/Ledger.test.tsx`; the "rows" cases in
+  `WhyUs.test.tsx` (light rows, the homepage's panels kept) and the "feature
+  groups" cases in `ServiceCategoryPage.test.tsx`; `it-page-layout.test.tsx`
+  fails any IT route that shows a group of three or more boxed siblings
+  (`boxedCardGroups`; `/codenest` and the contact block are the exceptions).
+
 ### Design audit: the nine findings fixed (2026-12-31)
 
 Owner's asks: "Then run these site wide" (a screenshot naming five design

@@ -1,5 +1,6 @@
-import { CheckCircle2 } from 'lucide-react';
+import { CheckList } from '../brand/CheckList';
 import { CurrentField } from '../brand/CurrentField';
+import { Ledger } from '../brand/Ledger';
 import { SectionHeading } from '../brand/SectionHeading';
 
 const frameworks = [
@@ -21,19 +22,21 @@ export default function ComplianceFrameworks() {
           title="Compliance frameworks"
           description="We map your environment to the frameworks that matter for your industry, then help maintain the controls that support ongoing readiness."
         />
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Ledger tone="dark" className="mt-10">
           {frameworks.map((framework) => (
-            <article key={framework.name} className="rounded-lg border p-5" style={{ background: 'var(--nw-deep-current)', borderColor: 'var(--nw-tide-blue)' }}>
-              <h3 className="nw-display text-2xl text-[var(--nw-signal-cyan)]">{framework.name}</h3>
-              <p className="mt-3 text-sm font-semibold text-[var(--nw-cloud-white)]">{framework.description}</p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--nw-mist-gray)]">{framework.fullName}</p>
-              <p className="mt-4 text-xs leading-relaxed text-[var(--nw-mist-gray)]">Common in: {framework.industries.join(', ')}</p>
-              <ul className="mt-5 space-y-2 border-t pt-4 text-sm text-[var(--nw-mist-gray)]" style={{ borderColor: 'var(--nw-tide-blue)' }}>
-                {framework.features.map((feature) => <li key={feature} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 shrink-0 text-[var(--nw-continuity-green)]" size={15} aria-hidden="true" />{feature}</li>)}
-              </ul>
+            <article key={framework.name} className="nw-ledger-row grid gap-x-12 gap-y-3 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <div>
+                <h3 className="nw-display text-2xl text-[var(--nw-signal-cyan)]">{framework.name}</h3>
+                <p className="mt-2 text-sm font-semibold text-[var(--nw-cloud-white)]">{framework.description}</p>
+              </div>
+              <div>
+                <p className="text-sm leading-relaxed text-[var(--nw-mist-gray)]">{framework.fullName}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--nw-mist-gray)]">Common in: {framework.industries.join(', ')}</p>
+                <CheckList items={framework.features} dense columns={2} tone="dark" className="mt-4" />
+              </div>
             </article>
           ))}
-        </div>
+        </Ledger>
       </div>
     </section>
   );

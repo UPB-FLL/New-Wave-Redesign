@@ -196,6 +196,21 @@
 }
 
 @layer components {
+  /* Ledger: rows under hairlines, in place of a grid of boxed cards. The line
+     is Current Navy at 14%, so it shows on white and on Cloud White alike. */
+  .nw-ledger {
+    --nw-ledger-line: rgba(16, 30, 45, 0.14);
+    border-bottom: 1px solid var(--nw-ledger-line);
+  }
+
+  .nw-ledger-dark {
+    --nw-ledger-line: rgba(232, 239, 241, 0.16);
+  }
+
+  .nw-ledger > .nw-ledger-row {
+    border-top: 1px solid var(--nw-ledger-line);
+  }
+
   /* The measure for running text: about 78 characters a line in Inter (the
      768px column ran 89 to 101). On the legal pages it holds each paragraph
      and list item; their tables and headings keep the column's full width. */

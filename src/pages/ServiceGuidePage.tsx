@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { CheckList } from '../components/brand/CheckList';
 import { CtaBand } from '../components/brand/CtaBand';
+import { Ledger, LedgerRow } from '../components/brand/Ledger';
 import { PageHeader } from '../components/brand/PageHeader';
 import { Section } from '../components/brand/Section';
 import { SectionHeading } from '../components/brand/SectionHeading';
@@ -499,14 +500,11 @@ export default function ServiceGuidePage() {
             <SectionHeading title="Overview" />
             <p className="nw-measure mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{guide.overview}</p>
             <h3 className="mt-10 text-lg font-bold text-[var(--nw-current-navy)]">Key benefits</h3>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Ledger className="mt-4">
               {guide.keyBenefits.map((benefit) => (
-                <article key={benefit.title} className="rounded-lg border p-5" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
-                  <h4 className="font-bold text-[var(--nw-current-navy)]">{benefit.title}</h4>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{benefit.description}</p>
-                </article>
+                <LedgerRow key={benefit.title} heading="h4" title={benefit.title} description={benefit.description} />
               ))}
-            </div>
+            </Ledger>
           </div>
         </Section>
 
@@ -532,14 +530,14 @@ export default function ServiceGuidePage() {
         <Section tone={guide.sections.length % 2 ? 'base' : 'white'}>
           <div className="max-w-4xl">
             <SectionHeading title="Frequently asked questions" />
-            <div className="mt-8 space-y-3">
+            <Ledger className="mt-8">
               {guide.faq.map((item) => (
-                <details key={item.question} className="group rounded-lg border p-5 transition-colors hover:border-[var(--nw-tide-blue)]" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
+                <details key={item.question} className="nw-ledger-row group py-5">
                   <summary className="flex cursor-pointer list-none items-start gap-3 font-semibold text-[var(--nw-current-navy)]"><ChevronDown size={19} className="mt-0.5 shrink-0 text-[var(--nw-tide-blue)] transition-transform group-open:rotate-180" aria-hidden="true" />{item.question}</summary>
                   <p className="nw-measure mt-4 pl-8 text-sm leading-relaxed text-[var(--nw-slate)]">{item.answer}</p>
                 </details>
               ))}
-            </div>
+            </Ledger>
           </div>
         </Section>
 
