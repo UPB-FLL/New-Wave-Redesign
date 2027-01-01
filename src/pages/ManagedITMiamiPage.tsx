@@ -173,7 +173,6 @@ const page: ServiceCategoryPageData = {
   ],
   ctaTitle: 'Need managed IT services or IT support in Miami?',
   ctaDescription: 'Ask for a free IT assessment of your Miami-Dade business and a written quote built from the published rates.',
-  ctaLabel: 'Get a free IT assessment',
 };
 
 // Built once: the Service for this page and the FAQPage for the questions above.

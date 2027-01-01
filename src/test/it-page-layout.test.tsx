@@ -124,6 +124,15 @@ describe('New Wave IT page layout', () => {
     if (!KEEPS_BOXES.includes(routePath)) expect(boxedCardGroups(container), 'groups of boxed cards').toEqual([]);
     // One moving picture a page at most (the hero's on the homepage, the service picture on a service page).
     expect(container.querySelectorAll('[data-testid="hero-scene"], [data-testid="service-scene"]').length, 'moving pictures').toBeLessThanOrEqual(1);
+    // Owner, 2027-01-01: "Match the wording". A page has one next step, and every button that takes a
+    // reader to the contact page says it in the header button's words: the card beside the overview,
+    // the strip, the block beside the questions and the closing band. The homepage is left out: its
+    // hero and its Why Us button are two CMS labels, the owner's to set.
+    const headerButton = container.querySelector('header a.btn-primary[href="/contact"]');
+    if (headerButton && routePath !== '/') {
+      const others = [...container.querySelectorAll('a.btn-primary[href="/contact"]')].filter((button) => !button.closest('nav'));
+      expect([...new Set(others.map((button) => button.textContent?.trim()))], 'wording of the buttons to /contact').toEqual([headerButton.textContent?.trim()]);
+    }
     // A call-to-action strip never adds a heading, and is marked so snippets and llms-full.txt leave it out.
     for (const strip of container.querySelectorAll('[data-testid="cta-strip"]')) {
       expect(strip.querySelector('h1, h2, h3, h4, h5, h6'), 'heading in a strip').toBeNull();

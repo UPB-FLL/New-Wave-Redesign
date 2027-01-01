@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { IT_PAGE_META } from '../../lib/routeMeta';
 import { PageHeader } from '../brand/PageHeader';
 import { ServiceScene } from '../brand/ServiceScene';
-import { CYBERSECURITY_SERVICES } from './cybersecurityServices';
+import { CYBERSECURITY_ACTION, CYBERSECURITY_SERVICES } from './cybersecurityServices';
 
 const credentials = ['HIPAA readiness', 'PCI-DSS readiness', 'SOC 2 audit prep', 'ISO 27001 alignment'];
 
@@ -17,7 +17,7 @@ export default function CybersecurityHero() {
       actions={
         <>
           <Link to="/contact" className="btn-primary">
-            Get a security assessment
+            {CYBERSECURITY_ACTION}
           </Link>
           <a href="#services" className="btn-ghost-dark">Explore solutions</a>
         </>
