@@ -14,6 +14,8 @@ type PageHeaderProps = {
   facts?: readonly string[];
   /** Extra lines under the description, such as an article's date and author. */
   children?: ReactNode;
+  /** A picture beside the copy from the lg breakpoint, under it on a phone. Without one the header is the copy alone. */
+  aside?: ReactNode;
 };
 
 function Breadcrumbs({ trail }: { trail: readonly Crumb[] }) {
@@ -45,11 +47,8 @@ function Breadcrumbs({ trail }: { trail: readonly Crumb[] }) {
  * The header every inner New Wave IT page opens with: where the page sits,
  * what it is, and what to do next, on the same dark ground as the home hero.
  */
-export function PageHeader({ title, description, breadcrumbs, actions, facts, children }: PageHeaderProps) {
-  return (
-    <header className="relative overflow-hidden pb-14 pt-28 sm:pb-16 sm:pt-32" style={{ background: 'var(--nw-deep-current)' }}>
-      <CurrentField density="standard" tone="dark" className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+export function PageHeader({ title, description, breadcrumbs, actions, facts, children, aside }: PageHeaderProps) {
+  const copy = (
         <div className="max-w-3xl">
           {breadcrumbs?.length ? <Breadcrumbs trail={breadcrumbs} /> : null}
           <h1 className="nw-display text-balance text-4xl leading-[1.08] text-[var(--nw-cloud-white)] sm:text-5xl">{title}</h1>
@@ -67,6 +66,17 @@ export function PageHeader({ title, description, breadcrumbs, actions, facts, ch
             </ul>
           ) : null}
         </div>
+  );
+  return (
+    <header className="relative overflow-hidden pb-14 pt-28 sm:pb-16 sm:pt-32" style={{ background: 'var(--nw-deep-current)' }}>
+      <CurrentField density="standard" tone="dark" className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {aside ? (
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-14">
+            {copy}
+            <div>{aside}</div>
+          </div>
+        ) : copy}
       </div>
     </header>
   );

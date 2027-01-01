@@ -124,7 +124,7 @@ describe('the design floor on the New Wave IT pages', () => {
   it('marks each link that lost its arrow with the underline', () => {
     const uses: Record<string, number> = {
       'src/components/brand/RelatedLinks.tsx': 1,
-      'src/components/brand/ServiceCategoryPage.tsx': 1,
+      'src/components/brand/ServiceCategoryPage.tsx': 2,
       'src/components/AreasWeServe.tsx': 2,
       'src/components/pricing/SeawallPackage.tsx': 1,
       'src/components/cybersecurity/CybersecurityServices.tsx': 1,
@@ -148,5 +148,37 @@ describe('the design floor on the New Wave IT pages', () => {
       'src/pages/PrivacyPolicyPage.tsx',
       'src/pages/TermsAndConditionsPage.tsx',
     ]);
+  });
+
+  // Owner, 2027-01-01: "no moving images or true design engineering". The motion
+  // that was added follows the rules read from emilkowalski/skills and
+  // thinhledev/human-design: one scene a page, transform and opacity only,
+  // nothing moving for a reader who asks for reduced motion or while off screen.
+  it('moves the service picture only with motion on and the picture on screen', () => {
+    const css = read('src/components/brand/serviceScene.css');
+    const rules = css.split('}').map((rule) => rule.trim()).filter((rule) => /(^|[\s;{])animation:/.test(rule) && !rule.includes('animation: none'));
+    // The hub's ping and the ring that leaves a part as the light reaches it.
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) expect(rule.split('{')[0]).toContain("[data-motion='on'][data-visible='yes']");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*animation: none !important/);
+    expect(css).not.toMatch(/transition:\s*all|\b(width|height|top|left|margin|padding)\s+\d+m?s/);
+    expect(read('src/components/brand/ServiceScene.tsx')).toMatch(/aria-hidden="true"/);
+  });
+
+  it('gives buttons press feedback, and loops a light or slides a bar only when motion is welcome', () => {
+    const css = read('src/index.css');
+    expect(css).toMatch(/\.btn-primary:not\(\.nwse-root \*\):active,\s*\.btn-ghost-dark:not\(\.nwse-root \*\):active\s*\{\s*transform:\s*scale\(0\.97\);/);
+    for (const name of ['nw-cta-strip-light', 'nw-phone-bar-in']) {
+      const uses = [...css.matchAll(new RegExp(`animation:\\s*${name}\\b`, 'g'))];
+      expect(uses, name).toHaveLength(1);
+      const before = css.slice(0, uses[0].index);
+      expect(before.slice(before.lastIndexOf('@media')), name).toMatch(/^@media \(prefers-reduced-motion: no-preference\)\s*\{[^}]*\{[^}]*$/);
+    }
+  });
+
+  it('marks a repeated call to action so snippets and llms-full.txt leave it out', () => {
+    expect(read('src/components/brand/CtaStrip.tsx')).toMatch(/<aside[^>]*data-nosnippet=""/);
+    expect(read('src/components/brand/FaqSection.tsx')).toMatch(/<aside[^>]*data-nosnippet=""/);
+    expect(read('src/lib/llmsTxt.ts')).toContain("element.attrs['data-nosnippet'] !== undefined");
   });
 });

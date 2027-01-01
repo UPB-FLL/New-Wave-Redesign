@@ -443,6 +443,12 @@ describe('htmlToText', () => {
     expect(htmlToText(html)).toBe('## Overview\n\nKept words.\n\nBefore after.');
   });
 
+  // Owner, 2027-01-01: a call to action repeated down a page is not the page's copy.
+  it('leaves out a block marked data-nosnippet', () => {
+    const html = '<main><h2>Overview</h2><p>Kept words.</p><aside data-nosnippet=""><p>See how this would work for your business.</p><a href="tel:5615641846">(561) 564-1846</a></aside><p>Kept too.</p></main>';
+    expect(htmlToText(html)).toBe('## Overview\n\nKept words.\n\nKept too.');
+  });
+
   it('keeps a page header, which holds the heading, without its breadcrumb and buttons', () => {
     const html = '<header><nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li></ol></nav><h1>Managed IT</h1><p>The lede.</p><div><a href="/contact">Get started</a><a href="/pricing">See pricing</a></div></header>';
     expect(htmlToText(html)).toBe('# Managed IT\n\nThe lede.');

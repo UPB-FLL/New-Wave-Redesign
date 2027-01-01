@@ -2,6 +2,81 @@
 
 ## Recent Changes
 
+### Service pages: a moving picture, a steady call to action, the empty half filled (2027-01-01)
+
+Owner's ask: "The cybersecurity page and other pages have a ton of text, and
+no moving images or true design engineering to draw the eyes and engage
+customers with a CTA. Review all pages, use design skill and search for
+public skills and git repos … Don't just use design and not explore better
+repo skills or plugins." This is the first part: the shared service-page
+template (`ServiceCategoryPage`, 16 pages, the one the menu's "Cybersecurity"
+opens). Every other page is as it was; nothing on the division side changed
+(its 21 built pages are byte-identical), and no sentence of copy was removed.
+
+- **Skills read** (as data: cloned read-only, nothing of theirs installed or
+  run): beyond the five of the design audit, `emilkowalski/skills`,
+  `thinhledev/human-design`, `coreyhaines31/marketingskills`,
+  `jakubkrehel/make-interfaces-feel-better`,
+  `kylezantos/design-motion-principles`, `LottieFiles/motion-design-skill`
+  and `ibelick/ui-skills`, and the `design:design-critique` skill. Most use
+  here: human-design (the only one written for a static, search-indexed
+  page: nothing in the first screen starts hidden, one scene a page, motion
+  inside the picture) and emilkowalski (exact curves and durations) for
+  motion; marketingskills (one action repeated at decision points, a phone
+  bar for a local service) and taste-skill for page flow. ui-skills' clone
+  holds links, not rules. Plugins seen in the catalogue and not installed:
+  Human Design, UI Motion Kit, Website Design, Vibrant Design, Postclick.
+- **Measured first** (34 non-legal pages, a browser at 390 and 1280px): one
+  page had anything moving (the homepage); 50 bands were 120 words or more
+  with no picture; the 16 template pages ran a median 5.9 screens (9.4 on a
+  phone) between calls to action, `/managed-it-services-miami` 12.1.
+- **Picture** (`brand/ServiceScene.tsx`, `serviceScene.css`): in the header
+  (`PageHeader aside`), the page's icon sends packets down a current to three
+  parts, named by the page's first three features (or the first section's
+  that lists three; never a list of prices, so West Palm Beach has none),
+  and the light moves from part to part every `CYCLE_MS`; pointing at a part
+  holds it. Still on the build render, the first browser render and under
+  reduced motion; paused off screen; `aria-hidden` (the page states the same
+  names below as headings). Phones show the drawing without the names.
+- **Calls to action**: the highlights card keeps to its own height, follows
+  the overview (`lg:sticky`) and holds the page's action and the phone
+  number; `brand/CtaStrip.tsx` repeats the action once after the features
+  (an aside without a heading; a light runs along its top edge every six
+  seconds); the questions get the action beside them from lg
+  (`FaqSection aside`); `brand/PhoneBar.tsx` fixes Call and the action to
+  the bottom of a phone's screen while no other primary button, form or the
+  footer is on screen (drawn in the browser only, `lg:hidden`). Every one
+  uses the page's own action label. The words added: "See how this would
+  work for your business.", "Have a question that is not here?", "Ask the
+  team that would do the work."
+- **Layout**: a section with paragraphs and rows sets them side by side from
+  lg (the rows stacked), where the paragraphs' other half was empty.
+  Answers stay in the open (no accordion: the decision of 2026-11-12).
+- **Buttons**: `.btn-primary` and `.btn-ghost-dark` press in (scale 0.97,
+  160ms), outside `.nwse-root`.
+- **`data-nosnippet`**: the strip, the card's action row and the block beside
+  the questions carry it, and `llmsTxt.ts` drops an element that does, so
+  `llms.txt` and `llms-full.txt` are unchanged and a search snippet is not a
+  call to action.
+- **Measured after** (the 16 pages, against the build before): pages with a
+  moving picture 1 to 16; median longest run between calls to action 5.9 to
+  2.1 screens on a desktop and 9.4 to 6.3 on a phone counting the page's own
+  buttons only (the phone bar covers the rest); desktop length the same
+  (6.6 to 6.4 screens), phone pages about a screen longer; no head, JSON-LD,
+  `llms.txt`, `llms-full.txt` or sitemap changed.
+- **Not done** (the rest of the owner's ask, in order): `/cybersecurity`,
+  `/services`, `/why-us`, `/about`, `/pricing`, the guides and the South
+  Florida page take the same pieces next; a "from $X" line beside a button
+  (which price on which page is the owner's call); a row of jump links on
+  the longest pages; the legal pages are documents and stay.
+- **Tests**: `ServiceScene.test.tsx`, `CtaStrip.test.tsx`,
+  `PhoneBar.test.tsx`, the "page flow" cases in
+  `ServiceCategoryPage.test.tsx`, the aside case in `FaqSection.test.tsx`,
+  the `data-nosnippet` case in `llmsTxt.test.ts`, three cases in
+  `design-floor.test.ts` (motion gated on `data-motion` and `data-visible`,
+  press feedback, the nosnippet marks), and one moving picture a page at
+  most in `it-page-layout.test.tsx`.
+
 ### No arrow after link or button text ("Option A") (2027-01-01)
 
 Owner's asks: "Yes give mockups" (the design audit's second style item: an

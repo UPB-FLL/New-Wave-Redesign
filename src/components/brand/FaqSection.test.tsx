@@ -17,6 +17,24 @@ describe('FaqSection', () => {
     expect(container.querySelector('details, aside, script')).toBeNull();
   });
 
+  // Owner, 2027-01-01: the half of the band beside the questions was empty; a page may put its next step there.
+  it('sets a block beside the questions when given one, and is unchanged without', () => {
+    const plain = render(<FaqSection items={items} />);
+    const list = plain.container.querySelector('.nw-measure') as HTMLElement;
+    expect(list.parentElement?.className).toContain('max-w-7xl');
+    plain.unmount();
+
+    const { container } = render(<FaqSection items={items} aside={<a href="/contact">Request an assessment</a>} />);
+    const aside = container.querySelector('aside') as HTMLElement;
+    expect(aside).toHaveClass('hidden', 'lg:block');
+    expect(aside).toHaveAttribute('data-nosnippet');
+    expect(aside).toHaveAccessibleName('Ask the team');
+    expect(aside.querySelector('h3')).toBeNull();
+    // The questions are still every answer in the open, outside the aside.
+    expect([...container.querySelectorAll('h3')].map((question) => question.textContent)).toEqual(items.map((item) => item.question));
+    expect(container.querySelector('details')).toBeNull();
+  });
+
   it('takes a title and a band tone', () => {
     const white = render(<FaqSection title="Pricing questions" items={items} />);
     expect(white.container.querySelector('h2')?.textContent).toBe('Pricing questions');

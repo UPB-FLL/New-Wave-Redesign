@@ -148,7 +148,11 @@ describe('ServiceCategoryPage with the long-form fields', () => {
       expect(answer.tagName).toBe('P');
       expect(answer.textContent).toBe(faqs[index].answer);
     });
-    expect(band.querySelector('details, summary, aside, script, button')).toBeNull();
+    expect(band.querySelector('details, summary, script, button')).toBeNull();
+    // The one aside in the band is the page's next step beside the questions; no question sits in it.
+    const asides = [...band.querySelectorAll('aside')];
+    expect(asides).toHaveLength(1);
+    expect(asides[0].querySelector('h3')).toBeNull();
   });
 
   it('shows exactly the strings the FAQPage node states', () => {
@@ -275,6 +279,101 @@ describe('ServiceCategoryPage feature groups', () => {
     // Both groups of the fixture: the feature band and the section that holds cards.
     expect(main.querySelectorAll('[data-role="ledger"]')).toHaveLength(2);
     expect(main.querySelector('.grid.gap-4.lg\\:grid-cols-3')).toBeNull();
+  });
+});
+
+// Owner, 2027-01-01: "a ton of text, and no moving images or true design
+// engineering to draw the eyes and engage customers with a CTA". The template
+// opens with one moving picture, keeps the page's next step beside the long
+// text, repeats it once between the features and the detail, and fills the
+// empty half beside a section's paragraphs. No sentence of copy is removed.
+describe('ServiceCategoryPage page flow', () => {
+  const three = ['Help desk', 'Remote support', 'On-site visits'].map((title) => ({ icon: Headphones, title, description: `${title} for the office.` }));
+  const flow: ServiceCategoryPageData = { ...full, assessmentLabel: 'Request an IT assessment', featureCards: three };
+  const bandOf = (main: HTMLElement, title: string) => byText(main, 'h2', title).closest('section') as HTMLElement;
+
+  it('opens with one picture that names its first three features', () => {
+    const { container } = renderPage(flow);
+    const scenes = container.querySelectorAll('[data-testid="service-scene"]');
+
+    expect(scenes).toHaveLength(1);
+    expect(scenes[0].closest('header')).not.toBeNull();
+    expect(scenes[0]).toHaveAttribute('aria-hidden', 'true');
+    expect([...scenes[0].querySelectorAll('.nw-service-parts li')].map((item) => item.textContent)).toEqual(['Help desk', 'Remote support', 'On-site visits']);
+  });
+
+  it('draws no picture from fewer than three features, or from a list of prices', () => {
+    expect(renderPage(full).container.querySelector('[data-testid="service-scene"]')).toBeNull();
+
+    const prices = ['$105 per computer', '$5 per user', '$175 per server'].map((title) => ({ icon: DollarSign, title, description: 'Per month.' }));
+    const priced = renderPage({ ...full, featureCards: undefined, sections: [{ title: 'Published rates', cards: prices }, { title: 'What the team covers', cards: three }] });
+    expect([...priced.container.querySelectorAll('.nw-service-parts li')].map((item) => item.textContent)).toEqual(['Help desk', 'Remote support', 'On-site visits']);
+
+    expect(renderPage({ ...full, featureCards: undefined, sections: [{ title: 'Published rates', cards: prices }] }).container.querySelector('[data-testid="service-scene"]')).toBeNull();
+  });
+
+  it("keeps the highlights at their own height beside the overview, with the page's next step in them", () => {
+    const { main } = renderPage(flow);
+    const card = bandOf(main, 'What is IT support from New Wave IT?').querySelector('aside') as HTMLElement;
+
+    expect(card).toHaveClass('self-start', 'lg:sticky', 'lg:top-28');
+    expect(card.querySelector('a.btn-primary')).toHaveAttribute('href', '/contact');
+    expect(card.querySelector('a.btn-primary')?.textContent).toBe('Request an IT assessment');
+    expect(card.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:5615641846');
+    expect(card.querySelector('a[href="/services"]')?.textContent).toBe('See all IT services');
+    // Every highlight is still listed.
+    for (const highlight of base.highlights) expect(card.textContent).toContain(highlight);
+  });
+
+  it('repeats the next step once, between the features and the detail', () => {
+    const { main } = renderPage(flow);
+    const strips = main.querySelectorAll('[data-testid="cta-strip"]');
+
+    expect(strips).toHaveLength(1);
+    expect(strips[0].querySelector('a.btn-primary')?.textContent).toBe('Request an IT assessment');
+    expect(bandOf(main, 'What IT support covers').compareDocumentPosition(strips[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(strips[0].compareDocumentPosition(bandOf(main, 'Published, per-device pricing')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // It adds no heading: the page's outline is the sections' own.
+    expect(strips[0].querySelector('h1, h2, h3, h4')).toBeNull();
+  });
+
+  it('has no strip on a page with nothing after its features', () => {
+    const { main } = renderPage({ ...base, sections: undefined });
+    expect(main.querySelector('[data-testid="cta-strip"]')).toBeNull();
+  });
+
+  it("sets a section's paragraphs beside its rows, and leaves a section without both as it was", () => {
+    const { main } = renderPage(flow);
+    const split = bandOf(main, 'Published, per-device pricing').querySelector('.lg\\:grid') as HTMLElement;
+
+    expect(split).not.toBeNull();
+    expect(split.children).toHaveLength(2);
+    expect(split.children[0]).toHaveClass('nw-measure');
+    expect([...split.children[0].querySelectorAll('p')].map((paragraph) => paragraph.textContent)).toEqual(full.sections![0].body);
+    expect(split.children[1]).toHaveClass('nw-ledger');
+    expect(bandOf(main, 'How getting started works').querySelector('.lg\\:grid')).toBeNull();
+  });
+
+  it("puts the page's next step beside the questions on a wide screen", () => {
+    const { main } = renderPage(flow);
+    const aside = bandOf(main, 'Frequently asked questions').querySelector('aside') as HTMLElement;
+
+    expect(aside).toHaveClass('hidden', 'lg:block');
+    expect(aside).toHaveAttribute('data-nosnippet');
+    expect(aside.querySelector('a.btn-primary')?.textContent).toBe('Request an IT assessment');
+    expect(aside.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:5615641846');
+  });
+
+  it('draws the phone bar in the browser only: the first render has none', () => {
+    expect(renderPage(flow).container.querySelector('[data-testid="phone-bar"]')).toBeNull();
+  });
+
+  it('promises no response time and states no figure in the words it adds', () => {
+    const { main } = renderPage(flow);
+    const added = [...main.querySelectorAll('[data-nosnippet] p')].map((paragraph) => paragraph.textContent);
+
+    expect(added).toEqual(['See how this would work for your business.', 'Have a question that is not here?', 'Ask the team that would do the work.']);
+    for (const line of added) expect(line).not.toMatch(/\d|minute|hour|same day|guarantee/i);
   });
 });
 
