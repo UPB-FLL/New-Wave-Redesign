@@ -1,6 +1,6 @@
 # New Wave: Social Engineering — division
 
-New Wave IT's growth division: a national, remote-first team that helps small
+New Wave IT's growth division: a national team that helps small
 businesses grow sales through data, integrations, and smart advertising,
 served from www.newwaveitfl.com without changing any existing New Wave IT URL.
 
@@ -49,14 +49,14 @@ national growth division for small businesses, built on three pillars.
   compact Current Navy band with the four facts in one glass tile) and as the
   first section (`OutcomeList`, three tinted panels).
 - **Hub** (`SocialEngineeringHubPage`), in order: hero (with a facts line:
-  nationwide, remote-first, reported against revenue; a `<p>`, never a list,
+  nationwide, calls in your time zone, reported against revenue; a `<p>`, never a list,
   each fact carrying its own trailing dot so a wrapped line ends on one), the
   opportunity with the growth loop (in a Current Navy panel), the three
   pillars (a Current Navy band), the six services, discovery (the journey
   strip and the five data points, with the journey scene), how we work (three
   steps with the method icons), the first 90 days (three phases and the
   weekly/monthly/quarterly `CadenceRow`), what we measure (Deep Current),
-  who we work with (`ChipList` of business types, with the remote-first
+  who we work with (`ChipList` of business types, with the time-zone
   note), part of New Wave IT, FAQ, and the call to the audit. Dark sections
   are four (hero, pillars, metrics, closing CTA), as `grounds.test.tsx`
   expects; see "Surfaces and colour roles" under "Brand implementation".
@@ -83,7 +83,8 @@ national growth division for small businesses, built on three pillars.
 | Smart advertising (the `marketing` slug) | `/social-engineering/marketing` |
 | Integrations & data (the `integration` slug) | `/social-engineering/integration` |
 | Analytics & oversight (the `digital-oversight` slug) | `/social-engineering/digital-oversight` |
-| Croissance (the audit, run by the Groundswell engine) | `/social-engineering/croissance` |
+| GroundSwell (the audit and app; `/croissance` redirects here) | `/social-engineering/groundswell` |
+| Headway (the implementation service; the six services are listed under it) | `/social-engineering/headway` |
 | Customers | `/social-engineering/customers` |
 | Contact us (clients, questions, partnerships) | `/social-engineering/contact-us` |
 | Book a discovery call (new projects) | `/social-engineering/contact` |
@@ -273,6 +274,34 @@ sheet) and the footer's division column. On a 320x568 phone the sheet's top
 row now wraps to two lines: the discovery-call button still fits the first
 screen, and the endorsement at the foot needs a short scroll.
 
+### Ledgers and rule columns, not card grids (2026-10-24)
+
+The grids of identical bordered cards are gone. Lists of things (services,
+outcomes, questions, customers, metrics) are **ledgers**: rows under
+hairlines (`.nwse-ledger`), the whole row the link where there is one, the
+item's icon in its colour role at the left, the arrow stepping toward the
+pointer on hover. Nothing is numbered: index labels read as filler. Grids of points (what we gather, what's
+included, the pillars, the phases, the measures, the reports) are **rule
+columns**: open columns under a 2px rule in the colour role (`.nwse-rule`,
+`--nwse-rule`). Icons sit uncontained in their role's colour; the tinted
+square tile stays only for stepper and timeline markers and the check lists.
+The hairline card (`.nwse-card`) is for what is a thing in itself: a table,
+the sample viewer, an ad preview. Reference: the Laws of UX on common region
+and proximity; grouping by alignment and hairlines rather than by boxes.
+
+### Metrics first, with a page per group (2026-10-24)
+
+The GroundSwell page opens on "What it measures": one card per group of the
+metrics the engine gathers (`content/groundswellMetrics.ts`), each with why it
+matters and a link to its own page at `/social-engineering/groundswell/<slug>`.
+The sub pages follow the page checklist below with one difference: their slugs
+live in `site.ts` (`GROUNDSWELL_METRIC_SLUGS`) and one component renders them
+all (`SocialEngineeringGroundswellMetricPage`), so adding a group means a slug
+in `site.ts`, a group in the content file, a `vercel.json` rewrite and a
+sitemap entry; the tests name anything missed. List only metrics the engine
+reads or models (`api/_lib/groundswell`); the page's test forbids sources it
+does not use.
+
 ### Layout: one part at a time (2026-10-21)
 
 The first version put every table on the page at once. The page now shows
@@ -320,6 +349,30 @@ The partner portal is no longer a division page. It lives at `/groundswell`
 "Partner portal" link points there. `/social-engineering/croissance/partners`,
 `/partners/dashboard` and `/partners/set-password` redirect permanently
 (`vercel.json`; `division-integration.test.ts` pins them).
+
+## Headway (`/social-engineering/headway`, 2026-10-26)
+
+Headway is the one service the division sells: GroundSwell's implementation
+service, with the six kinds of work listed under it. The page says what it
+is (GroundSwell finds and plans; Headway carries it out), lists the six
+services as a ledger (each linking to its own page, with what runs through
+the client's linked accounts and what the team carries out), how it works
+(switch on, set up, approve, carry out and measure), the setup checklist in
+plain words (accounts to sign in to, ids, access, logins), the ground rules
+(nothing without an approval; campaigns built paused; nothing invented;
+the accounts stay the client's; logins held encrypted), questions, and the
+call. Copy: `content/headway.ts`; the service catalogue, the automatic/team
+split and the setup items come from `src/lib/headway.ts`, which the
+platform itself runs on, so the page can never describe something Headway
+does not do. Brand: `docs/headway-branding.md`.
+
+Navigation: the desktop "Services" menu is now the **Headway** menu (the
+page at its head, the six services under it, and GroundSwell's line at its
+foot); the phone sheet has a Headway row above "Services under Headway"; the
+footer's services column is headed Headway with the page first; the hub's
+services band and every service page's "Where it fits" place the work under
+Headway, and the service hero's second button goes to the Headway page. The
+six service URLs are unchanged.
 
 ## Customers and Contact us
 
@@ -494,10 +547,12 @@ layouts; every small-screen rule is either a `max-width` media query in
   and 16px inputs (no iOS zoom on focus), and at every width for the section's
   currents (see "Section grounds"). New Wave IT pages are unchanged.
 - **Hero scenes.** On phones the page's line-art scene follows the actions
-  (so the primary button never moves), 288 × 192px; service pages leave it
-  out below 375px, where their summaries run 11–13 lines, the contact page
-  shows it from 1024px only, and landscape phones (below 1024px wide, at most
-  500px tall) never show it. See "Motion".
+  (so the primary button never moves), 288 × 192px (Contact us, from 375px);
+  the hub and service heroes carry the GroundSwell panel instead (a caption,
+  the logo, three stages) and show it only beside the text, from 1024px,
+  since under the buttons it read as a second hero with its caption wrapped;
+  the contact page shows its scene from 1024px only, and landscape phones
+  (below 1024px wide, at most 500px tall) never show one. See "Motion".
 
 ## Editing
 
@@ -896,8 +951,8 @@ starts proportionally wider (see "Enlarged text" below).
 
 | Page | Scene (`PAGE_SCENES` key) | Desktop (1024px and up) | Tablets (768–1023px) | Phones |
 |---|---|---|---|---|
-| Hub hero | `hub`: HubGrowthScene | beside the text and actions, centred on them: 320 × 213 at 1024–1279px, 480 × 320 from 1280px | 256 × 171, right of the actions, at the end of a 44rem row (x = 472–728px), so it stays with the text | 288 × 192 after the actions, centred (adds 208px) |
-| Service heroes | the slug, e.g. `social-media` | as the hub; digital oversight (Analytics & oversight) uses `heroSceneSize: 'compact'` (256 × 171, then 352 × 235 from 1280px), because its headline runs four lines beside the full-size scene | as the hub | as the hub from 375px; none below 375px, where the summaries run 11–13 lines |
+| Hub hero | `hub`: the GroundSwell panel (`GroundswellSignal`, no line art) | beside the text and actions, centred on them: 320 wide at 1024–1279px, 480 from 1280px | none (`sceneOnPhones="hide"`): under the actions the panel read as a second hero, its caption wrapping in the narrow box | none |
+| Service heroes | the slug, e.g. `social-media`: the GroundSwell panel with the page's own caption | as the hub; digital oversight (Analytics & oversight) uses `heroSceneSize: 'compact'` (256, then 352 wide from 1280px), because its headline runs four lines beside the full-size panel | none, as the hub | none |
 | Book a discovery call (`/contact`) hero | `contact`: ContactDiscoveryScene | `sceneSize="compact"`: 256 × 171 at 1024–1279px, then 352 × 235 from 1280px (the text is short; a full-size scene would only add height) | none: the hero has no actions to sit beside, so the scene would stand alone and push the form down | none, so the form follows the summary |
 | Hub, "What we gather" band | `hubSection`: HubJourneyScene (light tone, Cloud White knock-outs) | fills the empty sixth cell of the five-card grid (the list is a subgrid of one wrapper grid), so it adds no height | none | none |
 | Contact us hero | `contactUs`: ContactUsReplyScene | `sceneSize="compact"`, as the discovery call's (the text is as short) | as the hub: 256 × 171, right of the new-project link | 288 × 192 after the new-project link, from 375px; none below 375px, so the form starts on the first screen |

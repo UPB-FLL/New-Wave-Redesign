@@ -22,7 +22,7 @@ export * from './groundswellValidation';
  */
 
 const COLUMNS =
-  'id,business_name,city,website,instagram,competitors,notes,status,error,drive_folder_url,summary_pdf_url,deck_pdf_url,audit_pdf_url,partner_id,created_at,completed_at';
+  'id,business_name,city,website,instagram,facebook,competitors,notes,status,error,drive_folder_url,summary_pdf_url,deck_pdf_url,audit_pdf_url,partner_id,created_at,completed_at';
 
 /** The benchmark columns (migration 20261022120000); read only where the database has them. */
 const BENCHMARK_COLUMNS = ',kind,benchmark_pdf_url';
@@ -76,7 +76,51 @@ export interface AuditStep {
   error: string | null;
 }
 
-export { STEP_LABELS } from './groundswellSteps';
+/** Plain labels for Groundswell's steps (api/_lib/groundswell/steps.ts). */
+export const STEP_LABELS: Record<string, string> = {
+  competitors: 'Top competitors',
+  site: 'Website',
+  site_pages: 'Website pages',
+  maps: 'Google Maps',
+  search: 'Search rankings',
+  keywords: 'Keyword demand',
+  social: 'Instagram and Facebook',
+  ads: 'Ads',
+  ai_search: 'AI search',
+  linked: 'Linked accounts',
+  model: 'Write-up and ROI',
+  adplan: 'Ad plan and change ranking',
+  adcopy: 'Ad copy',
+  plans: 'Website plan and first week of posts',
+  visibility: 'Keywords, copy and first-month fixes',
+  social_depth: 'Instagram posts and reels',
+  ads_library: 'Ad libraries',
+  pricing: 'Offers and prices',
+  authority: 'Authority',
+  benchmark: 'Scorecard and plan',
+  deliver_benchmark: 'Benchmark PDF',
+  deliver_prepare: 'Reports storage',
+  deliver_audit: 'Full audit PDF',
+  deliver_deck: 'Slides PDF',
+  deliver_summary: 'Summary PDF',
+  deliver_geo: 'GEO developer brief',
+  deliver_internal: 'Internal visibility brief PDF',
+  creative: 'Instagram images for the ads',
+  adsets: 'Ad sets',
+  deliver_creatives: 'Ad images and carousel',
+  deliver_adsets: 'Ad sets PDF and import files',
+  search_terms: 'Google Ads search terms',
+  integrated: 'Integrated plan',
+  deliver_integrated: 'Integrated plan PDF',
+  deliver_finish: 'Finish and queue the next phase',
+  // The checks (api/_lib/groundswell/verify.ts), for every round the worker supports.
+  ...Object.fromEntries(
+    [2, 3, 4, 5].flatMap((r) => [
+      [`verify_read_${r}`, `Read again (round ${r})`],
+      [`verify_check_${r}`, `Compare and review (round ${r})`],
+    ])
+  ),
+};
 
 /** Each audit's steps in order, by audit id. Empty when there are none to show. */
 export async function listAuditSteps(auditIds: string[]): Promise<Record<string, AuditStep[]>> {
@@ -143,12 +187,35 @@ export async function startQueuedAudits(): Promise<number> {
 /** Which of Groundswell's services are set up in Vercel (names only, never values). */
 export interface SetupStatus {
   ready: boolean;
-  checks: { key: string; label: string; ok: boolean; required: boolean }[];
-  drive_owner: string;
+  /** Live checks only: what each service answered, in words; never a value. */
+  checks: { key: string; label: string; ok: boolean; required: boolean; detail?: string }[];
+  /** Who may open every report (GROUNDSWELL_ADMIN_EMAILS). */
+  report_admins: string[];
+  /** Live checks only (`getSetupStatus(true)`): every check ok, and the one-line verdict. */
+  live?: boolean;
+  complete?: boolean;
+  summary?: string;
 }
 
-export function getSetupStatus(): Promise<SetupStatus> {
-  return adminApi<SetupStatus>('/api/groundswell/run');
+export type ReportKind = 'summary' | 'deck' | 'audit' | 'benchmark' | 'adsets' | 'integrated' | 'internal';
+export const REPORT_LABELS: Record<ReportKind, string> = {
+  summary: 'Summary',
+  deck: 'Slides',
+  audit: 'Full audit',
+  benchmark: 'Competitive benchmark',
+  adsets: 'Ad sets',
+  integrated: 'Integrated plan',
+  internal: 'Internal visibility brief',
+};
+
+/** A short-lived link to a report, for an admin on the allow-list. */
+export async function adminReportUrl(auditId: string, kind: ReportKind): Promise<string> {
+  return (await adminApi<{ url: string }>(`/api/groundswell/report?audit=${encodeURIComponent(auditId)}&kind=${kind}`)).url;
+}
+
+/** Which services are set up; with `live`, each one is asked to answer (slower; the "Check connections" button). */
+export function getSetupStatus(live = false): Promise<SetupStatus> {
+  return adminApi<SetupStatus>(live ? '/api/groundswell/run?check=live' : '/api/groundswell/run');
 }
 
 export type PartnerStatus = 'invited' | 'active' | 'disabled';
@@ -166,7 +233,7 @@ export interface GroundswellPartner {
   /** The name and logo the partner's reports carry; missing before the white-label migration (20261023120000). */
   display_name?: string | null;
   logo_url?: string | null;
-  /** Audits the partner may start a day; null for the default. Missing before migration 20261025120000. */
+  /** Runs the partner may start in 24 hours; null for the default. Missing before migration 20270101120000. */
   daily_run_limit?: number | null;
 }
 
@@ -196,12 +263,12 @@ export function updatePartner(id: string, action: 'resend' | 'disable' | 'enable
   return adminApi('/api/groundswell/partners', { method: 'PATCH', body: JSON.stringify({ id, action }) });
 }
 
-/** Sets the name and logo a partner's reports carry instead of New Wave's. */
-/** How many audits a partner may start a day (null: the default, DEFAULT_DAILY_RUNS in the engine). */
-export function setPartnerLimits(id: string, limits: { daily_run_limit: number | null }): Promise<{ partner: GroundswellPartner }> {
-  return adminApi('/api/groundswell/partners', { method: 'PATCH', body: JSON.stringify({ id, action: 'limits', ...limits }) });
+/** How many runs a partner may start in 24 hours (null: the default, DEFAULT_DAILY_RUNS). */
+export function setPartnerLimit(id: string, daily_run_limit: number | null): Promise<{ partner: GroundswellPartner }> {
+  return adminApi('/api/groundswell/partners', { method: 'PATCH', body: JSON.stringify({ id, action: 'limits', daily_run_limit }) });
 }
 
+/** Sets the name and logo a partner's reports carry instead of New Wave's. */
 export function setPartnerBranding(id: string, branding: { display_name: string; logo_url: string }): Promise<{ partner: GroundswellPartner }> {
   return adminApi('/api/groundswell/partners', { method: 'PATCH', body: JSON.stringify({ id, action: 'branding', ...branding }) });
 }

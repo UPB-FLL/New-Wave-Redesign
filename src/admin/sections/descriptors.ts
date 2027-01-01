@@ -1,4 +1,5 @@
-import type { ListField, ScalarField, SectionDescriptor, SelectOption } from './types';
+import { STATUS_SERVICES } from '../../lib/statusPages';
+import type { ScalarField, SectionDescriptor, SelectOption } from './types';
 
 /**
  * One descriptor per `site_content` section the public site reads. Keys,
@@ -30,9 +31,8 @@ export const HERO: SectionDescriptor = {
     {
       anchor: 'hero', id: 'headline',
       title: 'Headline',
-      description: 'Badge, headline, and the text under it',
+      description: 'Headline and the text under it',
       fields: [
-        text('badge', 'Badge text', 'Small label above the main headline'),
         text('headline_part1', 'Headline part 1', 'First part of the main headline'),
         text('headline_accent', 'Headline accent 1 (teal)', 'Word that gets the teal gradient'),
         text('headline_part2', 'Headline part 2', 'Second part of the headline'),
@@ -67,35 +67,6 @@ export const HERO: SectionDescriptor = {
         key: 'feature_cards', label: 'Feature cards', kind: 'list', itemLabel: 'card', titleKey: 'title', subtitleKey: 'desc',
         fields: [text('title', 'Title'), textarea('desc', 'Description')],
         newItem: { title: '', desc: '' },
-      }],
-    },
-  ],
-};
-
-const TRUST_ICONS: SelectOption[] = ['Shield', 'Award', 'Star', 'Users', 'TrendingUp', 'CheckCircle', 'Lock', 'Cloud', 'Server', 'Zap', 'Globe', 'Briefcase']
-  .map((v) => ({ value: v, label: v.replace(/([a-z])([A-Z])/g, '$1 $2') }));
-
-export const TRUSTBAR: SectionDescriptor = {
-  section: 'trustbar',
-  title: 'Trust bar',
-  description: 'Partnerships shown below the hero. Only documented partners (Huntress, Microsoft, Cisco).',
-  url: '/',
-  blocks: [
-    { anchor: 'trust-bar', id: 'heading', title: 'Heading', fields: [text('heading', 'Heading text', 'e.g. Trusted by businesses across South Florida')] },
-    {
-      anchor: 'trust-bar', id: 'items',
-      title: 'Trust items',
-      fields: [{
-        key: 'items', label: 'Trust items', kind: 'list', itemLabel: 'item', titleKey: 'label', subtitleKey: 'sub',
-        fields: [select('icon', 'Icon', TRUST_ICONS), text('label', 'Label', 'e.g. Huntress Partner'), text('sub', 'Subtitle', 'e.g. Managed threat detection')],
-        newItem: { icon: 'Shield', label: '', sub: '' },
-        defaults: [
-          { icon: 'Shield', label: 'Huntress Partner', sub: 'Managed threat detection' },
-          { icon: 'Award', label: 'Microsoft Partner', sub: 'Microsoft 365 and Azure' },
-          { icon: 'Users', label: 'Cisco Partner', sub: 'Network solutions' },
-          { icon: 'Star', label: 'Flat-Rate Pricing', sub: 'Published per-device rates' },
-          { icon: 'Briefcase', label: 'Local Team', sub: 'Fort Lauderdale based' },
-        ],
       }],
     },
   ],
@@ -162,9 +133,9 @@ export const WHYUS: SectionDescriptor = {
       fields: [
         text('how_it_works_title', 'Section title', 'e.g. How It Works'),
         textarea('how_it_works_desc', 'Section description'),
-        ...[1, 2, 3].flatMap((n) => [
-          text(`how_step${n}_title`, `Step ${n} title`, ['e.g. Assessment', 'e.g. Planning', 'e.g. Implementation & Support'][n - 1]),
-          textarea(`how_step${n}_desc`, `Step ${n} description`),
+        ...['Assessment', 'Planning', 'Implementation & Support'].flatMap((stage, index) => [
+          text(`how_step${index + 1}_title`, `${stage} title`, `e.g. ${stage}`),
+          textarea(`how_step${index + 1}_desc`, `${stage} description`),
         ]),
       ],
     },
@@ -276,50 +247,28 @@ export const FOOTER: SectionDescriptor = {
   ],
 };
 
-const PRICING_TIERS: ListField['defaults'] = [
-  { name: 'SaaS - Starter', description: 'Cloud software for small teams', price: '$199', period: '/month (up to 5 users)', features: ['5 user accounts', 'Cloud-based access', 'Email support (24h response)', '10GB cloud storage', 'Basic reporting', 'Monthly backups', 'API access'], highlight: false, accent: ACCENTS.teal },
-  { name: 'SaaS - Professional', description: 'Comprehensive cloud solution', price: '$599', period: '/month (up to 25 users)', features: ['25 user accounts', 'Multi-device sync', 'Priority support (4h response)', '250GB cloud storage', 'Advanced analytics', 'Daily automated backups', 'Custom integrations', 'Role-based access control'], highlight: true, accent: ACCENTS.deepTeal },
-  { name: 'SaaS - Enterprise', description: 'Unlimited cloud infrastructure', price: '$1,299', period: '/month (unlimited users)', features: ['Unlimited user accounts', 'Real-time collaboration', '24/7 priority support (1h response)', 'Unlimited storage', 'Custom dashboards', 'Hourly backups', 'Dedicated API', 'SSO & SAML', 'Custom training'], highlight: false, accent: ACCENTS.green },
-  { name: 'HaaS - Basic', description: 'Essential hardware support', price: '$299', period: '/month (up to 10 devices)', features: ['Hardware monitoring', 'Patch management', 'Remote troubleshooting', 'Email support', 'Monthly maintenance', 'Basic security updates', 'Hardware diagnostics'], highlight: false, accent: ACCENTS.teal },
-  { name: 'HaaS - Professional', description: 'Complete hardware management', price: '$699', period: '/month (up to 50 devices)', features: ['Full device management', 'Proactive monitoring 24/7', 'On-site support available', 'Priority phone support (2h response)', 'Weekly maintenance', 'Security compliance', 'Device lifecycle management', 'Hardware refresh planning'], highlight: false, accent: ACCENTS.deepTeal },
-  { name: 'HaaS - Enterprise', description: 'Complete infrastructure management', price: '$1,499', period: '/month (unlimited devices)', features: ['Unlimited device management', 'Real-time monitoring & alerts', '24/7 on-site support', 'Dedicated account manager', 'Daily preventive maintenance', 'Compliance & security audits', 'Hardware replacement service', 'Disaster recovery planning', 'Custom SLA agreements'], highlight: false, accent: ACCENTS.green },
-  { name: 'Support - Standard', description: 'Business hours support', price: '$85-150', period: '/hour (8am-5pm M-F)', features: ['Business hours availability', '24-hour response time', 'Remote support only', 'Email & phone support', 'Incident logging', 'Basic troubleshooting', 'Issue tracking'], highlight: false, accent: ACCENTS.teal },
-  { name: 'Support - Priority', description: 'Extended hours with faster response', price: '$125-200', period: '/hour (7am-9pm M-F)', features: ['Extended hours availability', '4-hour response time', 'Remote & on-site support', 'Priority email & phone', 'Real-time chat support', 'Advanced troubleshooting', 'Change management', 'Monthly reviews'], highlight: true, accent: ACCENTS.deepTeal },
-  { name: 'Support - 24/7 Premium', description: 'Round-the-clock expert support', price: '$175-300', period: '/hour (24/7/365)', features: ['24/7/365 availability', '1-hour emergency response', 'On-site support included', 'Dedicated support team', '24/7 remote access', 'Emergency hotline', 'Proactive monitoring', 'Monthly strategy sessions', 'Quarterly reviews'], highlight: false, accent: ACCENTS.green },
-];
-
+// The SaaS / HaaS / Support tiers that used to sit here were never rendered
+// by /pricing (the page shows the quote builder, fed by pricing_units) and
+// were retired on 2026-10-26 (GEO audit, owner's call); migration
+// 20261103120000 removes the stored row.
 export const PRICING: SectionDescriptor = {
   section: 'pricing',
-  title: 'Plans and tiers',
-  description: 'The plans on /pricing.',
+  title: 'Pricing page',
+  description: 'The headline on /pricing. The rates themselves are the quote builder units.',
   url: '/pricing',
   blocks: [
     { id: 'headline', title: 'Headline', fields: headlineBlock({ label: 'e.g. Transparent Pricing', accent: 'The word that gets the gradient colour (e.g. Plans)' }) },
-    {
-      id: 'tiers',
-      title: 'Tiers',
-      fields: [{
-        key: 'tiers', label: 'Tiers', kind: 'list', itemLabel: 'tier', titleKey: 'name', subtitleKey: 'price',
-        fields: [
-          text('name', 'Plan name'),
-          text('description', 'Description'),
-          text('price', 'Price', 'e.g. $99 or $199-299'),
-          text('period', 'Billing period', 'e.g. /month (up to 5 users)'),
-          strings('features', 'Features'),
-          { key: 'highlight', label: 'Highlight this plan', kind: 'checkbox', hint: 'Shown as the recommended plan' },
-          color('accent', 'Accent colour'),
-        ],
-        newItem: { name: '', description: '', price: '', period: '', features: [], highlight: false, accent: ACCENTS.teal },
-        defaults: PRICING_TIERS,
-      }],
-    },
   ],
 };
 
+// /status links each service to its provider's own status page and states no
+// status of its own (2026-10-27), so an entry stores the link in place of the
+// status, uptime and check time it used to (entries stored before keep them,
+// unread; the page links those by name).
 export const STATUS: SectionDescriptor = {
   section: 'status',
   title: 'Status page',
-  description: 'Service status on /status.',
+  description: 'The official status pages listed on /status.',
   url: '/status',
   blocks: [
     {
@@ -329,22 +278,20 @@ export const STATUS: SectionDescriptor = {
         text('section_label', 'Section label'),
         text('headline', 'Headline'),
         textarea('subheadline', 'Subheadline'),
-        text('last_updated', 'Last updated', 'e.g. Just now or 5 minutes ago'),
       ],
     },
     {
       id: 'services',
       title: 'Services',
       fields: [{
-        key: 'services', label: 'Services', kind: 'list', itemLabel: 'service', titleKey: 'name', subtitleKey: 'status',
+        key: 'services', label: 'Services', kind: 'list', itemLabel: 'service', titleKey: 'name', subtitleKey: 'url',
         fields: [
           text('name', 'Service name'),
           select('category', 'Category', [{ value: 'saas', label: 'SaaS service' }, { value: 'isp', label: 'Internet service provider' }]),
-          select('status', 'Status', [{ value: 'operational', label: 'Operational' }, { value: 'degraded', label: 'Degraded' }, { value: 'down', label: 'Down' }]),
-          { key: 'uptime', label: 'Uptime %', kind: 'number', hint: 'e.g. 99.9' },
-          text('lastChecked', 'Last checked', 'e.g. 2 min ago'),
+          text('url', 'Official status page', "The provider's own https:// page. Without one, only a service the site already links is shown"),
         ],
-        newItem: { name: 'New service', category: 'saas', status: 'operational', uptime: 99.9, lastChecked: '1 min ago' },
+        newItem: { name: 'New service', category: 'saas', url: '' },
+        defaults: STATUS_SERVICES,
       }],
     },
   ],
@@ -439,5 +386,5 @@ export const THREATS_DETAIL: SectionDescriptor = {
 
 /** Every descriptor, keyed by section. */
 export const SECTIONS: Record<string, SectionDescriptor> = Object.fromEntries(
-  [HERO, TRUSTBAR, SERVICES, WHYUS, ABOUT, CONTACT, FOOTER, PRICING, STATUS, SERVICES_CATEGORIES, SERVICES_DETAIL, THREATS_DETAIL].map((d) => [d.section, d]),
+  [HERO, SERVICES, WHYUS, ABOUT, CONTACT, FOOTER, PRICING, STATUS, SERVICES_CATEGORIES, SERVICES_DETAIL, THREATS_DETAIL].map((d) => [d.section, d]),
 );

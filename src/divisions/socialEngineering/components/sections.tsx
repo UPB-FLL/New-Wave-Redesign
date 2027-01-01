@@ -4,10 +4,11 @@ import { NwseIcon } from '../icons/NwseIcon';
 import type { DivisionIconName } from '../icons/iconData';
 import type { ScenePageKey } from '../motion/scenes';
 import { SceneSlot } from '../motion/scenes/SceneSlot';
-import { DIVISION_BASE_PATH, DIVISION_CONTACT_PATH, DIVISION_PRIMARY_CTA } from '../site';
+import { DIVISION_BASE_PATH, DIVISION_CONTACT_PATH, DIVISION_PRIMARY_CTA, DIVISION_SERVICE_SLUGS } from '../site';
 import type { DivisionFaq, DivisionGlance, DivisionPageSeo, DivisionPillar, DivisionPillarKey, DivisionPoint, DivisionRoadmapPhase } from '../types';
 import { DivisionCurrents } from './DivisionCurrents';
 import { PILLAR_STYLE, accentAt, type SurfaceColor } from './pillarStyle';
+import { GroundswellSignal } from './GroundswellEngine';
 
 /** A section's ground: light tones (Band) or dark (a navy or Deep Current band). */
 export type SurfaceTone = 'light' | 'dark';
@@ -111,15 +112,17 @@ function PageScene({
   tone,
   className,
   style,
+  branded = false,
 }: {
   page: ScenePageKey;
   tone: 'dark' | 'light';
   className?: string;
   style?: CSSProperties;
+  branded?: boolean;
 }) {
   return (
     <div aria-hidden="true" data-page-scene={page} className={className} style={style}>
-      <SceneSlot page={page} tone={tone} />
+      {branded ? <GroundswellSignal page={page} /> : <SceneSlot page={page} tone={tone} />}
     </div>
   );
 }
@@ -136,7 +139,9 @@ const HERO_SCENE_KNOCKOUT: CSSProperties = {
 
 /**
  * The hero's scene. Phones: after the actions, 18rem wide and centred under the
- * full-width buttons. sm: the same, left-aligned. From 48em (md at the default
+ * full-width buttons (the branded GroundSwell panel never: the hub and service
+ * pages pass `sceneOnPhones="hide"`, so it shows only beside the text). sm:
+ * the same, left-aligned. From 48em (md at the default
  * text size): 16rem, to the right of the actions, at the end of a 44rem row
  * (the summary's measure, plus a little), so it stays with the text rather
  * than the container's edge. From 64em (lg): the hero grid's second column,
@@ -147,6 +152,7 @@ function HeroScene({ page, onPhones }: { page: ScenePageKey; onPhones: HeroScene
     <PageScene
       page={page}
       tone="dark"
+      branded={page === 'hub' || (DIVISION_SERVICE_SLUGS as readonly string[]).includes(page)}
       style={HERO_SCENE_KNOCKOUT}
       className={`mx-auto mt-4 w-full max-w-[18rem] sm:mx-0 sm:mt-10 [@media(min-width:48em)]:ml-auto [@media(min-width:48em)]:mt-8 [@media(min-width:48em)]:w-[16rem] [@media(min-width:48em)]:shrink-0 [@media(min-width:64em)]:col-start-2 [@media(min-width:64em)]:row-span-2 [@media(min-width:64em)]:row-start-1 [@media(min-width:64em)]:mt-0 [@media(min-width:64em)]:w-full [@media(min-width:64em)]:max-w-none [@media(min-width:64em)]:self-center max-lg:[@media(max-height:500px)]:hidden ${HERO_SCENE_ON_PHONES[onPhones]}`}
     />
@@ -199,7 +205,7 @@ export function DivisionHero({
   summary: string;
   breadcrumbs?: DivisionPageSeo['breadcrumbs'];
   actions?: ReactNode;
-  /** Short facts under the summary ("Nationwide, remote-first"), as one dotted line, never a list. */
+  /** Short facts under the summary ("Nationwide", "Calls in your time zone"), as one dotted line, never a list. */
   facts?: readonly string[];
   /** Render the kicker as the first line of the H1 (keeps a brand-line headline topical). */
   kickerInHeading?: boolean;
@@ -212,15 +218,16 @@ export function DivisionHero({
 }) {
   // Balanced below lg, so a tablet hero never ends on a one-word line.
   const headingClass = 'nwse-type-display-1 mt-3 max-w-4xl text-[var(--nw-cloud-white)] max-lg:text-balance sm:mt-4';
-  // Each fact carries its own trailing separator, so a wrapped line ends on a
-  // dot rather than starting with one.
+  // Each fact carries its own trailing separator (a hairline in the text's
+  // colour, no accent), so a wrapped line ends on one rather than starting
+  // with one.
   const factsLine = facts?.length ? (
     <p className="nwse-type-label mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[var(--nw-mist-gray)] sm:mt-6" data-role="hero-facts">
       {facts.map((fact, index) => (
         <span key={fact} className="flex items-center gap-x-3">
           {fact}
           {index < facts.length - 1 ? (
-            <span aria-hidden="true" className="h-1 w-1 rounded-full" style={{ background: 'var(--nwse-lure-amber)' }} />
+            <span aria-hidden="true" className="h-3 w-px bg-current opacity-40" />
           ) : null}
         </span>
       ))}
@@ -364,9 +371,10 @@ const FIVE_CENTRED_DIV =
   'md:grid-cols-4 md:[&>div]:col-span-2 md:[&>div:nth-child(5)]:col-start-2 lg:grid-cols-6 lg:[&>div:nth-child(4)]:col-start-2 lg:[&>div:nth-child(5)]:col-start-auto';
 
 /**
- * Cards for a list of points. A five-card, three-column grid centres its
- * second row under the first (FIVE_CENTRED_LI); otherwise an odd last card
- * spans the row on tablets.
+ * A list of points as open columns, each under a 2px rule in its colour (no
+ * card, no index). A five-point, three-column grid centres its second row under the
+ * first (FIVE_CENTRED_LI); otherwise an odd last point spans the row on
+ * tablets. Below md the points are hairline rows (.nwse-hairlines).
  */
 export function PointGrid({
   points,
@@ -376,26 +384,26 @@ export function PointGrid({
 }: {
   points: readonly DivisionPoint[];
   columns?: 2 | 3;
-  /** `hairline`: the white card with a Mist Gray border; `soft`: a borderless white tile with a soft shadow (for Cloud White bands). */
+  /** Kept for callers; both read as the same open column now. */
   variant?: 'hairline' | 'soft';
-  /** The short bar over each title: amber on every card, or the colour roles in rotation. */
+  /** The rule over each title: amber on every column, or the colour roles in rotation. */
   accents?: 'amber' | 'cycle';
 }) {
+  void variant;
   const centred = columns === 3 && points.length === 5;
   const items = points.map((point, index) => (
-    <li key={point.title} className={`${variant === 'soft' ? 'nwse-soft' : 'nwse-card'} py-5 md:p-5 lg:p-6`}>
-      <span
-        className="block h-[3px] w-6 rounded-full md:h-1 md:w-10"
-        style={{ background: accents === 'cycle' ? accentAt(index).accent : 'var(--nwse-lure-amber)' }}
-        aria-hidden="true"
-      />
-      <h3 className="nwse-type-title-2 mt-3 text-[var(--nw-current-navy)] md:mt-4 lg:mt-5">{point.title}</h3>
+    <li
+      key={point.title}
+      className="nwse-rule py-5 md:pt-5 md:pb-2 lg:pt-6"
+      style={{ '--nwse-rule': accents === 'cycle' ? accentAt(index).accent : 'var(--nwse-lure-amber)' } as CSSProperties}
+    >
+      <h3 className="nwse-type-title-2 text-[var(--nw-current-navy)]">{point.title}</h3>
       <p className="nwse-type-body-small mt-2 text-[var(--nw-slate)]">{point.detail}</p>
     </li>
   ));
   return (
     <ul
-      className={`nwse-hairlines mt-6 grid grid-cols-1 gap-0 sm:mt-8 md:gap-4 lg:mt-10 ${centred ? FIVE_CENTRED_LI : `md:grid-cols-2 ${columns === 3 ? 'lg:grid-cols-3' : ''} ${ODD_ORPHAN_LI}`}`}
+      className={`nwse-hairlines mt-6 grid grid-cols-1 gap-0 sm:mt-8 md:gap-x-8 md:gap-y-6 lg:mt-10 lg:gap-x-10 ${centred ? FIVE_CENTRED_LI : `md:grid-cols-2 ${columns === 3 ? 'lg:grid-cols-3' : ''} ${ODD_ORPHAN_LI}`}`}
       data-centred={centred ? 'true' : undefined}
     >
       {items}
@@ -404,28 +412,41 @@ export function PointGrid({
 }
 
 /**
- * A card's Plex Mono label ("Step 01", "Phase 01"), led by its marker tile: a
- * 24px icon in a 48px tile (one step up from the 20px service icons in their
- * 44px tiles), or, with `number`, the step's number in the same tile. The
- * tile takes a colour role (`color.tile`); the label stays Tide Blue. With
- * `rail`, a hairline follows the label (.nwse-rail in division.css: the
- * stepper's rail to the next step, shown from md).
+ * A card's optional Plex Mono label (such as "Days 1–30"), led by its marker
+ * tile: a 24px icon in a 48px tile, or a neutral dot when `marker` is set
+ * without an icon. The tile takes a colour role (`color.tile`); the label
+ * stays Tide Blue. With `rail`, a hairline follows the marker and label
+ * (.nwse-rail in division.css: the stepper's rail to the next step, shown
+ * from md).
  */
 function CardLabel({
   icon,
-  number,
+  marker = false,
   color,
   rail = false,
+  plain = false,
   children,
 }: {
   icon?: DivisionIconName;
-  number?: number;
+  marker?: boolean;
   color?: SurfaceColor;
   rail?: boolean;
-  children: ReactNode;
+  /** The icon uncontained, in the role's colour, instead of in a tile (the roadmap's open columns). */
+  plain?: boolean;
+  children?: ReactNode;
 }) {
-  const label = <p className="nwse-type-label nwse-label">{children}</p>;
-  if (!icon && number === undefined) return label;
+  const label = children ? <p className="nwse-type-label nwse-label">{children}</p> : null;
+  if (!icon && !marker) return label;
+  if (plain && icon) {
+    return (
+      <div className="nwse-cardlabel flex items-center gap-3">
+        <span className="shrink-0" style={{ color: color?.deep ?? 'var(--nw-current-navy)' }} aria-hidden="true">
+          <NwseIcon name={icon} size={24} />
+        </span>
+        {label}
+      </div>
+    );
+  }
   // Below lg: a 40px tile with a 20px icon. Below md division.css pins the
   // tile to the timeline rail (StepList) or beside the title (RoadmapGrid).
   return (
@@ -434,9 +455,7 @@ function CardLabel({
         {icon ? (
           <NwseIcon name={icon} size={24} className="max-lg:h-5 max-lg:w-5" />
         ) : (
-          <span className="nwse-type-label nwse-type-numeric font-semibold text-[var(--nw-current-navy)]" aria-hidden="true">
-            {String(number).padStart(2, '0')}
-          </span>
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: color?.deep ?? 'var(--nw-current-navy)' }} aria-hidden="true" />
         )}
       </span>
       {label}
@@ -467,16 +486,16 @@ const STEP_GRID: Record<number, StepGrid> = {
 const STEP_GRID_FALLBACK: StepGrid = { className: `md:grid-cols-2 lg:grid-cols-4 ${ODD_ORPHAN_LI}`, columns: { md: 2, lg: 4 } };
 
 /**
- * The steps as a stepper from md: each marker tile (the step's icon, or its
- * number) and its "Step 01" label, then a hairline rail from the label to the
- * next step's tile (.nwse-rail in division.css), with no card chrome, so the
+ * The steps as a stepper from md: each marker tile (the step's icon, or a
+ * neutral dot), then a hairline rail from the marker to the next step's
+ * tile (.nwse-rail in division.css), with no card chrome, so the
  * row reads as one process rather than three more boxes. The last step has
  * no rail, nor does a step that ends a row, which the list declares per width
  * (data-columns-md/-lg/-xl). Below md the same list is a timeline
  * (.nwse-timeline). The tiles take the colour roles in rotation.
  */
 export function StepList({ steps }: { steps: readonly DivisionPoint[] }) {
-  const markers = steps.every((step) => step.icon) ? 'icon' : 'number';
+  const markers = steps.every((step) => step.icon) ? 'icon' : 'dot';
   const grid = STEP_GRID[steps.length] ?? STEP_GRID_FALLBACK;
   return (
     <ol
@@ -488,9 +507,7 @@ export function StepList({ steps }: { steps: readonly DivisionPoint[] }) {
     >
       {steps.map((step, index) => (
         <li key={step.title} className="relative md:pr-4">
-          <CardLabel icon={step.icon} number={step.icon ? undefined : index + 1} color={accentAt(index)} rail={index < steps.length - 1}>
-            Step {String(index + 1).padStart(2, '0')}
-          </CardLabel>
+          <CardLabel icon={step.icon} marker color={accentAt(index)} rail={index < steps.length - 1} />
           <h3 className="nwse-type-title-2 mt-1 text-[var(--nw-current-navy)] md:mt-4">{step.title}</h3>
           <p className="nwse-type-body-small mt-2 text-[var(--nw-slate)]">{step.detail}</p>
         </li>
@@ -538,8 +555,9 @@ export function JourneyStrip({ stages }: { stages: readonly string[] }) {
     >
       {stages.map((stage, index) => (
         <li key={stage} className="flex shrink-0 snap-start items-center gap-2">
-          <span className="nwse-type-label nwse-label rounded-md border px-3 py-1.5" style={{ borderColor: 'var(--nw-mist-gray)', background: 'var(--nw-pure-white)' }}>
-            <span className="text-[var(--nwse-lure-amber-deep)]">{String(index + 1).padStart(2, '0')}</span> {stage}
+          <span className="nwse-type-label nwse-label flex items-center gap-2 rounded-md border px-3 py-1.5" style={{ borderColor: 'var(--nw-mist-gray)', background: 'var(--nw-pure-white)' }}>
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--nwse-lure-amber-deep)]" aria-hidden="true" />
+            {stage}
           </span>
           {index < stages.length - 1 ? <NwseIcon name="chevron-right" size={14} className="text-[var(--nw-slate)]" /> : null}
         </li>
@@ -555,15 +573,18 @@ export function JourneyStrip({ stages }: { stages: readonly string[] }) {
  */
 export function RoadmapGrid({ phases }: { phases: readonly DivisionRoadmapPhase[] }) {
   return (
-    <ol className="nwse-roadmap mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-3 lg:mt-10 md:max-lg:grid-rows-[auto_auto_1fr] md:max-lg:gap-y-0">
+    <ol className="nwse-roadmap mt-6 grid grid-cols-1 gap-6 sm:mt-8 md:grid-cols-3 md:gap-8 lg:mt-10 lg:gap-10 md:max-lg:grid-rows-[auto_auto_1fr] md:max-lg:gap-y-0">
       {phases.map((phase, index) => {
-        // Capped cards: each phase wears the next colour role (cyan, green,
-        // amber) as a tinted header, so the three read as a progression.
+        // Open columns: each phase sits under a rule in the next colour role
+        // (cyan, green, amber), so the three read as a progression.
         const color = accentAt(index);
         return (
-          <li key={phase.phase} className="nwse-card relative overflow-hidden p-4 md:p-5 lg:p-6 md:max-lg:row-span-3 md:max-lg:grid md:max-lg:grid-rows-subgrid">
-            <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color.accent }} aria-hidden="true" />
-            <CardLabel icon={phase.icon} color={color}>
+          <li
+            key={phase.phase}
+            className="nwse-rule relative pt-4 md:pt-5 lg:pt-6 md:max-lg:row-span-3 md:max-lg:grid md:max-lg:grid-rows-subgrid"
+            style={{ '--nwse-rule': color.accent } as CSSProperties}
+          >
+            <CardLabel icon={phase.icon} color={color} plain>
               {phase.phase}
             </CardLabel>
             <h3 className={`nwse-type-title-1 ${phase.icon ? 'mt-0.5 md:mt-4' : 'mt-3'} text-[var(--nw-current-navy)]`}>{phase.title}</h3>
@@ -595,7 +616,7 @@ export function CheckList({ items, tone = 'light', color }: { items: readonly st
           <span className={`nwse-icon ${color?.tile ?? ''} ${tone === 'dark' ? 'nwse-icon-on-dark' : ''} mt-0.5 h-5 w-5 shrink-0`}>
             <NwseIcon name="check" size={15} />
           </span>
-          {item}
+          <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
         </li>
       ))}
     </ul>
@@ -622,14 +643,14 @@ export function MetricLabels({ labels }: { labels: readonly string[] }) {
 
 export function FaqList({ faqs }: { faqs: readonly DivisionFaq[] }) {
   return (
-    <div className="nwse-rowlist mt-6 flex flex-col gap-0 sm:mt-8 md:gap-3 lg:mt-10">
+    <div className="nwse-ledger mt-6 flex max-w-4xl flex-col gap-0 sm:mt-8 lg:mt-10">
       {faqs.map((faq) => (
-        <details key={faq.question} className="nwse-faq nwse-card group">
-          <summary className="flex items-center justify-between gap-4 p-4 text-left sm:p-5">
-            <h3 className="text-base font-semibold text-[var(--nw-current-navy)]">{faq.question}</h3>
+        <details key={faq.question} className="nwse-faq group">
+          <summary className="flex items-center justify-between gap-4 py-4 text-left sm:py-5">
+            <h3 className="nwse-type-title-2 text-[var(--nw-current-navy)]">{faq.question}</h3>
             <NwseIcon name="chevron-down" size={18} className="nwse-faq-chevron shrink-0 text-[var(--nwse-lure-amber-deep)] transition-transform" />
           </summary>
-          <p className="nwse-type-body-small px-4 pb-4 text-[var(--nw-slate)] sm:px-5 sm:pb-5">{faq.answer}</p>
+          <p className="nwse-type-body-small max-w-3xl pb-5 text-[var(--nw-slate)] sm:pb-6">{faq.answer}</p>
         </details>
       ))}
     </div>
@@ -721,32 +742,27 @@ export function Band({
 /**
  * The hub's three pillars, each in its own colour role (cyan, green, amber):
  * on a dark band (`tone="dark"`, the hub), glass tiles with a coloured cap,
- * a coloured icon tile, and the index in the role's colour; on a light band,
- * the same card washed in the role's tint. One column on phones, three from
- * lg; on tablets the third card spans the row rather than standing alone.
+ * its icon in the role's colour, under a rule in that colour; no card. One
+ * column on phones, three from lg; on tablets the third spans the row rather
+ * than standing alone.
  */
 export function PillarCards({ pillars, tone = 'light' }: { pillars: readonly DivisionPillar[]; tone?: SurfaceTone }) {
   const dark = tone === 'dark';
   return (
-    <ol className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2 lg:mt-10 lg:grid-cols-3 md:max-lg:[&>li:last-child:nth-child(odd)]:col-span-2" data-role="pillars">
-      {pillars.map((pillar, index) => {
+    <ol className="mt-6 grid grid-cols-1 gap-8 sm:mt-8 md:grid-cols-2 md:gap-x-8 lg:mt-10 lg:grid-cols-3 lg:gap-x-10 md:max-lg:[&>li:last-child:nth-child(odd)]:col-span-2" data-role="pillars">
+      {pillars.map((pillar) => {
         const color = PILLAR_STYLE[pillar.key];
         return (
           <li
             key={pillar.key}
             id={`pillar-${pillar.key}`}
-            className={`${dark ? 'nwse-glass' : `nwse-tint ${color.tint}`} relative flex flex-col overflow-hidden p-5 sm:p-6 lg:p-7`}
+            className="nwse-rule relative flex flex-col pt-5 sm:pt-6"
+            style={{ '--nwse-rule': color.accent } as CSSProperties}
           >
-            <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color.accent }} aria-hidden="true" />
-            <div className="flex items-center justify-between gap-4">
-              <span className={`nwse-icon ${color.tile} ${dark ? 'nwse-icon-on-dark' : ''} h-14 w-14 shrink-0`}>
-                <NwseIcon name={pillar.icon} size={28} />
-              </span>
-              <span className="nwse-type-label" style={{ color: dark ? color.onDark : color.deep }}>
-                {String(index + 1).padStart(2, '0')}
-              </span>
-            </div>
-            <h3 className={`nwse-type-title-1 mt-5 ${TEXT[tone].heading}`}>{pillar.title}</h3>
+            <span className="flex h-8 items-center" style={{ color: dark ? color.onDark : color.deep }} aria-hidden="true">
+              <NwseIcon name={pillar.icon} size={28} />
+            </span>
+            <h3 className={`nwse-type-title-1 mt-4 ${TEXT[tone].heading}`}>{pillar.title}</h3>
             <p className={`nwse-type-body mt-2 ${TEXT[tone].body}`}>{pillar.summary}</p>
             <div className="mt-4 border-t pt-4" style={{ borderColor: dark ? TEXT.dark.hairline : color.accent }}>
               <CheckList items={pillar.items} tone={tone} color={color} />
@@ -771,12 +787,13 @@ export function GlanceStrip({ items, labelledBy, tone = 'light' }: { items: read
     <dl
       aria-labelledby={labelledBy}
       data-role="glance"
-      className={`${dark ? 'nwse-glass' : 'nwse-card'} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`}
+      className="grid grid-cols-1 border-y sm:grid-cols-2 lg:grid-cols-4"
+      style={{ borderColor: hairline }}
     >
       {items.map((item, index) => (
         <div
           key={item.label}
-          className={`flex flex-col gap-1.5 px-5 py-4 sm:py-5 lg:px-6 ${index > 0 ? 'max-sm:border-t' : ''} ${index % 2 === 1 ? 'sm:border-l' : ''} ${index >= 2 ? 'sm:border-t lg:border-t-0' : ''} ${index > 0 ? 'lg:border-l' : ''}`}
+          className={`flex flex-col gap-1.5 py-4 sm:py-5 ${index > 0 ? 'max-sm:border-t' : ''} ${index % 2 === 1 ? 'sm:border-l sm:pl-5 lg:pl-6' : ''} ${index >= 2 ? 'sm:border-t lg:border-t-0' : ''} ${index > 0 ? 'lg:border-l lg:pl-6' : ''} ${index % 2 === 0 ? 'sm:pr-5 lg:pr-6' : ''} ${index > 0 ? 'lg:pr-6' : ''}`}
           style={{ borderColor: hairline }}
         >
           <dt className={`nwse-type-label ${dark ? '' : 'nwse-label'}`} style={dark ? { color: 'var(--nwse-lure-amber)' } : undefined}>
@@ -790,23 +807,19 @@ export function GlanceStrip({ items, labelledBy, tone = 'light' }: { items: read
 }
 
 /**
- * What changes for the business: three statements, each a panel washed in
- * the next colour role (cyan, green, amber) with a large numeral in the
- * role's text colour. One grouped list on phones (.nwse-rowlist), three
- * panels from md.
+ * What changes for the business: three statements as ledger rows, each led
+ * by a check icon in the next colour role (cyan, green, amber). No panels:
+ * the hairlines group them.
  */
 export function OutcomeList({ outcomes }: { outcomes: readonly string[] }) {
   return (
-    <ol className="nwse-rowlist mt-6 grid grid-cols-1 gap-0 sm:mt-8 md:grid-cols-3 md:gap-4 lg:mt-10" data-role="outcomes">
+    <ol className="nwse-ledger mt-6 flex max-w-4xl flex-col sm:mt-8 lg:mt-10" data-role="outcomes">
       {outcomes.map((outcome, index) => {
         const color = accentAt(index);
         return (
-          <li key={outcome} className={`nwse-tint ${color.tint} flex flex-col gap-3 p-5 sm:p-6 lg:p-7`}>
-            <span className="flex items-center gap-3" aria-hidden="true">
-              <span className="nwse-type-display-2 nwse-type-numeric" style={{ color: color.deep }}>
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="h-1 w-8 rounded-full" style={{ background: color.accent }} />
+          <li key={outcome} className="flex items-start gap-4 py-5 sm:gap-5 sm:py-6">
+            <span className="shrink-0" style={{ color: color.deep }} aria-hidden="true">
+              <NwseIcon name="check-circle" size={28} />
             </span>
             <p className="nwse-type-body text-[var(--nw-current-navy)]">{outcome}</p>
           </li>
@@ -817,14 +830,15 @@ export function OutcomeList({ outcomes }: { outcomes: readonly string[] }) {
 }
 
 /**
- * Where a service sits in the system: the three pillars as a row, each in its
- * tint, the one the service serves first outlined in its colour and tagged,
- * then a link to the hub's pillars. Stacked on phones, three across from md.
+ * Where a service sits in the system: the three pillars as columns under a
+ * rule, the one the service serves first in its own colour and tagged, the
+ * others under a hairline; then a link to the hub's pillars. Stacked on
+ * phones, three across from md.
  */
 export function PillarStrip({ pillars, active }: { pillars: readonly DivisionPillar[]; active: DivisionPillarKey }) {
   return (
     <>
-      <ol className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 md:grid-cols-3 md:gap-4 lg:mt-10" data-role="pillar-strip" data-active={active}>
+      <ol className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 md:grid-cols-3 md:gap-8 lg:mt-10 lg:gap-10" data-role="pillar-strip" data-active={active}>
         {pillars.map((pillar) => {
           const current = pillar.key === active;
           const color = PILLAR_STYLE[pillar.key];
@@ -832,10 +846,10 @@ export function PillarStrip({ pillars, active }: { pillars: readonly DivisionPil
             <li
               key={pillar.key}
               aria-current={current ? 'true' : undefined}
-              className={`nwse-tint ${color.tint} flex items-start gap-4 border-2 p-4 sm:p-5`}
-              style={{ borderColor: current ? color.accent : 'transparent' }}
+              className="nwse-rule flex items-start gap-4 pt-4 sm:pt-5"
+              style={{ '--nwse-rule': current ? color.accent : undefined } as CSSProperties}
             >
-              <span className={`nwse-icon ${color.tile} h-11 w-11 shrink-0`}>
+              <span className="mt-0.5 shrink-0" style={{ color: current ? color.deep : 'var(--nw-slate)' }} aria-hidden="true">
                 <NwseIcon name={pillar.icon} size={22} />
               </span>
               <div className="min-w-0">
@@ -893,26 +907,26 @@ export function CadenceRow({ cadence }: { cadence: readonly DivisionPoint[] }) {
 }
 
 /**
- * What the work is measured against, on a dark band: glass tiles, each led by
- * its icon in a tile of the next colour role and a label in that colour. Five
- * tiles centre their second row under the first (FIVE_CENTRED_DIV); any other
- * count runs two columns from md and three from lg.
+ * What the work is measured against, on a dark band: open columns under a
+ * rule in the next colour role, each led by its icon and a label in that
+ * colour. Five columns centre their second row under the first
+ * (FIVE_CENTRED_DIV); any other count runs two from md and three from lg.
  */
 export function MetricTiles({ metrics }: { metrics: readonly DivisionPoint[] }) {
   const centred = metrics.length === 5;
   return (
     <dl
-      className={`mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 lg:mt-10 ${centred ? FIVE_CENTRED_DIV : 'md:grid-cols-2 lg:grid-cols-3 md:max-lg:[&>div:last-child:nth-child(odd)]:col-span-2'}`}
+      className={`mt-6 grid grid-cols-1 gap-6 sm:mt-8 md:gap-x-8 lg:mt-10 lg:gap-x-10 ${centred ? FIVE_CENTRED_DIV : 'md:grid-cols-2 lg:grid-cols-3 md:max-lg:[&>div:last-child:nth-child(odd)]:col-span-2'}`}
       data-role="metric-tiles"
       data-centred={centred ? 'true' : undefined}
     >
       {metrics.map((metric, index) => {
         const color = accentAt(index);
         return (
-          <div key={metric.title} className="nwse-glass p-5 lg:p-6">
+          <div key={metric.title} className="nwse-rule pt-4 lg:pt-5" style={{ '--nwse-rule': color.accent } as CSSProperties}>
             <dt className="flex items-center gap-3">
               {metric.icon ? (
-                <span className={`nwse-icon ${color.tile} nwse-icon-on-dark h-11 w-11 shrink-0`}>
+                <span className="shrink-0" style={{ color: color.onDark }} aria-hidden="true">
                   <NwseIcon name={metric.icon} size={24} className="max-sm:h-5 max-sm:w-5" />
                 </span>
               ) : null}

@@ -25,7 +25,7 @@ import {
 } from '../../lib/supportApi';
 import FormPrivacyNotice from '../legal/FormPrivacyNotice';
 
-const superOpsPortalUrl = import.meta.env.VITE_SUPEROPS_PORTAL_URL || 'https://super-ops.newwaveitfl.com';
+const superOpsPortalUrl = import.meta.env.VITE_SUPEROPS_PORTAL_URL || 'https://newwave.superops.ai';
 
 const statusStyles: Record<PortalTicket['status'], { label: string; color: string; icon: typeof Clock }> = {
   open: { label: 'Open', color: 'var(--nw-signal-cyan)', icon: AlertCircle },
@@ -146,11 +146,11 @@ export default function CustomerPortalCard() {
       <div className="rounded-lg p-6 sm:p-8 nw-surface">
         <div className="mb-6 flex items-start gap-4">
           <div className="nw-icon-signal h-11 w-11 shrink-0">
-            <LogIn size={20} />
+            <LogIn size={20} aria-hidden="true" />
           </div>
           <div className="flex-1">
             <h3 className="nw-display text-xl text-brand-navy sm:text-2xl">Customer login</h3>
-            <p className="mt-1 text-sm text-[var(--nw-slate)]">Sign in with your email to see your live SuperOps tickets.</p>
+            <p className="mt-1 text-sm text-[var(--nw-slate)]">Sign in with your email to see your live support tickets.</p>
           </div>
         </div>
 
@@ -249,7 +249,7 @@ export default function CustomerPortalCard() {
                     <li key={ticket.id} className="rounded-md p-5 nw-panel-muted">
                       <div className="mb-2 flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-start gap-3">
-                          <StatusIcon size={18} style={{ color: status.color }} className="mt-0.5 shrink-0" />
+                          <StatusIcon size={18} style={{ color: status.color }} className="mt-0.5 shrink-0" aria-hidden="true" />
                           <div className="min-w-0">
                             <h4 className="truncate font-semibold text-brand-navy">{ticket.subject}</h4>
                             <p className="nw-meta mt-0.5 text-xs text-[var(--nw-slate)]">
@@ -279,7 +279,7 @@ export default function CustomerPortalCard() {
 
       <a href={superOpsPortalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-4 rounded-lg p-5 transition-colors hover:bg-[var(--nw-pure-white)] nw-panel-muted">
         <span>
-          <span className="block font-semibold text-brand-navy">Open the full SuperOps portal</span>
+          <span className="block font-semibold text-brand-navy">Open the full client portal</span>
           <span className="mt-0.5 block text-sm text-[var(--nw-slate)]">Reply on a ticket, upload files, view invoices, and manage your assets.</span>
         </span>
         <ExternalLink size={20} className="shrink-0 text-brand-tide-blue" />

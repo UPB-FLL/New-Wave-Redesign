@@ -1,0 +1,39 @@
+/* Dimensional illustrations settle into view once, over the section's own surface. */
+.gs-process-art { perspective: 1000px; }
+.gs-process-art-image { display: block; width: 100%; height: auto; user-select: none; transform-origin: 50% 70%; }
+.gs-process-drawing:not([data-playback='static']) .gs-process-art-image {
+  animation: gs-art-arrive 3200ms cubic-bezier(.23,1,.32,1) both;
+  animation-play-state: paused;
+}
+.gs-process-drawing:not([data-playback='static']) .gs-process-art-research .gs-process-art-image { animation-name: gs-art-survey; }
+.gs-process-drawing:not([data-playback='static']) .gs-process-art-model .gs-process-art-image { animation-name: gs-art-compare; }
+.gs-process-drawing:not([data-playback='static']) .gs-process-art-build .gs-process-art-image { animation-name: gs-art-compose; }
+.gs-process-drawing:not([data-playback='static']) .gs-process-art-deliver .gs-process-art-image { animation-name: gs-art-deliver; }
+.gs-process-drawing[data-playback='playing'] .gs-process-art .gs-process-art-image { animation-play-state: running; }
+@keyframes gs-art-arrive {
+  from { opacity: 0; transform: translateY(28px) rotateX(7deg) scale(.94); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gs-art-survey {
+  from { opacity: 0; transform: translateX(24px) rotateY(-7deg) scale(.95); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gs-art-compare {
+  from { opacity: 0; transform: rotateY(7deg) rotateZ(-2deg) scale(.94); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gs-art-compose {
+  from { opacity: 0; transform: translateY(22px) rotateZ(-3deg) scale(.94); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gs-art-deliver {
+  from { opacity: 0; transform: translate(20px,-16px) rotateY(-5deg) scale(.95); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@media(prefers-reduced-motion: reduce) { .gs-process-drawing .gs-process-art-image { animation: none !important; } }
+@media print { .gs-process-drawing .gs-process-art-image { animation: none !important; } }

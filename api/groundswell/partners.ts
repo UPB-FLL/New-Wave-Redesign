@@ -1,4 +1,4 @@
-import { buildPartnerBranding } from '../../src/lib/groundswellValidation.js';
+import { buildPartnerBranding, MAX_DAILY_RUNS } from '../../src/lib/groundswellValidation.js';
 import { requireAdmin } from '../_lib/adminKey.js';
 import { isValidEmail, methodGuard, readJsonBody, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 import {
@@ -21,15 +21,15 @@ import { getSupabaseAdmin, isSupabaseConfigured } from '../_lib/supabaseAdmin.js
  *   account), disable (also signs the partner out), enable, or branding
  *   ({ display_name, logo_url }: what the partner's reports carry instead of
  *   New Wave's name; the partner can set it from the portal too), or limits
- *   ({ daily_run_limit }: how many audits the partner may start a day, 0 to
- *   50, or null for the default).
+ *   ({ daily_run_limit }: how many runs the partner may start in 24 hours, or
+ *   null for the default).
  * Password hashes never leave the server.
  */
 
 const BASE_COLUMNS = 'id,company,contact_name,email,status,notes,created_at,last_sign_in_at';
 /** Read only where the database has them (migration 20261023120000). */
 const BRANDING_COLUMNS = ',display_name,logo_url';
-/** Read only where the database has it (migration 20261025120000). */
+/** Read only where the database has it (migration 20270101120000). */
 const LIMIT_COLUMNS = ',daily_run_limit';
 const missingColumn = (message: string | undefined) => /column .* does not exist|42703/i.test(message ?? '');
 
@@ -152,14 +152,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
     case 'limits': {
       const raw = body.daily_run_limit;
-      const limit = raw === null || raw === '' || raw === undefined ? null : Number(raw);
-      if (limit !== null && !(Number.isInteger(limit) && limit >= 0 && limit <= 50)) {
-        return res.status(400).json({ error: 'Runs a day is a whole number from 0 to 50, or blank for the default.' });
+      if (!(raw === null || (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw <= MAX_DAILY_RUNS))) {
+        return res.status(400).json({ error: `Runs a day is a whole number from 0 to ${MAX_DAILY_RUNS}, or blank for the default.` });
       }
-      const { data, error } = await withColumns((cols) => db.from('groundswell_partners').update({ daily_run_limit: limit }).eq('id', row.id).select(cols).single());
-      if (error && missingColumn(error.message)) return res.status(503).json({ error: 'Run limits need the database update (migration 20261025120000).' });
+      const { data, error } = await db.from('groundswell_partners').update({ daily_run_limit: raw }).eq('id', row.id).select(BASE_COLUMNS + BRANDING_COLUMNS + LIMIT_COLUMNS).single();
+      if (error && missingColumn(error.message)) return res.status(503).json({ error: 'Run limits need the database update (migration 20270101120000).' });
       if (error || !data) return res.status(500).json({ error: 'Could not save the limit.' });
-      return res.status(200).json({ partner: await withCount(data as PartnerRow) });
+      return res.status(200).json({ partner: await withCount(data as unknown as PartnerRow) });
     }
     case 'enable': {
       const status = password_hash ? 'active' : 'invited';

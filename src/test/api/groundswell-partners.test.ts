@@ -193,7 +193,7 @@ describe('invite and reset links', () => {
     const created = await call(partners, 'POST', { company: 'New Co', email: 'Hello@NewCo.example', contact_name: 'Ana' }, { authorization: 'Bearer admin-session' });
     expect(created.statusCode).toBe(201);
     expect(created.body.emailed).toBe(true);
-    expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'hello@newco.example', subject: 'Your Croissance partner account' }));
+    expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'hello@newco.example', subject: 'Your GroundSwell partner account' }));
     const token = new URL(created.body.invite_url).searchParams.get('token')!;
     expect(created.body.invite_url).toMatch(/^https:\/\/www\.newwaveitfl\.com\/groundswell\/set-password\?token=/);
 
@@ -220,7 +220,7 @@ describe('invite and reset links', () => {
     expect([real.statusCode, fake.statusCode, off.statusCode]).toEqual([200, 200, 200]);
     expect(real.body).toEqual(fake.body);
     expect(mail.send).toHaveBeenCalledTimes(1);
-    expect(mail.send.mock.calls[0][0]).toMatchObject({ to: SAM, subject: 'Reset your Croissance partner password' });
+    expect(mail.send.mock.calls[0][0]).toMatchObject({ to: SAM, subject: 'Reset your GroundSwell partner password' });
   });
 });
 
@@ -255,20 +255,20 @@ describe('partner audits', () => {
     expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'contact@newwaveitfl.com' }));
   });
 
-  it('queues a competitor benchmark, which needs two competitors', async () => {
+  it('queues a competitor benchmark with any number of competitors (the engine picks the missing ones)', async () => {
     const base = { business_name: 'Bench Shop', website: 'bench.example', kind: 'benchmark' };
     const one = await call(partnerAudits, 'POST', { ...base, competitors: [{ name: 'A', website: 'a.example' }] }, await partnerHeaders());
-    expect(one.statusCode).toBe(400);
-    expect(one.body.error).toMatch(/two competitors/);
-    const two = await call(partnerAudits, 'POST', { ...base, competitors: [{ name: 'A', website: 'a.example' }, { name: 'B', instagram: 'b_shop' }] }, await partnerHeaders());
+    expect(one.statusCode).toBe(201);
+    expect(db.current!.tables.marketing_audits.find((a) => a.business_name === 'Bench Shop')).toMatchObject({ kind: 'benchmark', partner_id: 'p-active', competitors: [{ name: 'A' }] });
+    const two = await call(partnerAudits, 'POST', { ...base, business_name: 'Bench Shop Two', competitors: [{ name: 'A', website: 'a.example' }, { name: 'B', instagram: 'b_shop' }] }, await partnerHeaders());
     expect(two.statusCode).toBe(201);
-    expect(db.current!.tables.marketing_audits.find((a) => a.business_name === 'Bench Shop')).toMatchObject({ kind: 'benchmark', partner_id: 'p-active' });
+    expect(db.current!.tables.marketing_audits.find((a) => a.business_name === 'Bench Shop Two')).toMatchObject({ kind: 'benchmark', partner_id: 'p-active' });
   });
 
   it('rejects a business with neither website nor Instagram', async () => {
     const res = await call(partnerAudits, 'POST', { business_name: 'Nothing' }, await partnerHeaders());
     expect(res.statusCode).toBe(400);
-    expect(res.body.error).toMatch(/website or an Instagram/);
+    expect(res.body.error).toMatch(/website, an Instagram handle, or a Facebook Page/);
   });
 });
 
@@ -310,7 +310,7 @@ describe('admin partner management', () => {
     expect(res.body.emailed).toBe(false);
     expect(res.body.invite_url).toContain('/set-password?token=');
     await call(partners, 'PATCH', { id: 'p-active', action: 'resend' }, admin);
-    expect(mail.send.mock.calls[mail.send.mock.calls.length - 1][0].subject).toBe('Reset your Croissance partner password');
+    expect(mail.send.mock.calls[mail.send.mock.calls.length - 1][0].subject).toBe('Reset your GroundSwell partner password');
     expect((await call(partners, 'PATCH', { id: 'p-off', action: 'resend' }, admin)).statusCode).toBe(409);
   });
 });
@@ -358,20 +358,6 @@ describe('white-label branding', () => {
     expect(invited.statusCode).toBe(201);
     expect((await call(partners, 'PATCH', { id: 'p-active', action: 'disable' }, admin)).statusCode).toBe(200);
     expect((await call(partners, 'PATCH', { id: 'p-invited', action: 'branding', display_name: 'Tide Growth' }, admin)).statusCode).toBe(503);
-  });
-
-  it('lets an admin set how many audits a partner may start a day, and says so before the migration', async () => {
-    const res = await call(partners, 'PATCH', { id: 'p-invited', action: 'limits', daily_run_limit: 5 }, admin);
-    expect(res.statusCode).toBe(200);
-    expect(res.body.partner).toMatchObject({ company: 'Tide Co', daily_run_limit: 5 });
-    expect((await call(partners, 'PATCH', { id: 'p-invited', action: 'limits', daily_run_limit: '' }, admin)).body.partner).toMatchObject({ daily_run_limit: null });
-    expect((await call(partners, 'PATCH', { id: 'p-invited', action: 'limits', daily_run_limit: 51 }, admin)).statusCode).toBe(400);
-    expect((await call(partners, 'PATCH', { id: 'p-invited', action: 'limits', daily_run_limit: 2.5 }, admin)).statusCode).toBe(400);
-    expect((await call(partners, 'GET', undefined, admin)).body.partners.find((p) => p.id === 'p-invited')).toHaveProperty('daily_run_limit', null);
-
-    db.current = fakeSupabase(db.current!.tables, { groundswell_partners: ['daily_run_limit'] });
-    expect((await call(partners, 'GET', undefined, admin)).body.partners.map((p) => p.id)).toEqual(['p-active', 'p-invited', 'p-off']);
-    expect((await call(partners, 'PATCH', { id: 'p-invited', action: 'limits', daily_run_limit: 5 }, admin)).statusCode).toBe(503);
   });
 
   it('queues a business with its own logo and colour, checked, and only names those columns when set', async () => {

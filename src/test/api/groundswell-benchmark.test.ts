@@ -13,7 +13,7 @@ import { benchmarkIndustry, runAuthority } from '../../../api/_lib/groundswell/c
 import { runPricing } from '../../../api/_lib/groundswell/currents/pricing';
 import { mediaList, runSocialDepth, toRawItem } from '../../../api/_lib/groundswell/currents/socialDepth';
 import { startQueuedAudits } from '../../../api/_lib/groundswell/engine';
-import { ALL_STEPS, BENCHMARK_STEPS, STEPS } from '../../../api/_lib/groundswell/steps';
+import { ALL_STEPS, BENCHMARK_STEPS, COMPETITOR_STEPS, INTEGRATED_STEPS, STEPS } from '../../../api/_lib/groundswell/steps';
 import { PermanentStepError } from '../../../api/_lib/groundswell/types';
 import { checkStep, readStep, runVerifyCheck, sentencesOf, type VerifyReadOutput } from '../../../api/_lib/groundswell/verify';
 import { buildAuditInsert, STEP_LABELS } from '../../../src/lib/groundswell';
@@ -72,18 +72,22 @@ afterEach(() => vi.unstubAllGlobals());
 describe('the benchmark run', () => {
   it('keeps the audit steps as they were and adds the benchmark steps after the ad plan and its copy', () => {
     expect(STEPS.map((s) => s.name)).not.toContain('benchmark');
+    expect(STEPS.findIndex((s) => s.name === 'ads_library')).toBeLessThan(STEPS.findIndex((s) => s.name === 'model'));
     const names = BENCHMARK_STEPS.map((s) => s.name);
     const audit = STEPS.map((s) => s.name);
     expect(names.slice(0, names.indexOf('adcopy') + 1)).toEqual(audit.slice(0, audit.indexOf('adcopy') + 1));
-    expect(names.slice(names.indexOf('adcopy') + 1, names.indexOf('benchmark') + 1)).toEqual(['social_depth', 'ads_library', 'pricing', 'authority', 'benchmark']);
+    expect(names.slice(names.indexOf('adcopy') + 1, names.indexOf('benchmark') + 1)).toEqual(['plans', 'visibility', 'social_depth', 'pricing', 'authority', 'benchmark']);
     expect(names.indexOf('deliver_benchmark')).toBeLessThan(names.indexOf('deliver_deck'));
     expect(names[names.length - 1]).toBe('deliver_finish');
-    expect(BENCHMARK_STEPS.filter((s) => ['benchmark', 'deliver_benchmark'].includes(s.name)).every((s) => !s.optional)).toBe(true);
+    // The write-up and its PDF are optional: with no benchmark data at all, the audit still delivers its three reports and names the gap.
+    expect(BENCHMARK_STEPS.filter((s) => ['benchmark', 'deliver_benchmark'].includes(s.name)).every((s) => s.optional)).toBe(true);
+    expect(BENCHMARK_STEPS.filter((s) => s.current === 'Delivery' && s.name !== 'deliver_benchmark').every((s) => !s.optional)).toBe(true);
     // The checks come after the benchmark write-up (they review it too), before anything is delivered.
     expect(names.slice(names.indexOf('benchmark') + 1, names.indexOf('deliver_prepare'))).toEqual(['verify_read_2', 'verify_check_2', 'verify_read_3', 'verify_check_3']);
-    // The worker knows every round it supports, so an audit started under a larger max_rounds still finishes.
+    // The worker knows every step of every phase and every round it supports, so a run started under a larger max_rounds still finishes.
     const all = ALL_STEPS.map((s) => s.name);
-    expect(all.filter((n) => !n.startsWith('verify_'))).toEqual(names.filter((n) => !n.startsWith('verify_')));
+    for (const n of [...names, ...COMPETITOR_STEPS.map((s) => s.name), ...INTEGRATED_STEPS.map((s) => s.name)]) expect(all, n).toContain(n);
+    expect(new Set(all).size).toBe(all.length);
     expect(all).toContain('verify_check_5');
     expect(all[all.length - 1]).toBe('deliver_finish');
     for (const s of ALL_STEPS) expect(STEP_LABELS[s.name], s.name).toBeTruthy();
@@ -104,9 +108,10 @@ describe('the benchmark run', () => {
     expect(calls[1]).toEqual({ step_names: STEPS.map((s) => s.name), max_audits: 3 });
   });
 
-  it('needs two competitors to queue a benchmark, and names the kind only for one', () => {
+  it('queues a benchmark with fewer than two competitors (the engine picks the rest), and names the kind only for one', () => {
     const draft = { business_name: 'Shop', city: '', website: 'shop.example', instagram: '', notes: '', competitors: [{ name: 'A', website: 'a.example', instagram: '' }] };
-    expect(() => buildAuditInsert({ ...draft, kind: 'benchmark' })).toThrow(/two competitors/);
+    expect(buildAuditInsert({ ...draft, kind: 'benchmark' })).toMatchObject({ kind: 'benchmark', competitors: [{ name: 'A' }] });
+    expect(buildAuditInsert({ ...draft, kind: 'benchmark', competitors: [] }).competitors).toEqual([]);
     expect(buildAuditInsert(draft)).not.toHaveProperty('kind');
     expect(buildAuditInsert({ ...draft, kind: 'benchmark', competitors: [...draft.competitors, { name: 'B', website: '', instagram: 'b_shop' }] }).kind).toBe('benchmark');
   });
@@ -128,6 +133,14 @@ describe('the accounts', () => {
       ['Bayside Garage', 'baysidegarage', null],
       ['Coastline Motors', null, null],
     ]);
+  });
+
+  it('widen to every verified competitor when asked, as the ad-library step does', () => {
+    const c = ctx(benchmarkOutputs());
+    c.audit = { ...c.audit, competitors: [...c.audit.competitors, { name: 'Third Garage', website: 'https://third.example', instagram: null }, { name: 'Fourth Garage', website: 'https://fourth.example', instagram: null }] };
+    expect(benchAccounts(c).map((a) => a.name)).toEqual(['Harbor Auto Care (sample)', 'Bayside Garage', 'Coastline Motors']);
+    expect(benchAccounts(c, 6).map((a) => a.name)).toEqual(['Harbor Auto Care (sample)', 'Bayside Garage', 'Coastline Motors', 'Third Garage', 'Fourth Garage']);
+    expect(benchAccounts(c, 6)[4]).toMatchObject({ domain: 'fourth.example', website: 'https://fourth.example' });
   });
 });
 
@@ -151,6 +164,33 @@ describe('social depth', () => {
   it('stops for good when Composio has no connection', async () => {
     mocks.executeTool.mockRejectedValue(new PermanentStepError('Composio has no active connection for scrapecreators'));
     await expect(runSocialDepth(ctx(benchmarkOutputs()))).rejects.toBeInstanceOf(PermanentStepError);
+  });
+
+  it('reads a profile Instagram hides from logged-out readers through the signed-in reader, reels and posts told apart', async () => {
+    const item = (post: Record<string, unknown>) => ({ username: 'harborautocare', follower_count: 11990, following_count: 1709, biography: 'Brakes', is_private: false, is_verified: false, is_paid_partnership: false, coauthors: [], hashtags: [], mentions: [], ...post });
+    const gated = { items: [
+      item({ shortcode: 'G1', permalink: 'https://www.instagram.com/p/G1/', post_type: 'image', taken_at: '2026-10-26T14:26:47Z', caption: 'Comment BRAKES for the checklist', like_count: 59, comment_count: 8, view_count: null, media: [{ media_url: 'https://cdn.example/G1.jpg', cover_url: null, media_type: 'image' }] }),
+      item({ shortcode: 'G2', permalink: 'https://www.instagram.com/p/G2/', post_type: 'reel', taken_at: '2026-10-22T12:39:59Z', caption: 'Shop tour', like_count: 69, comment_count: 2, view_count: 1254, media: [{ media_url: 'https://cdn.example/G2.mp4', cover_url: 'https://cdn.example/G2.jpg', media_type: 'video', video_duration: 19.6 }] }),
+      item({ shortcode: 'G3', permalink: 'https://www.instagram.com/p/G3/', post_type: 'carousel', taken_at: '2026-10-13T18:31:17Z', caption: 'Tacos', like_count: 68, comment_count: 4, view_count: null, media: [{ media_url: 'https://cdn.example/G3a.jpg', media_type: 'image' }, { media_url: 'https://cdn.example/G3b.jpg', media_type: 'image' }] }),
+    ] };
+    mocks.executeTool.mockImplementation(async (slug: string, args: Record<string, unknown>) => {
+      if (slug.startsWith('SCRAPECREATORS_LIST_INSTAGRAM') && args.handle === 'harborautocare') throw new Error('SCRAPECREATORS_LIST_INSTAGRAM_USER_POSTS failed (403): Profile is age restricted');
+      if (slug === 'APIFY_RUN_ACTOR_SYNC_GET_DATASET_ITEMS') return gated;
+      return composio(slug, args);
+    });
+    const out = await runSocialDepth(ctx(benchmarkOutputs()));
+    expect(out.business_read_via).toBe('apify');
+    expect(out.business_error).toBeNull();
+    expect(out.business?.items_n).toBe(3);
+    // The audit's own follower count comes first; the actor's (11,990) only stands in when the audit has none.
+    expect(out.business?.followers).toBe(1250);
+    expect(out.business?.reel_plays_max).toBe(1254);
+    expect(out.business?.format_mix).toMatchObject({ reel: 1, carousel: 1, image: 1 });
+    expect(out.source).toMatch(/signed-in reader/);
+    // The competitor's profile was public: read as before, no Apify run for it.
+    expect(out.competitors[0]).toMatchObject({ read_via: 'scrapecreators' });
+    expect(mocks.executeTool.mock.calls.filter(([slug]) => slug === 'APIFY_RUN_ACTOR_SYNC_GET_DATASET_ITEMS')).toHaveLength(1);
+    expect(mocks.executeTool.mock.calls.find(([slug]) => slug === 'APIFY_RUN_ACTOR_SYNC_GET_DATASET_ITEMS')![1]).toMatchObject({ input: { usernames: ['harborautocare'], maxPosts: 12 } });
   });
 });
 
@@ -179,11 +219,11 @@ describe('ad libraries', () => {
     expect(mocks.withBrowser).not.toHaveBeenCalled();
   });
 
-  it('falls back to the Transparency Center in the browser for a domain ScrapeCreators could not answer', async () => {
+  it('falls back after a temporary provider outage and requires the advertiser domain in the browser answer', async () => {
     mocks.executeTool.mockImplementation((slug: string, args: Record<string, unknown>) =>
-      slug === 'SCRAPECREATORS_LIST_GOOGLE_COMPANY_ADS' ? Promise.reject(new Error('SCRAPECREATORS_LIST_GOOGLE_COMPANY_ADS failed (402): out of credits')) : composio(slug, args)
+      slug === 'SCRAPECREATORS_LIST_GOOGLE_COMPANY_ADS' ? Promise.reject(new Error('Temporary provider outage')) : composio(slug, args)
     );
-    const page = { goto: vi.fn(), evaluate: vi.fn().mockResolvedValue('Shown in the United States Any time 0 ads'), close: vi.fn() };
+    const page = { goto: vi.fn(), evaluate: vi.fn().mockResolvedValue('Ads for harbor-auto.example Shown in the United States Any time 0 ads'), close: vi.fn() };
     mocks.withBrowser.mockImplementation(async (fn: (b: unknown) => unknown) => fn({ newPage: async () => page }));
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const run = runAdsLibrary(ctx(benchmarkOutputs()));
@@ -191,7 +231,7 @@ describe('ad libraries', () => {
     const out = await run;
     vi.useRealTimers();
     expect(out.business.google_ads_status).toBe('none');
-    expect(out.business.error).toMatch(/Google Ads Transparency: .*out of credits/);
+    expect(out.business.error).toMatch(/Google Ads Transparency: .*Temporary provider outage/);
   });
 
   it('stops for good when Composio refuses the key on the Google ads call', async () => {
@@ -336,10 +376,10 @@ describe('the benchmark reports', () => {
     const reports = await import('../../../api/_lib/groundswell/reports');
     const { sampleReportData } = await import('./fixtures/groundswell-report');
     const data = { ...sampleReportData(), benchmark: await benchmarkOutput() };
-    const AUDIT = 'https://drive.google.com/file/d/A/view';
+    const AUDIT = 'https://www.newwaveitfl.com/groundswell';
     const deck = reports.buildDeckHtml(data, { audit: AUDIT });
     for (const id of reports.BENCHMARK_SLIDE_IDS) expect(deck).toContain(`id="${id}"`);
-    const summary = reports.buildSummaryHtml(data, { deck: AUDIT, audit: AUDIT, folder: 'https://drive.google.com/drive/folders/F' });
+    const summary = reports.buildSummaryHtml(data, { deck: AUDIT, audit: AUDIT, folder: AUDIT });
     expect(summary).toContain('Against your competitors');
 
     const chromium = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium';

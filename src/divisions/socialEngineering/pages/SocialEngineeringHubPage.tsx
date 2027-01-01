@@ -5,6 +5,7 @@ import { GrowthLoop } from '../components/GrowthLoop';
 import { GROWTH_LOOP_NODES, type GrowthLoopNodeKey } from '../components/growthLoop';
 import { PILLAR_STYLE } from '../components/pillarStyle';
 import { ServiceIcon } from '../components/ServiceIcon';
+import { GroundswellEngine } from '../components/GroundswellEngine';
 import {
   Band,
   CadenceRow,
@@ -24,13 +25,14 @@ import {
 import { divisionServices, hubContent } from '../content';
 import { NwseIcon } from '../icons/NwseIcon';
 import { hubPageSeo } from '../seo';
-import { PARENT_NAME, divisionServicePath } from '../site';
+import { DIVISION_HEADWAY_PATH, PARENT_NAME, divisionServicePath } from '../site';
+import { HEADWAY_NAME } from '../../../lib/headway';
 import { useDivisionMeta } from '../useDivisionMeta';
 
 const seo = hubPageSeo();
 
 /** Under the hero summary: how the division works, in three short facts (no numbers; one line from lg). */
-const HERO_FACTS = ['Nationwide', 'Remote-first', 'Reported against revenue'] as const;
+const HERO_FACTS = ['Nationwide', 'Calls in your time zone', 'Reported against revenue'] as const;
 
 /** The loop's four steps, in the drawing's order, named beside it. */
 const LOOP_STEPS: Record<GrowthLoopNodeKey, { title: string; detail: string }> = {
@@ -40,7 +42,7 @@ const LOOP_STEPS: Record<GrowthLoopNodeKey, { title: string; detail: string }> =
   sales: { title: 'Sales', detail: 'Revenue flows back into the reporting and sets the next decision.' },
 };
 
-/** Each loop step's colour, for the numeral beside its name: the pillar roles, then amber for sales. */
+/** Each loop step's icon colour: the pillar roles, then amber for sales. */
 const LOOP_STEP_COLORS: Record<GrowthLoopNodeKey, string> = {
   data: PILLAR_STYLE.data.onDark,
   integrations: PILLAR_STYLE.integrations.onDark,
@@ -66,6 +68,9 @@ export default function SocialEngineeringHubPage() {
       <DivisionHero
         breadcrumbs={seo.breadcrumbs}
         scene="hub"
+        // The GroundSwell panel: beside the text only. Under the buttons on a
+        // phone it read as a second hero, its caption wrapping in the narrow box.
+        sceneOnPhones="hide"
         kickerInHeading
         kicker={content.kicker}
         headline={content.headline}
@@ -74,12 +79,14 @@ export default function SocialEngineeringHubPage() {
         actions={
           <>
             <PrimaryCta />
-            <a href="#pillars" className="nwse-btn nwse-btn-ghost-dark">
-              How it works
+            <a href="#groundswell-engine" className="nwse-btn nwse-btn-ghost-dark">
+              Meet the engine
             </a>
           </>
         }
       />
+
+      <GroundswellEngine />
 
       <Band tone="white" labelledBy="nwse-intro">
         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
@@ -95,12 +102,12 @@ export default function SocialEngineeringHubPage() {
           <figure className="rounded-2xl p-5 sm:p-7" style={{ background: 'var(--nw-current-navy)' }} data-role="growth-system">
             <GrowthLoop tone="dark" />
             <figcaption className="mt-4 border-t pt-4 sm:mt-5 sm:pt-5" style={{ borderColor: 'color-mix(in srgb, var(--nw-cloud-white) 14%, transparent)' }}>
-              <p className="nwse-type-kicker nwse-kicker-on-dark">The growth loop</p>
+              <p className="nwse-type-kicker nwse-kicker-on-dark">The growth loop, powered by GroundSwell</p>
               <ol className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-                {GROWTH_LOOP_NODES.map(({ key }, index) => (
+                {GROWTH_LOOP_NODES.map(({ key, icon }) => (
                   <li key={key} className="flex gap-3">
-                    <span className="nwse-type-label nwse-type-numeric mt-0.5 shrink-0" style={{ color: LOOP_STEP_COLORS[key] }} aria-hidden="true">
-                      {String(index + 1).padStart(2, '0')}
+                    <span className="mt-0.5 shrink-0" style={{ color: LOOP_STEP_COLORS[key] }}>
+                      <NwseIcon name={icon} size={20} />
                     </span>
                     <span className="nwse-type-body-small text-[var(--nw-mist-gray)]">
                       <span className="font-semibold text-[var(--nw-cloud-white)]">{LOOP_STEPS[key].title}. </span>
@@ -119,7 +126,7 @@ export default function SocialEngineeringHubPage() {
           tone="dark"
           kicker="What we’re built on"
           title="Data, integrations, and smart advertising, working as one system"
-          description="Each pillar is useful on its own. Together they are why the advertising budget can answer for sales: the data says where to spend, the integrations capture what it brings in, and the reporting shows it."
+          description="GroundSwell brings the research and plan together. Our team connects the tools and runs the campaigns, so the work follows the evidence and the reporting informs the next decision."
           id="nwse-pillars"
         />
         <PillarCards pillars={content.pillars} tone="dark" />
@@ -127,43 +134,39 @@ export default function SocialEngineeringHubPage() {
 
       <Band tone="white" id="services" labelledBy="nwse-services">
         <SectionIntro
-          kicker="Services"
-          title="Six services, one goal: more sales you can trace"
-          description="Take one, or the set. Every service plugs into the same tracking and the same monthly report."
+          kicker={`${HEADWAY_NAME} · the implementation service`}
+          title="One service that carries the plan out, six kinds of work under it"
+          description={`GroundSwell finds and plans; ${HEADWAY_NAME} does. Take one kind of work, or the set: each starts from the same plan, runs through your own accounts where a tool can and our team where it should, and every action is approved first.`}
           id="nwse-services"
         />
-        {/* Below lg each service is a row (icon, title, and arrow on one line, the
-            summary beneath) and the whole row is the link; below md the rows are
-            grouped into one list. From lg, the cards as before. The minmax(0, …)
-            tracks let a row shrink to the panel when text is enlarged, so the
-            panel's overflow never clips it. Each icon tile wears its pillar's colour. */}
-        <ul className="nwse-rowlist mt-6 grid grid-cols-1 gap-0 sm:mt-8 md:gap-4 md:grid-cols-2 lg:mt-10 lg:grid-cols-3">
-          {divisionServices.map((service) => (
-            <li key={service.slug}>
-              <Link
-                to={divisionServicePath(service.slug)}
-                className="nwse-card group grid h-full grid-cols-[2.25rem_minmax(0,1fr)_1.125rem] content-start items-center gap-x-3 gap-y-1.5 p-4 transition-colors hover:border-[var(--nwse-lure-amber)] sm:p-5 lg:flex lg:flex-col lg:items-stretch lg:gap-0 lg:p-6"
-              >
-                <div className="contents lg:flex lg:items-start lg:justify-between">
-                  <span className={`nwse-icon ${PILLAR_STYLE[service.pillar].tile} col-start-1 row-start-1 h-9 w-9 lg:h-11 lg:w-11`}>
-                    <ServiceIcon icon={service.icon} size={20} />
+        {/* A ledger, not a grid of cards: each service is one row under a
+            hairline (its icon in its pillar's colour, the title, the summary,
+            an arrow; no index), the whole row the link; two columns of rows from lg. */}
+        <ol className="nwse-ledger mt-6 grid grid-cols-1 sm:mt-8 lg:mt-10 lg:grid-cols-2 lg:gap-x-12" data-role="service-ledger">
+          {divisionServices.map((service) => {
+            const color = PILLAR_STYLE[service.pillar];
+            return (
+              <li key={service.slug}>
+                <Link
+                  to={divisionServicePath(service.slug)}
+                  className="group grid grid-cols-[2rem_minmax(0,1fr)_1.5rem] items-start gap-x-4 gap-y-1.5 py-5 sm:py-6 lg:py-7"
+                >
+                  <span className="col-start-1 row-start-1 mt-0.5" style={{ color: color.deep }} aria-hidden="true">
+                    <ServiceIcon icon={service.icon} size={22} />
                   </span>
-                  <NwseIcon
-                    name="arrow-up-right"
-                    size={18}
-                    className="col-start-3 row-start-1 justify-self-end text-[var(--nw-slate)] transition-colors group-hover:text-[var(--nwse-lure-amber-deep)]"
-                  />
-                </div>
-                <h3 className="nwse-type-title-1 col-start-2 row-start-1 text-[var(--nw-current-navy)] max-lg:break-words lg:mt-5">{service.navLabel}</h3>
-                <p className="nwse-type-body-small col-span-3 flex-1 text-[var(--nw-slate)] lg:mt-2">{service.cardSummary}</p>
-                <span className="nwse-link mt-5 hidden items-center gap-1.5 text-sm lg:inline-flex">
-                  Learn more <span className="sr-only">about {service.navLabel.toLowerCase()}</span>
-                  <NwseIcon name="arrow-right" size={14} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <h3 className="nwse-type-title-1 col-start-2 row-start-1 text-[var(--nw-current-navy)] transition-colors group-hover:text-[var(--nwse-lure-amber-deep)] max-lg:break-words">
+                    {service.navLabel}
+                  </h3>
+                  <NwseIcon name="arrow-up-right" size={20} className="nwse-ledger-arrow col-start-3 row-start-1 mt-1 justify-self-end text-[var(--nw-slate)]" />
+                  <p className="nwse-type-body-small col-start-2 row-start-2 text-[var(--nw-slate)]">{service.cardSummary}</p>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+        <Link to={DIVISION_HEADWAY_PATH} className="nwse-link mt-6 inline-flex items-center gap-1.5 text-sm font-semibold max-lg:min-h-11 sm:mt-8" data-role="headway-link">
+          How {HEADWAY_NAME} works <NwseIcon name="arrow-right" size={14} />
+        </Link>
       </Band>
 
       <Band labelledBy="nwse-data">
@@ -219,8 +222,8 @@ export default function SocialEngineeringHubPage() {
       </Band>
 
       <Band labelledBy="nwse-family">
-        {/* Phones: flush on the gutter like every other band (.nwse-familycard). */}
-        <div className="nwse-card nwse-familycard grid gap-0 p-5 sm:gap-8 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+        {/* An open two-column band under a hairline, not a card (phones: flush on the gutter, .nwse-familycard). */}
+        <div className="nwse-familycard grid gap-0 border-t pt-8 sm:gap-8 sm:pt-10 lg:grid-cols-[1fr_1.4fr] lg:items-center" style={{ borderColor: 'var(--nw-mist-gray)' }}>
           {/* Decorative (both logos alt=""), and on phones it would repeat the
               heading; the footer's family lockup is a scroll away. */}
           <div className="hidden sm:flex sm:justify-start">

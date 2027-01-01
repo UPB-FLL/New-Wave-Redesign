@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { DivisionLayout } from '../components/DivisionLayout';
 import { PILLAR_STYLE } from '../components/pillarStyle';
 import { ServiceIcon } from '../components/ServiceIcon';
+import { GroundswellEngine } from '../components/GroundswellEngine';
 import {
   Band,
   CheckList,
@@ -21,7 +22,8 @@ import { divisionServices, findDivisionService, hubContent } from '../content';
 import { NwseIcon } from '../icons/NwseIcon';
 import { isScenePageKey } from '../motion/scenes';
 import { servicePageSeo } from '../seo';
-import { DIVISION_BASE_PATH, divisionServicePath } from '../site';
+import { DIVISION_HEADWAY_PATH, divisionServicePath } from '../site';
+import { HEADWAY_NAME } from '../../../lib/headway';
 import type { DivisionServiceContent } from '../types';
 import { useDivisionMeta } from '../useDivisionMeta';
 
@@ -52,7 +54,8 @@ function ServicePageBody({ service }: { service: DivisionServiceContent }) {
         breadcrumbs={seo.breadcrumbs}
         // Every service slug has a scene (a test holds the registry to DIVISION_SERVICE_SLUGS).
         scene={isScenePageKey(service.slug) ? service.slug : undefined}
-        sceneOnPhones="wide"
+        // The GroundSwell panel: beside the text only, as on the hub.
+        sceneOnPhones="hide"
         sceneSize={service.heroSceneSize ?? 'large'}
         kicker={service.kicker}
         headline={service.headline}
@@ -60,8 +63,8 @@ function ServicePageBody({ service }: { service: DivisionServiceContent }) {
         actions={
           <>
             <PrimaryCta />
-            <Link to={DIVISION_BASE_PATH} className="nwse-btn nwse-btn-ghost-dark">
-              All services
+            <Link to={DIVISION_HEADWAY_PATH} className="nwse-btn nwse-btn-ghost-dark">
+              All six, under {HEADWAY_NAME}
             </Link>
           </>
         }
@@ -73,6 +76,8 @@ function ServicePageBody({ service }: { service: DivisionServiceContent }) {
         </h2>
         <GlanceStrip items={service.glance} labelledBy="nwse-glance" tone="dark" />
       </Band>
+
+      <GroundswellEngine service={service} />
 
       <Band tone="white" labelledBy="nwse-outcomes">
         <SectionIntro kicker="Outcomes" title="What changes for the business" id="nwse-outcomes" />
@@ -88,14 +93,14 @@ function ServicePageBody({ service }: { service: DivisionServiceContent }) {
         <SectionIntro
           kicker="How it works"
           title="How the work runs"
-          description="The same order as every engagement: audit, plan, build, then report every month."
+          description={`GroundSwell provides the research and plan. ${HEADWAY_NAME} lists the actions for approval, carries them out through your accounts and the team, and reports on the results.`}
           id="nwse-steps"
         />
         <StepList steps={service.process} />
       </Band>
 
       <Band labelledBy="nwse-deliverables">
-        <div className="grid gap-6 sm:gap-8 md:grid-cols-2 md:items-start">
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 md:items-start">
           <div className="rounded-2xl p-5 sm:p-7 lg:p-8" style={{ background: 'var(--nw-current-navy)' }}>
             <SectionIntro tone="dark" kicker="Deliverables" title="What you receive" id="nwse-deliverables" />
             <CheckList items={service.deliverables} tone="dark" />
@@ -112,8 +117,8 @@ function ServicePageBody({ service }: { service: DivisionServiceContent }) {
       <Band tone="white" labelledBy="nwse-system">
         <SectionIntro
           kicker="Where it fits"
-          title="One of six services in one growth system"
-          description="Every service serves one of the three pillars first and plugs into the same tracking and the same monthly report."
+          title={`One of six kinds of work under ${HEADWAY_NAME}`}
+          description={`${HEADWAY_NAME}, GroundSwell’s implementation service, carries out every service from the same plan: through your own accounts where a tool can, through the team where it should, each action approved first. Reports stay together in the partner workspace.`}
           id="nwse-system"
         />
         <PillarStrip pillars={hubContent.pillars} active={service.pillar} />
@@ -126,38 +131,35 @@ function ServicePageBody({ service }: { service: DivisionServiceContent }) {
 
       <Band tone="white" labelledBy="nwse-related">
         <SectionIntro kicker="Related services" title="Works best alongside" id="nwse-related" />
-        {/* Below lg each service is a row: icon, title, and arrow on one line, the
-            summary beneath, the whole row the link (grouped into one list below
-            md). From lg, the cards as before. minmax(0, …) tracks keep the rows
-            inside the panel when text is enlarged. Each tile wears its pillar's colour. */}
-        <ul className="nwse-rowlist mt-6 grid grid-cols-1 gap-0 sm:mt-8 md:gap-4 md:grid-cols-2 lg:grid-cols-3 md:max-lg:[&>li:last-child:nth-child(odd)]:col-span-2">
-          {related.map((item) => (
-            <li key={item.slug}>
-              <Link
-                to={divisionServicePath(item.slug)}
-                className="nwse-card group grid h-full grid-cols-[2.25rem_minmax(0,1fr)_1rem] content-start items-center gap-x-3 gap-y-1.5 p-4 transition-colors hover:border-[var(--nwse-lure-amber)] sm:p-5 lg:flex lg:items-start lg:gap-4"
-              >
-                <span className={`nwse-icon ${PILLAR_STYLE[item.pillar].tile} col-start-1 row-start-1 h-9 w-9 shrink-0 lg:h-10 lg:w-10`}>
-                  <ServiceIcon icon={item.icon} size={18} />
-                </span>
-                <span className="contents lg:block lg:flex-1">
-                  <span className="col-start-2 row-start-1 block font-semibold text-[var(--nw-current-navy)] max-lg:break-words">{item.navLabel}</span>
-                  <span className="nwse-type-body-small col-span-3 block text-[var(--nw-slate)] lg:mt-1">{item.cardSummary}</span>
-                </span>
-                <NwseIcon
-                  name="arrow-up-right"
-                  size={16}
-                  className="col-start-3 row-start-1 shrink-0 justify-self-end text-[var(--nw-slate)] transition-colors group-hover:text-[var(--nwse-lure-amber-deep)]"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* The other services as a ledger: one row each under a hairline, the
+            icon in its pillar's colour, the whole row the link. */}
+        <ol className="nwse-ledger mt-6 grid grid-cols-1 sm:mt-8 lg:mt-10 lg:grid-cols-2 lg:gap-x-12" data-role="service-ledger">
+          {related.map((item) => {
+            const color = PILLAR_STYLE[item.pillar];
+            return (
+              <li key={item.slug}>
+                <Link
+                  to={divisionServicePath(item.slug)}
+                  className="group grid grid-cols-[2rem_minmax(0,1fr)_1.5rem] items-start gap-x-4 gap-y-1.5 py-5 sm:py-6"
+                >
+                  <span className="col-start-1 row-start-1 mt-0.5" style={{ color: color.deep }} aria-hidden="true">
+                    <ServiceIcon icon={item.icon} size={22} />
+                  </span>
+                  <span className="nwse-type-title-2 col-start-2 row-start-1 block text-[var(--nw-current-navy)] transition-colors group-hover:text-[var(--nwse-lure-amber-deep)] max-lg:break-words">
+                    {item.navLabel}
+                  </span>
+                  <NwseIcon name="arrow-up-right" size={18} className="nwse-ledger-arrow col-start-3 row-start-1 mt-0.5 justify-self-end text-[var(--nw-slate)]" />
+                  <span className="nwse-type-body-small col-start-2 row-start-2 block text-[var(--nw-slate)]">{item.cardSummary}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
       </Band>
 
       <CtaBand
         heading={service.ctaHeading ?? 'Start with the audit'}
-        body="Before we recommend anything, we run Croissance on the business and its rivals, so the first conversation starts from data rather than a pitch."
+        body="Before we recommend anything, we run GroundSwell on the business and its rivals, so the first conversation starts from data rather than a pitch."
       />
     </DivisionLayout>
   );

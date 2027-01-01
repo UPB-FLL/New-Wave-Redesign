@@ -12,8 +12,7 @@ const service: ServiceCategoryPageData = {
   details: 'Secure patient data management, regulatory compliance, and thoughtful EHR integration support the high standards healthcare teams need from their technology.',
   highlights: ['HIPAA-compliant infrastructure', 'EHR/EMR system integration', 'Patient data encryption & backup', 'Telehealth platform support', 'Medical device networking', 'Secure communication tools', 'Audit trail & compliance reporting', 'Healthcare-specific disaster recovery'],
   seoLink: '/l/healthcare-guide',
-  eyebrow: 'Healthcare IT',
-  assessmentLabel: 'Plan Your Healthcare IT',
+  assessmentLabel: 'Plan your healthcare IT',
   featureTitle: 'Healthcare IT solutions',
   featureCards: [
     { icon: Lock, title: 'HIPAA Compliance', description: 'Technology practices that support protected health information, audit readiness, and reliable access controls.' },
@@ -50,11 +49,11 @@ export default function HealthcareServicePage() {
       provider: { '@id': 'https://www.newwaveitfl.com/#business' },
       name: 'Healthcare IT Services',
       description: 'HIPAA-compliant IT services for medical practices in South Florida including EHR integration, patient data security, and 24/7 monitoring.',
-      areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+      areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
       serviceType: 'Healthcare IT',
       url: 'https://www.newwaveitfl.com/service-category/healthcare',
     },
   });
 
-  return <ServiceCategoryPage data={service} />;
+  return <ServiceCategoryPage data={service} breadcrumbs={IT_PAGE_META['/service-category/healthcare'].breadcrumbs} />;
 }

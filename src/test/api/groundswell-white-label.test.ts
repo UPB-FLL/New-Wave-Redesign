@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 
-const drive = vi.hoisted(() => ({ ensureFolder: vi.fn(async (name: string, parent: string) => `${parent}/${name}`), checkAccount: vi.fn(async () => 'owner@example.com') }));
-vi.mock('../../../api/_lib/groundswell/drive', async (orig) => ({ ...(await orig<typeof import('../../../api/_lib/groundswell/drive')>()), ...drive }));
+const store = vi.hoisted(() => ({ client: null as unknown }));
+vi.mock('../../../api/_lib/supabaseAdmin', () => ({ getSupabaseAdmin: () => store.client, isSupabaseConfigured: () => true }));
 
 import { brandFrom } from '../../../api/_lib/groundswell/brand';
 import { loadBranding, type AuditBranding } from '../../../api/_lib/groundswell/branding';
@@ -12,9 +12,9 @@ import { buildAuditHtml, buildDeckHtml, buildSummaryHtml, NEW_WAVE_PREPARER, own
 import { fakeSupabase } from './fixtures/fakeSupabase';
 import { sampleAudit, sampleOutputs, sampleReportDataWithPlan } from './fixtures/groundswell-report';
 
-const AUDIT = 'https://drive.google.com/file/d/AUDIT_ID/view?usp=sharing';
-const DECK = 'https://drive.google.com/file/d/DECK_ID/view?usp=sharing';
-const FOLDER = 'https://drive.google.com/drive/folders/FOLDER_ID?usp=sharing';
+const AUDIT = 'https://www.newwaveitfl.com/groundswell';
+const DECK = 'https://www.newwaveitfl.com/groundswell';
+const FOLDER = 'https://www.newwaveitfl.com/groundswell';
 const LOGO = 'https://reef.example/logo.png';
 
 const partnerBranding: AuditBranding = { partner: { id: 'p1', company: 'Reef Agency LLC', name: 'Reef Growth Co', logo: LOGO }, logo: null, color: null };
@@ -34,11 +34,11 @@ describe('who the reports are from', () => {
       '<li>New Wave’s working bands for small accounts</li>',
       '<p>Team time is costed at New Wave’s hourly cost for the work.</p>',
       '<p>Positions (New Wave\'s rule, not a published figure).</p>',
-      '<p>Groundswell estimate for the category. New Wave’s estimate of where one page reaches.</p>',
+      '<p>GroundSwell estimate for the category. New Wave’s estimate of where one page reaches.</p>',
       '<footer>Prepared by New Wave: Social Engineering</footer>',
       '<p>NW Social Engineering and New Wave IT will set it up.</p>',
     ].join('');
-    expect(ownWording(html, NEW_WAVE_PREPARER)).toBe(html);
+    expect(ownWording(html, NEW_WAVE_PREPARER)).toBe(html.replace('GroundSwell estimate', 'Our estimate'));
     expect(ownWording(html, reef)).toBe(
       [
         '<li>Our working bands for small accounts</li>',
@@ -79,7 +79,8 @@ describe('a partner\'s reports', () => {
       expect(doc).toContain(`<img class="preparer" src="${LOGO}" alt="Reef Growth Co"`);
     }
     expect(html.audit).toContain('Reef Growth Co can set up the first campaign this month.');
-    expect(html.audit).toContain('You are already a client of Reef Growth Co');
+    expect(html.audit).toContain('These figures are before any management fee. Confirm scope and commercial terms before funding.');
+    expect(html.audit).not.toMatch(/fee-neutral|only new money/);
     expect(html.audit).toContain('our hourly cost');
   });
 
@@ -117,6 +118,13 @@ describe('the business\'s own look', () => {
     // Mid grey passes neither white nor near-black text, so the website's colour stays.
     expect(brandFrom(site, { color: '#777777', logo: 'http://harbor.example/plain.png' })).toMatchObject({ primary: '#0b5394', logo: 'https://harbor.example/site-logo.png' });
   });
+
+  it('uses the verified CSS brand colour ahead of neutral browser theme metadata while respecting manual overrides', () => {
+    const ranked = { ...site!, theme_color: '#ffffff', brand_primary: '#245c38', brand_colors: ['#245c38', '#c27924'] };
+    expect(brandFrom(ranked)).toMatchObject({ primary: '#245c38', logo: 'https://harbor.example/site-logo.png' });
+    expect(ranked.theme_color).toBe('#ffffff');
+    expect(brandFrom(ranked, { color: '#8c1f27' }).primary).toBe('#8c1f27');
+  });
 });
 
 describe('loading an audit\'s branding', () => {
@@ -153,11 +161,17 @@ describe('loading an audit\'s branding', () => {
   });
 });
 
-describe('where a partner\'s reports go in Drive', () => {
+describe('where the reports go', () => {
   const ctx = (branding?: AuditBranding) => ({ audit: { ...sampleAudit, branding }, outputs: sampleOutputs(), deadline: Date.now() + 60_000, attempt: 1 });
 
-  it('Partners/<company> (<id>)/<business>, never a folder New Wave\'s customers or another partner\'s share', async () => {
-    expect((await runDeliverPrepare(ctx(partnerBranding))).folder_id).toBe(`root/Partners/Reef Agency LLC (p1)/${sampleAudit.business_name}`);
-    expect((await runDeliverPrepare(ctx())).folder_id).toBe(`root/Customers/${sampleAudit.business_name}`);
+  it('the private reports bucket, under the audit\'s own id, partner or not', async () => {
+    store.client = fakeSupabase().client;
+    expect(await runDeliverPrepare(ctx(partnerBranding))).toEqual({ bucket: 'groundswell-reports', prefix: sampleAudit.id });
+    expect(await runDeliverPrepare(ctx())).toEqual({ bucket: 'groundswell-reports', prefix: sampleAudit.id });
+  });
+
+  it('fails before printing anything when the bucket is not there', async () => {
+    store.client = fakeSupabase({}, { storage: ['groundswell-reports'] }).client;
+    await expect(runDeliverPrepare(ctx())).rejects.toThrow(/reports bucket/);
   });
 });

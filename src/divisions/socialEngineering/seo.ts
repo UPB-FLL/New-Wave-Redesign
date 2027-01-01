@@ -1,15 +1,31 @@
+import { GROUNDSWELL_BRAND } from '../../groundswell/brand';
+import { HEADWAY_BRAND } from '../../groundswell/headwayBrand';
 // Per-URL SEO records and schema.org builders for the division. Pure data —
 // shared by the runtime meta hook and the build-time prerenderer so the two can
 // never disagree about a page's title, canonical, or structured data.
 
-import { auditContent, contactContent, contactUsContent, customersContent, divisionApps, divisionCustomers, divisionServices, hubContent } from './content';
+import {
+  auditContent,
+  contactContent,
+  contactUsContent,
+  customersContent,
+  divisionApps,
+  divisionCustomers,
+  divisionServices,
+  groundswellMetricGroups,
+  headwayContent,
+  headwayServices,
+  hubContent,
+} from './content';
+import type { GroundswellMetricGroup } from './content';
 import {
   DIVISION_ASSETS,
   DIVISION_BASE_PATH,
   DIVISION_CONTACT_PATH,
   DIVISION_CONTACT_US_PATH,
   DIVISION_CUSTOMERS_PATH,
-  DIVISION_CROISSANCE_PATH,
+  DIVISION_GROUNDSWELL_PATH,
+  DIVISION_HEADWAY_PATH,
   DIVISION_NAME,
   DIVISION_ORGANIZATION_ID,
   DIVISION_SERVICE_AREA,
@@ -21,6 +37,7 @@ import {
   SITE_URL,
   absoluteUrl,
   divisionServicePath,
+  groundswellMetricPath,
 } from './site';
 import type { PageMetaOptions } from '../../lib/pageMeta';
 import type { DivisionApp, DivisionCustomer, DivisionFaq, DivisionPageSeo, DivisionServiceContent } from './types';
@@ -236,10 +253,12 @@ export function customersPageSeo(): DivisionPageSeo {
 }
 
 /** How the audit engine works: a WebPage with its FAQs. The sample business is made up, so it gets no node. */
-export function croissancePageSeo(): DivisionPageSeo {
-  const path = DIVISION_CROISSANCE_PATH;
+export function groundswellPageSeo(): DivisionPageSeo {
+  const path = DIVISION_GROUNDSWELL_PATH;
   const breadcrumbs = [HUB_CRUMB, { name: auditContent.navLabel, path }];
   return {
+    brand: 'groundswell',
+    ogImage: GROUNDSWELL_BRAND.ogImage,
     path,
     title: auditContent.metaTitle,
     description: auditContent.metaDescription,
@@ -248,13 +267,98 @@ export function croissancePageSeo(): DivisionPageSeo {
     breadcrumbs,
     jsonLd: [
       divisionOrganizationNode(),
-      webPageNode(path, auditContent.metaTitle, auditContent.metaDescription),
+      {
+        '@type': 'SoftwareApplication',
+        '@id': absoluteUrl(`${path}#application`),
+        name: 'GroundSwell',
+        description: auditContent.metaDescription,
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        url: absoluteUrl('/groundswell'),
+        image: absoluteUrl(GROUNDSWELL_BRAND.logoPng),
+        provider: { '@id': DIVISION_ORGANIZATION_ID },
+      },
+      {
+        ...webPageNode(path, auditContent.metaTitle, auditContent.metaDescription),
+        mainEntity: { '@id': absoluteUrl(`${path}#application`) },
+        primaryImageOfPage: absoluteUrl(GROUNDSWELL_BRAND.ogImage),
+      },
       breadcrumbNode(path, breadcrumbs),
       faqNode(path, auditContent.faqs),
     ],
   };
 }
 
+/**
+ * Headway, the implementation service: one Service with the six services as
+ * its offer catalogue (each pointing at its own page), provided by the
+ * division, under the GroundSwell brand.
+ */
+export function headwayPageSeo(): DivisionPageSeo {
+  const path = DIVISION_HEADWAY_PATH;
+  const breadcrumbs = [HUB_CRUMB, { name: headwayContent.navLabel, path }];
+  return {
+    brand: 'groundswell',
+    ogImage: HEADWAY_BRAND.ogImage,
+    path,
+    title: headwayContent.metaTitle,
+    description: headwayContent.metaDescription,
+    keywords: headwayContent.keywords,
+    h1: headwayContent.headline,
+    breadcrumbs,
+    jsonLd: [
+      divisionOrganizationNode(),
+      {
+        '@type': 'Service',
+        '@id': absoluteUrl(`${path}#service`),
+        name: HEADWAY_BRAND.name,
+        serviceType: 'Marketing implementation',
+        description: headwayContent.metaDescription,
+        provider: { '@id': DIVISION_ORGANIZATION_ID },
+        areaServed: AREA_SERVED,
+        url: absoluteUrl(path),
+        image: absoluteUrl(HEADWAY_BRAND.ogImage),
+        isRelatedTo: { '@id': absoluteUrl(`${DIVISION_GROUNDSWELL_PATH}#application`) },
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: `${HEADWAY_BRAND.name} services`,
+          itemListElement: headwayServices.map((service, index) => {
+            const page = divisionServices.find((s) => s.slug === service.key);
+            return { '@type': 'Offer', position: index + 1, itemOffered: { '@type': 'Service', name: service.label, url: absoluteUrl(divisionServicePath(service.key)), ...(page ? { serviceType: page.serviceType } : {}) } };
+          }),
+        },
+      },
+      { ...webPageNode(path, headwayContent.metaTitle, headwayContent.metaDescription), mainEntity: { '@id': absoluteUrl(`${path}#service`) }, primaryImageOfPage: absoluteUrl(HEADWAY_BRAND.ogImage) },
+      breadcrumbNode(path, breadcrumbs),
+      faqNode(path, headwayContent.faqs),
+    ],
+  };
+}
+
+/** One group of the metrics GroundSwell gathers: a WebPage under the GroundSwell page, about the application. */
+export function groundswellMetricPageSeo(group: GroundswellMetricGroup): DivisionPageSeo {
+  const path = groundswellMetricPath(group.slug);
+  const breadcrumbs = [HUB_CRUMB, { name: auditContent.navLabel, path: DIVISION_GROUNDSWELL_PATH }, { name: group.name, path }];
+  return {
+    brand: 'groundswell',
+    ogImage: GROUNDSWELL_BRAND.ogImage,
+    path,
+    title: group.metaTitle,
+    description: group.metaDescription,
+    keywords: group.keywords,
+    h1: group.headline,
+    breadcrumbs,
+    jsonLd: [
+      divisionOrganizationNode(),
+      {
+        ...webPageNode(path, group.metaTitle, group.metaDescription),
+        about: { '@id': absoluteUrl(`${DIVISION_GROUNDSWELL_PATH}#application`) },
+        primaryImageOfPage: absoluteUrl(GROUNDSWELL_BRAND.ogImage),
+      },
+      breadcrumbNode(path, breadcrumbs),
+    ],
+  };
+}
 
 export function contactUsPageSeo(): DivisionPageSeo {
   const path = DIVISION_CONTACT_US_PATH;
@@ -296,9 +400,18 @@ export function contactPageSeo(): DivisionPageSeo {
   };
 }
 
-/** Every indexable division URL, in sitemap order (the header's order: overview, services, then Croissance, customers, contact us, discovery call). */
+/** Every indexable division URL, in sitemap order (the header's order: overview, services, then GroundSwell and its metric pages, customers, contact us, discovery call). */
 export function allDivisionPages(): DivisionPageSeo[] {
-  return [hubPageSeo(), ...divisionServices.map(servicePageSeo), croissancePageSeo(), customersPageSeo(), contactUsPageSeo(), contactPageSeo()];
+  return [
+    hubPageSeo(),
+    ...divisionServices.map(servicePageSeo),
+    groundswellPageSeo(),
+    ...groundswellMetricGroups.map(groundswellMetricPageSeo),
+    headwayPageSeo(),
+    customersPageSeo(),
+    contactUsPageSeo(),
+    contactPageSeo(),
+  ];
 }
 
 /** Serialises a page's nodes into one JSON-LD document. */
@@ -313,8 +426,8 @@ export function divisionPageMetaOptions(page: DivisionPageSeo): Omit<PageMetaOpt
     description: page.description,
     includeSiteName: false,
     canonical: absoluteUrl(page.path),
-    ogImage: absoluteUrl(DIVISION_ASSETS.ogImage),
+    ogImage: absoluteUrl(page.ogImage ?? DIVISION_ASSETS.ogImage),
     keywords: page.keywords,
-    siteName: DIVISION_NAME,
+    siteName: page.brand === 'groundswell' ? 'GroundSwell' : DIVISION_NAME,
   };
 }

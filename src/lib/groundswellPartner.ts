@@ -1,4 +1,4 @@
-import type { AuditCompetitor, AuditDraft, AuditKind, AuditStatus, CustomerDraft, PartnerBranding } from './groundswellValidation';
+import type { AuditCompetitor, AuditDraft, AuditKind, AuditStatus, ClientAccountStatus, ClientService, CustomerDraft, CustomerStage, PartnerBranding } from './groundswellValidation';
 
 /**
  * Browser client for Groundswell's partner app (/groundswell). Partners are not Supabase users;
@@ -20,6 +20,7 @@ export interface PartnerAudit {
   city: string | null;
   website: string | null;
   instagram: string | null;
+  facebook?: string | null;
   competitors: { name: string }[];
   status: AuditStatus;
   drive_folder_url: string | null;
@@ -29,15 +30,27 @@ export interface PartnerAudit {
   /** Missing until the benchmark migration (20261022120000) is applied. */
   kind?: 'audit' | 'benchmark';
   benchmark_pdf_url?: string | null;
+  /** The reports stored for this audit (migration 20261026120000); opened through openPartnerReport. */
+  reports?: { kind: ReportKind; name: string; pages: number }[];
   created_at: string;
   completed_at: string | null;
-  /** While queued or running: each step by name and state, in order (empty until it starts). */
-  steps?: PartnerStep[];
 }
 
-export interface PartnerStep {
-  step: string;
-  status: 'pending' | 'running' | 'done' | 'skipped' | 'failed';
+export type ReportKind = 'summary' | 'deck' | 'audit' | 'benchmark' | 'adsets' | 'integrated' | 'internal';
+export const REPORT_LABELS: Record<ReportKind, string> = {
+  summary: 'Summary',
+  deck: 'Slides',
+  audit: 'Full audit',
+  benchmark: 'Competitive benchmark',
+  adsets: 'Ad sets',
+  integrated: 'Integrated plan',
+  internal: 'Internal visibility brief',
+};
+const REPORT = '/api/groundswell/report';
+
+/** A short-lived link to one of the partner's own reports. */
+export async function partnerReportUrl(auditId: string, kind: ReportKind): Promise<string> {
+  return (await call<{ url: string }>(`${REPORT}?audit=${encodeURIComponent(auditId)}&kind=${kind}`)).url;
 }
 
 export function getPartnerToken(): string | null {
@@ -130,7 +143,8 @@ export async function submitPartnerAudit(draft: AuditDraft): Promise<PartnerAudi
 }
 
 // ---------------------------------------------------------------------------
-// Customers (migration 20261024120000): a business the partner audits, with its audits as history.
+// Customers (migration 20261024130000): a business the partner audits, with its audits as history.
+// A customer is a prospect (a lead read from public data) or a client (migration 20261027120000).
 
 const CUSTOMERS = '/api/groundswell/partner-customers';
 
@@ -140,10 +154,14 @@ export interface PartnerCustomer {
   city: string | null;
   website: string | null;
   instagram: string | null;
+  facebook?: string | null;
   competitors: AuditCompetitor[];
   notes: string | null;
   created_at: string;
   updated_at: string;
+  /** Prospect (its public data is read) or client (the partner works for it); every customer is a prospect before the stage migration. */
+  stage: CustomerStage;
+  became_client_at: string | null;
   /** The newest audit, or null before the first one is queued. */
   latest: { id: string; status: AuditStatus; kind: AuditKind; created_at: string; completed_at: string | null } | null;
   /** When the newest finished audit's reports were delivered. */
@@ -151,15 +169,28 @@ export interface PartnerCustomer {
   audit_count: number;
 }
 
-/** The first audit queued with a new customer: an audit or a benchmark, with optional look overrides. */
-export type NewCustomerDraft = CustomerDraft & Pick<AuditDraft, 'kind' | 'brand_logo_url' | 'brand_color'>;
+/** The first audit queued with a new customer: an audit or a benchmark, with optional look overrides; `stage: 'client'` adds a client. */
+export type NewCustomerDraft = CustomerDraft & Pick<AuditDraft, 'kind' | 'brand_logo_url' | 'brand_color'> & { stage?: CustomerStage };
 
-export async function listPartnerCustomers(): Promise<PartnerCustomer[]> {
-  return (await call<{ customers: PartnerCustomer[] }>(CUSTOMERS)).customers;
+/** The partner's customers, most recent activity first; with a stage, only that stage's. */
+export async function listPartnerCustomers(stage?: CustomerStage): Promise<PartnerCustomer[]> {
+  return (await call<{ customers: PartnerCustomer[] }>(stage ? `${CUSTOMERS}?stage=${stage}` : CUSTOMERS)).customers;
 }
 
-export async function getPartnerCustomer(id: string): Promise<{ customer: PartnerCustomer; audits: PartnerAudit[] }> {
-  return call<{ customer: PartnerCustomer; audits: PartnerAudit[] }>(`${CUSTOMERS}?id=${encodeURIComponent(id)}`);
+export interface PartnerCustomerDetail {
+  customer: PartnerCustomer;
+  audits: PartnerAudit[];
+  /** False until the stage migration is applied (no "Became a client" then). */
+  stages_available?: boolean;
+}
+
+export async function getPartnerCustomer(id: string): Promise<PartnerCustomerDetail> {
+  return call<PartnerCustomerDetail>(`${CUSTOMERS}?id=${encodeURIComponent(id)}`);
+}
+
+/** Moves a prospect to the clients, or a client back; the record and everything gathered stay. */
+export async function setPartnerCustomerStage(id: string, stage: CustomerStage): Promise<PartnerCustomer> {
+  return (await call<{ customer: PartnerCustomer }>(`${CUSTOMERS}?id=${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ stage }) })).customer;
 }
 
 /** Adds a customer and queues its first audit. */
@@ -171,18 +202,32 @@ export async function updatePartnerCustomer(id: string, draft: CustomerDraft): P
   return (await call<{ customer: PartnerCustomer }>(`${CUSTOMERS}?id=${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(draft) })).customer;
 }
 
-const RUN = '/api/groundswell/partner-run';
+// ---------------------------------------------------------------------------
+// A client's linked accounts (migration 20261028120000): Composio's hosted sign-in per service.
 
-/** What to run on a customer: an audit or a benchmark, with optional look overrides for a fresh audit. */
-export type RunOptions = Partial<Pick<AuditDraft, 'kind' | 'brand_logo_url' | 'brand_color'>>;
+const ACCOUNTS = '/api/groundswell/partner-accounts';
 
-/**
- * Starts the customer's queued audit, or queues and starts a fresh one when
- * the last one finished. A cap (one at a time, so many a day) comes back as
- * an Error whose message says when the next run frees up.
- */
-export async function runPartnerAudit(customerId: string, options: RunOptions = {}): Promise<{ customer: PartnerCustomer; audits: PartnerAudit[] }> {
-  return call<{ customer: PartnerCustomer; audits: PartnerAudit[] }>(RUN, { method: 'POST', body: JSON.stringify({ customer_id: customerId, ...options }) });
+export interface ClientAccount {
+  service: ClientService;
+  label: string;
+  brings: string;
+  status: ClientAccountStatus | 'none';
+  linked_at: string | null;
+  /** A plain sentence for a failed or expired link. */
+  reason: string | null;
+}
+
+export async function listClientAccounts(customerId: string): Promise<{ accounts: ClientAccount[]; available: boolean }> {
+  return call<{ accounts: ClientAccount[]; available: boolean }>(`${ACCOUNTS}?customer=${encodeURIComponent(customerId)}`);
+}
+
+/** Starts the sign-in for one service; the browser goes to `redirect_url` and comes back to the client's page. */
+export async function linkClientAccount(customerId: string, service: ClientService): Promise<{ redirect_url: string; accounts: ClientAccount[] }> {
+  return call<{ redirect_url: string; accounts: ClientAccount[] }>(ACCOUNTS, { method: 'POST', body: JSON.stringify({ customer: customerId, service }) });
+}
+
+export async function unlinkClientAccount(customerId: string, service: ClientService): Promise<ClientAccount[]> {
+  return (await call<{ accounts: ClientAccount[] }>(`${ACCOUNTS}?customer=${encodeURIComponent(customerId)}&service=${service}`, { method: 'DELETE' })).accounts;
 }
 
 const BRANDING = '/api/groundswell/partner-branding';

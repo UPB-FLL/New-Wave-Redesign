@@ -3,7 +3,7 @@ import { fakeSupabase } from './fixtures/fakeSupabase';
 
 /**
  * /api/groundswell/partner-customers: a partner's customers (groundswell_customers,
- * migration 20261024120000), each with its audits as history. Every read and
+ * migration 20261024130000), each with its audits as history. Every read and
  * write is scoped to the signed-in partner.
  */
 
@@ -181,13 +181,9 @@ describe('adding a customer', () => {
     expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'contact@newwaveitfl.com' }));
   });
 
-  it('queues a benchmark, which needs two competitors, and keeps the logo and colour on the audit only', async () => {
+  it('queues a benchmark with one competitor (the engine picks the other) and keeps the logo and colour on the audit only', async () => {
     const base = { business_name: 'Bench Shop', website: 'bench.example', kind: 'benchmark', brand_color: '#1A2B3C' };
-    const one = await call('POST', { ...base, competitors: [{ name: 'A', website: 'a.example' }] }, auth);
-    expect(one.statusCode).toBe(400);
-    expect(one.body.error).toMatch(/two competitors/);
-    expect(db.current!.tables.groundswell_customers.some((c) => c.business_name === 'Bench Shop')).toBe(false);
-    const two = await call('POST', { ...base, competitors: [{ name: 'A', website: 'a.example' }, { name: 'B', instagram: 'b_shop' }] }, auth);
+    const two = await call('POST', { ...base, competitors: [{ name: 'A', website: 'a.example' }] }, auth);
     expect(two.statusCode).toBe(201);
     expect(db.current!.tables.marketing_audits.find((a) => a.business_name === 'Bench Shop')).toMatchObject({ kind: 'benchmark', brand_color: '#1a2b3c' });
     expect(db.current!.tables.groundswell_customers.find((c) => c.business_name === 'Bench Shop')).not.toHaveProperty('brand_color');
@@ -196,7 +192,7 @@ describe('adding a customer', () => {
   it('rejects a business with neither website nor Instagram, adding nothing', async () => {
     const res = await call('POST', { business_name: 'Nothing' }, auth);
     expect(res.statusCode).toBe(400);
-    expect(res.body.error).toMatch(/website or an Instagram/);
+    expect(res.body.error).toMatch(/website, an Instagram handle, or a Facebook Page/);
     expect(db.current!.tables.groundswell_customers).toHaveLength(3);
   });
 
@@ -226,5 +222,53 @@ describe('editing a customer', () => {
     const res = await call('PUT', { business_name: 'H', website: 'harbor.example', competitors: [] }, auth, { id: 'c-harbor' });
     expect(res.statusCode).toBe(400);
     expect(res.body.error).toMatch(/business name/);
+  });
+});
+
+describe('prospects and clients', () => {
+  it('every customer is a prospect until moved; ?stage keeps one stage', async () => {
+    const all = await call('GET', undefined, auth);
+    expect(all.body.customers.map((c) => c.stage)).toEqual(['prospect', 'prospect']);
+    const clients = await call('GET', undefined, auth, { stage: 'client' });
+    expect(clients.statusCode).toBe(200);
+    expect(clients.body.customers).toEqual([]);
+    expect((await call('GET', undefined, auth, { stage: 'lead' })).statusCode).toBe(400);
+  });
+
+  it('"Became a client" records when, keeps every audit on the record, and the way back clears it', async () => {
+    const moved = await call('PATCH', { stage: 'client' }, auth, { id: 'c-harbor' });
+    expect(moved.statusCode).toBe(200);
+    expect(moved.body.customer).toMatchObject({ id: 'c-harbor', stage: 'client', audit_count: 2 });
+    expect(moved.body.customer.became_client_at).toBeTruthy();
+    expect((await call('GET', undefined, auth, { stage: 'client' })).body.customers.map((c) => c.id)).toEqual(['c-harbor']);
+    expect((await call('GET', undefined, auth, { stage: 'prospect' })).body.customers.map((c) => c.id)).toEqual(['c-bay']);
+    const detail = await call('GET', undefined, auth, { id: 'c-harbor' });
+    expect(detail.body.audits.map((a) => a.id)).toEqual(['a-harbor-2', 'a-harbor-1']);
+    expect(detail.body).toMatchObject({ stages_available: true });
+    const back = await call('PATCH', { stage: 'prospect' }, auth, { id: 'c-harbor' });
+    expect(back.body.customer).toMatchObject({ stage: 'prospect', became_client_at: null });
+    expect((await call('PATCH', { stage: 'client' }, auth, { id: 'c-theirs' })).statusCode).toBe(404);
+    expect((await call('PATCH', { stage: 'vip' }, auth, { id: 'c-harbor' })).statusCode).toBe(400);
+  });
+
+  it('adds a customer straight in as a client', async () => {
+    const res = await call('POST', { business_name: 'Pier Coffee', website: 'pier.example', stage: 'client' }, auth);
+    expect(res.statusCode).toBe(201);
+    expect(res.body.customer).toMatchObject({ stage: 'client' });
+    expect(db.current!.tables.groundswell_customers.find((c) => c.business_name === 'Pier Coffee')).toMatchObject({ stage: 'client' });
+    expect((await call('GET', undefined, auth, { stage: 'client' })).body.customers.map((c) => c.business_name)).toEqual(['Pier Coffee']);
+  });
+
+  it('before the stage migration every customer reads as a prospect, and moving one says so', async () => {
+    seed({ groundswell_customers: ['stage', 'became_client_at'] });
+    const all = await call('GET', undefined, auth);
+    expect(all.statusCode).toBe(200);
+    expect(all.body.customers.map((c) => c.stage)).toEqual(['prospect', 'prospect']);
+    expect((await call('GET', undefined, auth, { id: 'c-harbor' })).body).toMatchObject({ stages_available: false });
+    const moved = await call('PATCH', { stage: 'client' }, auth, { id: 'c-harbor' });
+    expect(moved.statusCode).toBe(503);
+    expect(moved.body.error).toMatch(/Clients are not available yet/);
+    expect((await call('POST', { business_name: 'Pier Coffee', website: 'pier.example', stage: 'client' }, auth)).statusCode).toBe(503);
+    expect((await call('POST', { business_name: 'Pier Coffee', website: 'pier.example' }, auth)).statusCode).toBe(201);
   });
 });

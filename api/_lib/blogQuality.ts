@@ -54,6 +54,13 @@ export const LINKABLE_PAGES: readonly (SiteLink & { about: string })[] = [
   { path: '/l/it-support-guide', label: 'IT Support Excellence Guide', about: 'guide to IT support' },
   { path: '/pricing', label: 'IT services pricing', about: 'flat-rate pricing and quotes' },
   { path: '/contact', label: 'free IT assessment', about: 'contact New Wave IT for a free IT assessment' },
+  // The local pages. The office is in Fort Lauderdale; the other areas are served from it.
+  { path: '/it-support-fort-lauderdale', label: 'IT support in Fort Lauderdale', about: 'IT support and help desk for Fort Lauderdale and Broward County businesses' },
+  { path: '/managed-it-services-fort-lauderdale', label: 'managed IT services in Fort Lauderdale', about: 'managed IT services for Fort Lauderdale businesses at published monthly rates' },
+  { path: '/managed-it-services-miami', label: 'managed IT services in Miami', about: 'managed IT services and IT support for Miami and Miami-Dade County businesses, served from the Fort Lauderdale office' },
+  { path: '/it-support-boca-raton', label: 'IT support in Boca Raton', about: 'IT support and managed IT services for Boca Raton and south Palm Beach County businesses, served from the Fort Lauderdale office' },
+  { path: '/managed-it-services-west-palm-beach', label: 'managed IT services in West Palm Beach', about: 'managed IT services and IT support for West Palm Beach and Palm Beach County businesses, served from the Fort Lauderdale office' },
+  { path: '/managed-it-services-south-florida', label: 'South Florida service areas', about: 'the areas New Wave IT serves: Broward, Miami-Dade and Palm Beach counties' },
 ];
 
 const LINKABLE = new Set(LINKABLE_PAGES.map((page) => page.path));
@@ -89,11 +96,15 @@ function demoteHeadings(markdown: string): string {
 
 const clean = (markdown: string) => demoteHeadings(sanitizeLinks(markdown.trim()));
 
+/** The service-area hub: every post's closing line links it, so each post leads to the local pages. */
+export const SERVICE_AREAS_PATH = '/managed-it-services-south-florida';
+
 export function internalLinkLine(category: string): string {
   const links = CATEGORY_LINKS[category] ?? CATEGORY_LINKS['Managed IT Services'];
   return (
     `**Next steps:** explore our [${links.service.label}](${links.service.path}), ` +
-    `read the [${links.guide.label}](${links.guide.path}), or [book a free IT assessment](/contact) with our Fort Lauderdale team.`
+    `read the [${links.guide.label}](${links.guide.path}), or [book a free IT assessment](/contact) with our team. ` +
+    `We work with businesses across [South Florida](${SERVICE_AREAS_PATH}).`
   );
 }
 
@@ -145,7 +156,8 @@ const truncateAtWord = (text: string, max: number) => {
 
 /** The site appends " | New Wave IT" itself; a model-written suffix would repeat or crowd out the keyword. */
 const BRAND_SUFFIX = /\s*[|:–—-]\s*New Wave IT\s*$/i;
-const LOCATION = /fort lauderdale|south florida|broward|miami|palm beach|florida/i;
+// Posts are written for South Florida as a whole (owner, 2026-12-31), never one city.
+const LOCATION = /south florida/i;
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -237,7 +249,7 @@ export function reviewDraft(draft: BlogDraft, category: string): QualityReport {
 
   if (draft.title.length < 40 || draft.title.length > 65) add('title-length', `The title is ${draft.title.length} characters; write 45-60.`, ['meta']);
   if (draft.meta_title.length > META_TITLE_MAX) add('meta-title-length', `The meta title is ${draft.meta_title.length} characters; keep it at ${META_TITLE_MAX} or fewer.`, ['meta']);
-  if (!LOCATION.test(draft.meta_title)) add('meta-title-location', `Add "Fort Lauderdale" or "South Florida" to the meta title, keeping it at ${META_TITLE_MAX} characters or fewer.`, ['meta']);
+  if (!LOCATION.test(draft.meta_title)) add('meta-title-location', `Add "South Florida" to the meta title, keeping it at ${META_TITLE_MAX} characters or fewer.`, ['meta']);
   if (countWords(draft.conclusion.body) < 60) add('conclusion', 'Write a 100-150 word conclusion that sums up and invites the reader to talk to New Wave IT.', ['conclusion']);
   if (draft.meta_description.length < META_DESCRIPTION.min) {
     add('meta-description-length', `The meta description is ${draft.meta_description.length} characters; write 140-155.`, ['meta']);

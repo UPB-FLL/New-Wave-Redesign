@@ -1,9 +1,23 @@
-import { ArrowRight, CheckCircle2, type LucideIcon } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Phone, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { Crumb } from '../../lib/pageMeta';
+import { SERVICE_GUIDE_SUMMARIES } from '../../lib/serviceGuides';
+import type { FaqItem } from '../../lib/structuredData';
+import { useContent } from '../../lib/useContent';
 import Footer from '../Footer';
 import Navbar from '../Navbar';
-import { PublicPageHero } from './PublicPageHero';
+import { CheckList } from './CheckList';
+import { CtaBand } from './CtaBand';
+import { CtaStrip } from './CtaStrip';
+import { FaqSection } from './FaqSection';
+import { Ledger, LedgerRow } from './Ledger';
+import { PageHeader } from './PageHeader';
+import { RelatedLinks, type RelatedLink } from './RelatedLinks';
+import { Section } from './Section';
 import { SectionHeading } from './SectionHeading';
+import { ServiceScene } from './ServiceScene';
+
+export type { FaqItem, RelatedLink };
 
 export type ServicePageCard = {
   icon: LucideIcon;
@@ -15,8 +29,12 @@ export type ServicePageCard = {
 export type ServicePageSection = {
   title: string;
   description?: string;
+  /** Paragraphs under the heading, before the cards and items. */
+  body?: string[];
   cards?: ServicePageCard[];
   items?: string[];
+  /** The items are steps taken in order, so they are numbered. */
+  ordered?: boolean;
   callout?: string;
 };
 
@@ -26,104 +44,201 @@ export type ServiceCategoryPageData = {
   description: string;
   details: string;
   highlights: string[];
+  /** The page's guide (/l/…), or another page to read next. A guide that does not exist is never linked. */
   seoLink: string;
+  /** Replaces the "Overview" title, often with the question the overview answers. */
+  overviewTitle?: string;
+  /** More paragraphs in the overview, after `details`. */
+  overviewBody?: string[];
   heroTitle?: string;
   heroDescription?: string;
-  eyebrow?: string;
   assessmentLabel?: string;
   guideLabel?: string;
   featureTitle?: string;
   featureDescription?: string;
   featureCards?: ServicePageCard[];
   sections?: ServicePageSection[];
+  /** Questions and answers, shown in full after the sections. Hand the same list to the page's FAQPage node. */
+  faqs?: FaqItem[];
+  faqTitle?: string;
+  /** Other pages to read next, after the questions: the links between services and areas. */
+  relatedLinks?: RelatedLink[];
+  relatedTitle?: string;
   ctaTitle?: string;
   ctaDescription?: string;
   ctaLabel?: string;
 };
 
-function DetailCard({ card }: { card: ServicePageCard }) {
-  const Icon = card.icon;
+function readNextLink(seoLink: string): boolean {
+  if (!seoLink.startsWith('/l/')) return true;
+  return Object.prototype.hasOwnProperty.call(SERVICE_GUIDE_SUMMARIES, seoLink.slice(3));
+}
+
+/**
+ * A group of features: one row each, the name on the left and what it means on
+ * the right. Beside a section's paragraphs (`beside`) the column is narrow, so
+ * each row stacks its name over its text.
+ */
+function CardGrid({ cards, beside = false }: { cards: ServicePageCard[]; beside?: boolean }) {
   return (
-    <article className="rounded-lg border p-5" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
-      <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
-      <h3 className="mt-5 text-lg font-bold text-[var(--nw-current-navy)]">{card.title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{card.description}</p>
-      {card.items?.length ? (
-        <ul className="mt-5 space-y-2 border-t pt-4 text-sm text-[var(--nw-current-navy)]" style={{ borderColor: 'var(--nw-mist-gray)' }}>
-          {card.items.map((item) => <li key={item} className="flex items-start gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[var(--nw-continuity-green)]" aria-hidden="true" />{item}</li>)}
-        </ul>
-      ) : null}
-    </article>
+    <Ledger className={beside ? 'mt-8 lg:mt-0' : 'mt-10'}>
+      {cards.map((card) => (
+        <LedgerRow key={card.title} icon={card.icon} title={card.title} description={card.description} layout={beside ? 'stacked' : 'wide'}>
+          {card.items?.length ? <CheckList items={card.items} dense columns={2} className="mt-4" /> : null}
+        </LedgerRow>
+      ))}
+    </Ledger>
   );
 }
 
-export function ServiceCategoryPage({ data }: { data: ServiceCategoryPageData }) {
-  const navigate = useNavigate();
+export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCategoryPageData; breadcrumbs?: readonly Crumb[] }) {
+  const Icon = data.icon;
   const title = data.heroTitle || data.name;
   const description = data.heroDescription || data.description;
+  const actionLabel = data.assessmentLabel || 'Request an assessment';
+  // The footer's section: every page already loads it for the footer itself.
+  const footer = useContent('footer');
+  const phone = footer.phone || '(561) 564-1846';
+  // The header's picture names three parts of the service in the page's own words: its first three
+  // features, or the first section's that lists three. A list of prices is not a list of parts.
+  const names = (cards?: ServicePageCard[]) => (cards && cards.length >= 3 && !cards.some((card) => card.title.includes('$')) ? cards : undefined);
+  const sceneCards = names(data.featureCards) ?? data.sections?.map((section) => names(section.cards)).find(Boolean) ?? [];
+  const sceneNodes = sceneCards.slice(0, 3).map((card) => ({ icon: card.icon, label: card.title }));
+  // Bands alternate from the overview (0) down, whichever of them a page has.
+  const bandTone = (position: number) => (position % 2 ? 'base' : 'white');
+  const firstSection = data.featureCards?.length ? 2 : 1;
+  const faqBand = firstSection + (data.sections?.length ?? 0);
+  const relatedBand = faqBand + (data.faqs?.length ? 1 : 0);
 
   return (
     <div className="min-h-screen bg-[var(--nw-cloud-white)]">
       <Navbar />
-      <PublicPageHero
-        icon={data.icon}
-        eyebrow={data.eyebrow || 'Service Category'}
+      <PageHeader
+        breadcrumbs={breadcrumbs}
         title={title}
         description={description}
-        backTo="/services"
-        backLabel="All services"
-      >
-        <button type="button" onClick={() => navigate('/contact')} className="btn-primary">
-          {data.assessmentLabel || 'Schedule a Consultation'}
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
-        <Link to={data.seoLink} className="btn-secondary">{data.guideLabel || 'Read the Complete Guide'}<ArrowRight size={17} aria-hidden="true" /></Link>
-      </PublicPageHero>
+        aside={sceneNodes.length === 3 ? <ServiceScene icon={Icon} nodes={sceneNodes} /> : undefined}
+        actions={
+          <>
+            <Link to="/contact" className="btn-primary">
+              {actionLabel}
+            </Link>
+            {readNextLink(data.seoLink) ? (
+              <Link to={data.seoLink} className="btn-ghost-dark">{data.guideLabel || 'Read the guide'}</Link>
+            ) : (
+              <Link to="/pricing" className="btn-ghost-dark">See pricing</Link>
+            )}
+          </>
+        }
+      />
 
       <main>
-        <section className="relative z-10 bg-[var(--nw-pure-white)] py-16 sm:py-20">
-          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8">
+        <Section tone="white">
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             <div>
-              <SectionHeading eyebrow={data.name} title="Technology designed around your operation." />
-              <p className="mt-6 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{data.details}</p>
+              <SectionHeading title={data.overviewTitle || 'Overview'} />
+              <p className="mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{data.details}</p>
+              {data.overviewBody?.map((paragraph) => (
+                <p key={paragraph} className="mt-4 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{paragraph}</p>
+              ))}
             </div>
-            <aside className="rounded-lg border p-6" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
-              <h2 className="text-lg font-bold text-[var(--nw-current-navy)]">Service highlights</h2>
-              <ul className="mt-5 space-y-3">
-                {data.highlights.map((highlight) => <li key={highlight} className="flex items-start gap-3 text-sm leading-relaxed text-[var(--nw-current-navy)]"><CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[var(--nw-continuity-green)]" aria-hidden="true" />{highlight}</li>)}
-              </ul>
+            {/* The highlights keep to their own height and follow the overview down the page, with the page's next step in them. */}
+            <aside className="self-start rounded-lg border p-6 lg:sticky lg:top-28" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
+              <div className="flex items-center gap-3">
+                <span className="nw-icon-signal h-10 w-10"><Icon size={19} aria-hidden="true" /></span>
+                <h3 className="text-lg font-bold text-[var(--nw-current-navy)]">Service highlights</h3>
+              </div>
+              <CheckList items={data.highlights} dense className="mt-5" />
+              <div data-nosnippet="" className="mt-6 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:gap-5 lg:flex-col lg:items-stretch lg:gap-3 xl:flex-row xl:items-center xl:gap-5" style={{ borderColor: 'var(--nw-mist-gray)' }}>
+                <Link to="/contact" className="btn-primary">
+                  {actionLabel}
+                </Link>
+                <a href={`tel:${phone.replace(/\D/g, '')}`} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
+                  <Phone size={16} aria-hidden="true" />
+                  <span className="nw-link">{phone}</span>
+                </a>
+              </div>
+              {/* The local pages' breadcrumb skips Services, so this is their way back to the full list. */}
+              <div className="mt-5 border-t pt-4" style={{ borderColor: 'var(--nw-mist-gray)' }}>
+                <Link to="/services" className="nw-link text-sm font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
+                  See all IT services
+                </Link>
+              </div>
             </aside>
           </div>
-        </section>
+        </Section>
 
         {data.featureCards?.length ? (
-          <section className="relative z-10 py-16 sm:py-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <SectionHeading title={data.featureTitle || `${data.name} capabilities`} description={data.featureDescription} />
-              <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{data.featureCards.map((card) => <DetailCard key={card.title} card={card} />)}</div>
-            </div>
-          </section>
+          <Section tone="base">
+            <SectionHeading title={data.featureTitle || "What's included"} description={data.featureDescription} />
+            <CardGrid cards={data.featureCards} />
+          </Section>
         ) : null}
 
+        {/* A long page repeats its one next step here, before the detail. */}
+        {data.sections?.length || data.faqs?.length ? <CtaStrip actionLabel={actionLabel} /> : null}
+
         {data.sections?.map((section, index) => (
-          <section key={section.title} className={index % 2 ? 'relative z-10 bg-[var(--nw-pure-white)] py-16 sm:py-20' : 'relative z-10 py-16 sm:py-20'}>
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <SectionHeading title={section.title} description={section.description} />
-              {section.cards?.length ? <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{section.cards.map((card) => <DetailCard key={card.title} card={card} />)}</div> : null}
-              {section.items?.length ? <ul className="mt-8 grid gap-3 md:grid-cols-2">{section.items.map((item) => <li key={item} className="rounded-md border p-4 text-sm leading-relaxed text-[var(--nw-current-navy)]" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}><CheckCircle2 size={17} className="mr-2 inline-block align-text-bottom text-[var(--nw-continuity-green)]" aria-hidden="true" />{item}</li>)}</ul> : null}
-              {section.callout ? <aside className="mt-10 rounded-lg border-l-4 p-6 text-base leading-relaxed text-[var(--nw-mist-gray)]" style={{ background: 'var(--nw-current-navy)', borderColor: 'var(--nw-signal-cyan)' }}>{section.callout}</aside> : null}
-            </div>
-          </section>
+          <Section key={section.title} tone={bandTone(firstSection + index)}>
+            <SectionHeading title={section.title} description={section.description} />
+            {section.body?.length && section.cards?.length ? (
+              // Paragraphs and their rows side by side from lg, where the paragraphs' other half was empty.
+              <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+                <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)] lg:mt-0">
+                  {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                </div>
+                <CardGrid cards={section.cards} beside />
+              </div>
+            ) : (
+              <>
+                {section.body?.length ? (
+                  <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">
+                    {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  </div>
+                ) : null}
+                {section.cards?.length ? <CardGrid cards={section.cards} /> : null}
+              </>
+            )}
+            {section.items?.length ? (
+              <CheckList items={section.items} ordered={section.ordered} columns={section.ordered ? 1 : 2} className="mt-8 max-w-4xl" />
+            ) : null}
+            {section.callout ? (
+              <aside className="mt-10 max-w-4xl rounded-lg border-l-4 p-6 text-base leading-relaxed text-[var(--nw-mist-gray)]" style={{ background: 'var(--nw-current-navy)', borderColor: 'var(--nw-signal-cyan)' }}>
+                {section.callout}
+              </aside>
+            ) : null}
+          </Section>
         ))}
 
-        <section className="relative z-10 py-16 sm:py-20" style={{ background: 'var(--nw-deep-current)' }}>
-          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <p className="nw-kicker text-[var(--nw-signal-cyan)]">New Wave IT</p>
-            <h2 className="nw-display mt-3 text-3xl leading-[1.1] text-[var(--nw-cloud-white)] sm:text-4xl">{data.ctaTitle || `Ready to plan your ${data.name.toLowerCase()}?`}</h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--nw-mist-gray)] sm:text-lg">{data.ctaDescription || `Talk with our team about a practical ${data.name.toLowerCase()} plan that supports your next business objective.`}</p>
-            <button type="button" onClick={() => navigate('/contact')} className="btn-primary mt-8">{data.ctaLabel || 'Get Started'}<ArrowRight size={17} aria-hidden="true" /></button>
-          </div>
-        </section>
+        {data.faqs?.length ? (
+          <FaqSection
+            title={data.faqTitle}
+            items={data.faqs}
+            tone={bandTone(faqBand)}
+            aside={
+              <div className="rounded-lg p-6 lg:sticky lg:top-28" style={{ background: 'var(--nw-current-navy)' }}>
+                <p className="nw-display text-xl leading-snug text-[var(--nw-cloud-white)]">Have a question that is not here?</p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--nw-mist-gray)]">Ask the team that would do the work.</p>
+                <div className="mt-5 flex flex-col gap-3">
+                  <Link to="/contact" className="btn-primary">
+                    {actionLabel}
+                  </Link>
+                  <a href={`tel:${phone.replace(/\D/g, '')}`} className="btn-ghost-dark">
+                    <Phone size={16} aria-hidden="true" />
+                    {phone}
+                  </a>
+                </div>
+              </div>
+            }
+          />
+        ) : null}
+        {data.relatedLinks?.length ? <RelatedLinks title={data.relatedTitle} links={data.relatedLinks} tone={bandTone(relatedBand)} /> : null}
+
+        <CtaBand
+          title={data.ctaTitle || `Ready to plan your ${data.name.toLowerCase()}?`}
+          description={data.ctaDescription || `Talk with our team about a practical ${data.name.toLowerCase()} plan that supports your next business objective.`}
+          actionLabel={data.ctaLabel}
+        />
       </main>
       <Footer />
     </div>

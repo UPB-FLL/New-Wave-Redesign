@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   Briefcase,
   ChevronDown,
   Cloud,
@@ -9,6 +8,7 @@ import {
   Monitor,
   Network,
   Shield,
+  ShieldCheck,
   Stethoscope,
   Wrench,
   X,
@@ -24,6 +24,7 @@ const serviceGroups = [
     tint: 'color-mix(in srgb, var(--nw-signal-cyan) 12%, transparent)',
     items: [
       { label: 'Cybersecurity', href: '/service-category/cybersecurity', icon: Shield },
+      { label: 'Seawall Security Platform', href: '/service-category/cybersecurity/seawall', icon: ShieldCheck },
       { label: 'Live IT Support', href: '/service-category/live-it-support', icon: Headphones },
       { label: 'IT Repair & Upgrades', href: '/service-category/it-repair-upgrades', icon: Wrench },
       { label: 'Managed IT Services', href: '/service-category/managed-it-services', icon: Monitor },
@@ -90,6 +91,14 @@ export default function Navbar() {
   };
 
   return (
+    <>
+    {/* The first stop for a keyboard reader; it shows only while focused. */}
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-[var(--nw-current-navy)] focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-[var(--nw-cloud-white)]"
+    >
+      Skip to main content
+    </a>
     <nav
       className="fixed inset-x-0 top-0 z-50 border-b transition-shadow duration-200"
       style={{
@@ -126,6 +135,7 @@ export default function Navbar() {
                 Services
                 <ChevronDown
                   size={16}
+                  aria-hidden="true"
                   className={`transition-transform duration-200 ${servicesDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </button>
@@ -182,10 +192,9 @@ export default function Navbar() {
                       <span className="flex-1">
                         <span className="block text-sm font-semibold text-brand-navy">New Wave: Social Engineering</span>
                         <span className="block text-xs" style={{ color: 'var(--nw-slate)' }}>
-                          Our growth division: data, integrations, and smart advertising for small businesses
+                          Our growth division, powered by GroundSwell: data, integrations, and smart advertising
                         </span>
                       </span>
-                      <ArrowRight size={15} className="shrink-0 text-brand-tide-blue" />
                     </Link>
                     ) : null}
                     <Link
@@ -195,9 +204,8 @@ export default function Navbar() {
                       style={{ borderColor: 'var(--nw-mist-gray)' }}
                     >
                       <span style={{ color: 'var(--nw-slate)' }}>Not sure where to start?</span>
-                      <span className="flex items-center gap-1.5 font-semibold text-brand-tide-blue">
+                      <span className="nw-link font-semibold text-brand-tide-blue">
                         View all services
-                        <ArrowRight size={15} />
                       </span>
                     </Link>
                   </div>
@@ -220,13 +228,13 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="rounded-md p-2 text-brand-navy transition-colors hover:bg-[var(--nw-mist-gray)] lg:hidden"
+            className="rounded-md p-2.5 text-brand-navy transition-colors hover:bg-[var(--nw-mist-gray)] lg:hidden"
             onClick={() => setIsOpen((open) => !open)}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isOpen}
             aria-controls="mobile-nav-menu"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -249,6 +257,7 @@ export default function Navbar() {
                 Services
                 <ChevronDown
                   size={16}
+                  aria-hidden="true"
                   className={`transition-transform duration-200 ${servicesDropdownOpen ? 'rotate-180' : ''}`}
                 />
               </button>
@@ -280,10 +289,9 @@ export default function Navbar() {
                   <Link
                     to="/services"
                     onClick={closeMobileNavigation}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-brand-tide-blue"
+                    className="nw-link text-sm font-semibold text-brand-tide-blue"
                   >
                     View all services
-                    <ArrowRight size={15} />
                   </Link>
 {DIVISION_PUBLISHED ? (
                   <Link
@@ -292,7 +300,10 @@ export default function Navbar() {
                     className="flex items-center gap-3 text-sm font-semibold text-brand-navy"
                   >
                     <img src={DIVISION_ASSETS.microMarkOnLight} width={24} height={21} alt="" aria-hidden="true" />
-                    New Wave: Social Engineering
+                    <span>
+                      <span className="block">New Wave: Social Engineering</span>
+                      <span className="block text-xs font-normal" style={{ color: 'var(--nw-slate)' }}>Powered by GroundSwell</span>
+                    </span>
                   </Link>
                   ) : null}
                 </div>
@@ -316,5 +327,8 @@ export default function Navbar() {
         </div>
       ) : null}
     </nav>
+    {/* Where the skip link lands: the top of the page, under the fixed menu. */}
+    <div id="main-content" tabIndex={-1} className="outline-none" />
+    </>
   );
 }

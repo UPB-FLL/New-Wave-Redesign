@@ -18,10 +18,21 @@ export const DIVISION_CONTACT_PATH = `${DIVISION_BASE_PATH}/contact`;
 /** Everything that isn't a new project (clients, questions, partnerships): separate from the discovery call. */
 export const DIVISION_CONTACT_US_PATH = `${DIVISION_BASE_PATH}/contact-us`;
 export const DIVISION_CUSTOMERS_PATH = `${DIVISION_BASE_PATH}/customers`;
-/** Croissance, the division's growth audit (run by the Groundswell engine), with sample data. */
-export const DIVISION_CROISSANCE_PATH = `${DIVISION_BASE_PATH}/croissance`;
+/** GroundSwell, the division's growth audit (run by the GroundSwell engine), with sample data. */
+export const DIVISION_GROUNDSWELL_PATH = `${DIVISION_BASE_PATH}/groundswell`;
+export const LEGACY_CROISSANCE_PAGE_PATH = `${DIVISION_BASE_PATH}/croissance`;
+/** Headway, GroundSwell's implementation service: the six services are listed under it (content/headway.ts). */
+export const DIVISION_HEADWAY_PATH = `${DIVISION_BASE_PATH}/headway`;
+/**
+ * GroundSwell's metric pages, one per group of figures the engine gathers
+ * (content/groundswellMetrics.ts describes each): /social-engineering/groundswell/<slug>.
+ * Kept here, like the service slugs, so the router needs no page copy.
+ */
+export const GROUNDSWELL_METRIC_SLUGS = ['search', 'google-listing', 'competitors', 'social', 'website', 'ads', 'ai-search', 'your-accounts'] as const;
+export type GroundswellMetricSlug = (typeof GROUNDSWELL_METRIC_SLUGS)[number];
+export const groundswellMetricPath = (slug: GroundswellMetricSlug) => `${DIVISION_GROUNDSWELL_PATH}/${slug}`;
 // The partner portal moved to /groundswell (src/groundswell/site.ts); vercel.json
-// redirects its old addresses under Croissance.
+// redirects its old addresses under GroundSwell.
 
 /**
  * Service URL segments, in display order. Kept here (not derived from the copy

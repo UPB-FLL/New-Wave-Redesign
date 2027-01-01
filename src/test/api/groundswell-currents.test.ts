@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { parseSite } from '../../../api/_lib/groundswell/currents/site';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../../../api/_lib/groundswell/publicFetch', () => ({ readPublicText: vi.fn() }));
+
+import { readPublicText } from '../../../api/_lib/groundswell/publicFetch';
+import { LINK_PAGE_ERROR, linkPageScan, parseSite, runSite, scanSite, SITE_ATTEMPTS } from '../../../api/_lib/groundswell/currents/site';
 import { assertNotBlocked, mapsSearchUrl } from '../../../api/_lib/groundswell/currents/maps';
 import { domainOf, parseKeywordIdeas } from '../../../api/_lib/groundswell/currents/search';
 import { summarizeInstagram } from '../../../api/_lib/groundswell/currents/social';
 import { PermanentStepError } from '../../../api/_lib/groundswell/types';
 import { sampleHtml } from './fixtures/groundswell-report';
+
+const read = vi.mocked(readPublicText);
 
 describe('Site Current: parseSite', () => {
   const s = parseSite(sampleHtml, 'https://harbor-auto.example', 'https://harbor-auto.example/', 200);
@@ -112,5 +117,78 @@ describe('Social Current: summarizeInstagram', () => {
     expect(snap.exists).toBe(false);
     expect(snap.followers).toBeNull();
     expect(snap.posts_last_30_days).toBeNull();
+  });
+});
+
+describe('Site Current: a website that cannot be reached', () => {
+  const audit = { id: 'a1', business_name: 'Harbor Auto Care', city: null, website: 'https://down.example', instagram: null, competitors: [], notes: null };
+  const down = vi.fn(async () => {
+    throw new Error('fetch failed');
+  });
+
+  beforeEach(() => {
+    down.mockClear();
+    read.mockImplementation(down);
+  });
+  afterEach(() => {
+    read.mockReset();
+  });
+
+  it('is tried again on the first calls, then recorded as a gap so the audit goes on', async () => {
+    await expect(runSite({ audit, outputs: {}, deadline: Date.now() + 60_000, attempt: 1 })).rejects.toThrow(/could not be reached: fetch failed/);
+    await expect(runSite({ audit, outputs: {}, deadline: Date.now() + 60_000, attempt: SITE_ATTEMPTS - 1 })).rejects.toThrow(/could not be reached/);
+    const out = await runSite({ audit, outputs: {}, deadline: Date.now() + 60_000, attempt: SITE_ATTEMPTS });
+    expect(out.business).toMatchObject({ status: null, error: 'fetch failed' });
+  });
+
+  it('refuses an audit without a website, Instagram handle, or Facebook Page for good', async () => {
+    await expect(runSite({ audit: { ...audit, website: null }, outputs: {}, deadline: Date.now() + 60_000, attempt: 1 })).rejects.toBeInstanceOf(PermanentStepError);
+    expect(down).not.toHaveBeenCalled();
+  });
+});
+
+describe('Site Current: shared website branding', () => {
+  beforeEach(() => read.mockReset());
+  afterEach(() => read.mockReset());
+
+  it('loads schema logos and external CSS colours for the business and competitor while retaining site evidence', async () => {
+    read.mockImplementation(async (url) => {
+      const origin = new URL(url).origin;
+      const own = origin === 'https://business.example';
+      if (url.endsWith('.css')) return { url, status: 200, contentType: 'text/css', text: `:root { --brand-primary: ${own ? '#245c38' : '#8c1f27'}; }` };
+      return { url: `${origin}/`, status: 200, contentType: 'text/html', text: `<html><head><title>${own ? 'Business' : 'Competitor'}</title><meta name="theme-color" content="#ffffff"><meta name="description" content="Actual business description"><link rel="canonical" href="/"><link rel="stylesheet" href="/brand.css"><script type="application/ld+json">{"@type":"LocalBusiness","name":"${own ? 'Business' : 'Competitor'}","logo":{"@type":"ImageObject","url":"/brand-logo.svg"}}</script></head><body><h1>Actual service</h1><a href="tel:+19545550199">Call now</a><script>G-ABC1234567</script></body></html>` };
+    });
+    const audit = { id: 'a1', business_name: 'Business', city: null, website: 'https://business.example', instagram: null, competitors: [{ name: 'Competitor', website: 'https://competitor.example', instagram: null }], notes: null };
+    const output = await runSite({ audit, outputs: {}, deadline: Date.now() + 60_000, attempt: 1 });
+    expect(output.business).toMatchObject({ logo: 'https://business.example/brand-logo.svg', brand_primary: '#245c38', brand_colors: ['#245c38'], theme_color: '#ffffff', meta_description: 'Actual business description', h1: ['Actual service'], phones: ['+19545550199'], tracking: { google_analytics: ['G-ABC1234567'] }, technical_seo: { scope: 'raw_http', body_h1_count: 1 } });
+    expect(output.competitors[0].site).toMatchObject({ logo: 'https://competitor.example/brand-logo.svg', brand_primary: '#8c1f27', brand_colors: ['#8c1f27'] });
+    expect(read).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps the scanner timeout contract and canonical numeric Facebook Page references', async () => {
+    read.mockResolvedValue({ url: 'https://business.example/', status: 200, contentType: 'text/html', text: '<title>Business</title><script type="application/ld+json">{"@type":"LocalBusiness","sameAs":["https://facebook.com/profile.php?id=123456789"]}</script>' });
+    const scan = await scanSite('https://business.example', 4_321);
+    expect(read).toHaveBeenCalledWith('https://business.example', expect.objectContaining({ timeoutMs: 4_321 }));
+    expect(scan.social.facebook[0]).toBe('profile.php?id=123456789');
+  });
+
+  it('keeps a link-in-bio page’s words and links but none of the link service’s tags, data or colours, and does not retry it', async () => {
+    read.mockResolvedValue({ url: 'https://linktr.ee/apk9', status: 200, contentType: 'text/html', text: '<html><head><title>APK9 Academy LLC | Linktree</title><meta name="theme-color" content="#43e660"><script type="application/ld+json">{"@type":"Organization","name":"Linktree"}</script></head><body><h1>APK9 Academy LLC</h1><a href="https://www.instagram.com/apk9academy">Instagram</a><a href="tel:+19545550123">Call</a><script>G-LINKTREE12</script><script src="https://connect.facebook.net/en_US/fbevents.js"></script></body></html>' });
+    const audit = { id: 'a1', business_name: 'APK9 Academy LLC', city: 'Pembroke Pines, FL', website: 'https://linktr.ee/apk9', instagram: null, competitors: [], notes: null };
+    const output = await runSite({ audit, outputs: {}, deadline: Date.now() + 60_000, attempt: 1 });
+    expect(output.business).toMatchObject({ link_page: true, error: LINK_PAGE_ERROR, status: 200, h1: ['APK9 Academy LLC'], phones: ['+19545550123'], schema_types: [], logo: null, theme_color: null, brand_colors: [], tracking: { google_analytics: [], meta_pixel: false }, booking: [], word_count: 0 });
+    expect(output.business!.social.instagram).toContain('apk9academy');
+    expect(output.business!.technical_seo).toBeUndefined();
+    // The page answered, so the step does not throw to retry it.
+    expect(read).toHaveBeenCalledTimes(1);
+    // The pure form, for a scan stored before the flag existed.
+    expect(linkPageScan({ ...parseSite('<title>x</title>', 'https://linktr.ee/x', 'https://linktr.ee/x', 200), og_image: 'https://linktr.ee/og.png' })).toMatchObject({ link_page: true, og_image: null, error: LINK_PAGE_ERROR });
+  });
+
+  it('lets a Facebook-only seed continue to profile research without fabricating a website scan', async () => {
+    const audit = { id: 'a1', business_name: 'Business', city: null, website: null, instagram: null, facebook: 'https://www.facebook.com/business', competitors: [], notes: null };
+    const output = await runSite({ audit, outputs: {}, deadline: Date.now() + 60_000, attempt: 1 });
+    expect(output).toEqual({ business: null, competitors: [] });
+    expect(read).not.toHaveBeenCalled();
   });
 });

@@ -1,17 +1,17 @@
-import { ArrowRight } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
-import { FADE_UP, DURATION, EASE } from '../lib/animation';
-import { CurrentField } from './brand/CurrentField';
-import { HeroVideoRotator } from './hero/HeroVideoRotator';
+import { FADE_UP, DURATION, EASE, revealInitial } from '../lib/animation';
+import { HeroContours } from './hero/HeroContours';
+import { HeroScene } from './hero/HeroScene';
+import { useMotionAllowed } from './hero/useMotionAllowed';
 
 type Stat = { value: string; label: string };
 
 const defaultStats: Stat[] = [
   { value: '24/7', label: 'Service and monitoring' },
-  { value: 'Local', label: 'Fort Lauderdale team' },
+  { value: 'Local', label: 'South Florida team' },
   { value: 'Flat-rate', label: 'Per-device pricing' },
 ];
 
@@ -31,7 +31,7 @@ function MotionDiv({
   return (
     <motion.div
       className={className}
-      initial="hidden"
+      initial={revealInitial('hidden')}
       animate="visible"
       variants={{
         hidden: FADE_UP.hidden,
@@ -46,18 +46,7 @@ function MotionDiv({
 export default function Hero() {
   const content = useContent('hero');
   const navigate = useNavigate();
-  const reducedMotion = Boolean(useReducedMotion());
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const handleVideoReady = useCallback(() => setVideoReady(true), []);
-  const handleVideoFailure = useCallback(() => {
-    setVideoReady(false);
-    setVideoFailed(true);
-  }, []);
-
-  useEffect(() => {
-    if (reducedMotion) setVideoReady(false);
-  }, [reducedMotion]);
+  const motionAllowed = useMotionAllowed();
 
   let stats: Stat[] = defaultStats;
   try {
@@ -76,34 +65,14 @@ export default function Hero() {
     navigate('/support');
   };
 
-  const fallbackVisible = reducedMotion || videoFailed || !videoReady;
-
   return (
     <section
       id="hero"
-      className="relative flex min-h-[640px] items-center overflow-hidden pb-16 pt-28 sm:min-h-[82vh] sm:pb-20 sm:pt-32"
+      className="relative flex min-h-[640px] items-center overflow-hidden pb-16 pt-28 sm:min-h-[82svh] sm:pb-20 sm:pt-32"
       style={{ background: 'var(--nw-deep-current)', zIndex: 20 }}
     >
-      <div
-        data-testid="hero-current-fallback"
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${
-          fallbackVisible ? 'opacity-80' : 'opacity-25'
-        }`}
-      >
-        <CurrentField
-          density="highImpact"
-          tone="dark"
-          strokeColor="#F7FBFA"
-          className="h-full w-full"
-        />
-      </div>
-
-      <HeroVideoRotator
-        disabled={reducedMotion || videoFailed}
-        onReady={handleVideoReady}
-        onFailure={handleVideoFailure}
-      />
+      {/* The GroundSwell hero's ground, in New Wave IT's colours: contour lines that drift. */}
+      <HeroContours motion={motionAllowed} />
 
       <div
         data-testid="hero-readability-veil"
@@ -111,26 +80,21 @@ export default function Hero() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(90deg, rgba(9,19,29,0.96) 0%, rgba(9,19,29,0.78) 44%, rgba(9,19,29,0.18) 78%, rgba(9,19,29,0.08) 100%)',
+            'linear-gradient(90deg, rgba(9,19,29,0.92) 0%, rgba(9,19,29,0.6) 46%, rgba(9,19,29,0.12) 100%)',
         }}
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl text-left">
-          <MotionDiv delay={0}>
-            <div className="mb-5 flex items-center gap-3 sm:mb-6">
-              <span className="h-0.5 w-8 bg-[var(--nw-signal-cyan)]" />
-              <span className="nw-meta text-xs font-semibold text-[var(--nw-cloud-white)] sm:text-sm">
-                {content.badge || 'Fort Lauderdale, Florida'}
-              </span>
-            </div>
-          </MotionDiv>
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-14 lg:px-8">
+        {/* No label above the headline (owner, 2026-12-23: "remove the fort lauderdale fl from the top"):
+            the CMS hero.badge is no longer shown. */}
+        <div className="text-left">
 
           <MotionDiv delay={0.1}>
-            <h1 className="nw-display mb-5 text-4xl leading-[1.05] text-[var(--nw-cloud-white)] sm:mb-6 sm:text-6xl lg:text-7xl">
+            <h1 className="nw-display mb-5 text-4xl leading-[1.05] text-[var(--nw-cloud-white)] sm:mb-6 sm:text-6xl lg:text-[clamp(3rem,4.4vw,4.25rem)]">
               {content.headline_part1 || 'Technology that keeps business moving.'}{' '}
               {content.headline_accent ? <span className="text-[var(--nw-signal-cyan)]">{content.headline_accent}</span> : null}
-              {content.headline_part2 ? ` ${content.headline_part2}` : null}
+              {/* A second part that opens with punctuation (", make sure…") follows the accent without a space. */}
+              {content.headline_part2 ? `${/^[,.;:!?]/.test(content.headline_part2) ? '' : ' '}${content.headline_part2}` : null}
               {content.headline_accent2 ? <span className="text-[var(--nw-tide-blue)]"> {content.headline_accent2}</span> : null}
             </h1>
           </MotionDiv>
@@ -145,23 +109,31 @@ export default function Hero() {
             <div className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row">
               <button type="button" onClick={() => navigate('/contact')} className="btn-primary">
                 {content.cta_primary || 'Request an assessment'}
-                <ArrowRight size={16} />
               </button>
-              <button
-                type="button"
-                onClick={secondaryAction}
-                className="inline-flex items-center justify-center gap-2 rounded-md border px-5 py-3 font-semibold text-[var(--nw-cloud-white)] transition-colors hover:border-[var(--nw-signal-cyan)] hover:text-[var(--nw-signal-cyan)]"
-                style={{ borderColor: 'var(--nw-slate)', background: 'transparent' }}
-              >
-                {content.cta_secondary || 'Get support'}
-              </button>
+              {/* With a phone in the CMS the second button calls it (its label reads "Call Us Now"). */}
+              {content.phone ? (
+                <a href={`tel:${content.phone.replace(/[^\d+]/g, '')}`} className="btn-ghost-dark">
+                  <Phone size={16} aria-hidden="true" />
+                  {content.cta_secondary || 'Call us'}
+                </a>
+              ) : (
+                <button type="button" onClick={secondaryAction} className="btn-ghost-dark">
+                  {content.cta_secondary || 'Get support'}
+                </button>
+              )}
             </div>
           </MotionDiv>
 
           <MotionDiv delay={0.4}>
-            <div className="flex flex-wrap gap-x-10 gap-y-6 border-t pt-7 sm:gap-x-14 sm:pt-8" style={{ borderColor: 'var(--nw-slate)' }}>
+            {/* Centred on phones (owner, 2026-12-26), so the stat that wraps sits under the
+                others' middle; left-aligned with the copy from sm up. */}
+            <div
+              data-testid="hero-stats"
+              className="flex flex-wrap justify-center gap-x-10 gap-y-6 border-t pt-7 sm:justify-start sm:gap-x-14 sm:pt-8"
+              style={{ borderColor: 'var(--nw-slate)' }}
+            >
               {stats.map((stat) => (
-                <div key={stat.label} className="text-left">
+                <div key={stat.label} className="text-center sm:text-left">
                   <div className="nw-display text-3xl text-[var(--nw-signal-cyan)] sm:text-4xl">{stat.value}</div>
                   <div className="mt-1 text-xs font-medium text-[var(--nw-mist-gray)] sm:text-sm">{stat.label}</div>
                 </div>
@@ -169,6 +141,10 @@ export default function Hero() {
             </div>
           </MotionDiv>
         </div>
+
+        <MotionDiv delay={0.25}>
+          <HeroScene />
+        </MotionDiv>
       </div>
     </section>
   );

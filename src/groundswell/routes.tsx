@@ -4,12 +4,17 @@ import { GROUNDSWELL_ADMIN_PATH, GROUNDSWELL_CUSTOMERS_PATH, GROUNDSWELL_PATH, G
 
 // Groundswell loads on demand: public New Wave IT pages ship none of the portal.
 const SetPasswordPage = lazy(() => import('./pages/GroundswellSetPasswordPage'));
-const CustomersPage = lazy(() => import('./pages/GroundswellCustomersPage'));
+const ProspectsPage = lazy(() => import('./pages/GroundswellCustomersPage').then((m) => ({ default: m.GroundswellProspectsPage })));
+const ClientsPage = lazy(() => import('./pages/GroundswellCustomersPage').then((m) => ({ default: m.GroundswellClientsPage })));
 const CustomerPage = lazy(() => import('./pages/GroundswellCustomerPage'));
 const AdminLayout = lazy(() => import('./admin/GroundswellAdminLayout'));
 const AdminOverview = lazy(() => import('./admin/GroundswellOverview'));
 const AdminAudits = lazy(() => import('./admin/GroundswellAudits'));
 const AdminPartners = lazy(() => import('./admin/GroundswellPartners'));
+const AdminCustomers = lazy(() => import('./admin/GroundswellCustomers'));
+const AdminCustomer = lazy(() => import('./admin/GroundswellCustomer'));
+const AdminAgent = lazy(() => import('./admin/GroundswellAgent'));
+const AdminAgentDashboard = lazy(() => import('./admin/GroundswellAgentDashboard'));
 
 /** If a chunk still fails to load (main.tsx already reloads once for stale deploys), offer a way forward. */
 class ChunkErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -48,10 +53,18 @@ export function GroundswellSetPasswordRoute() {
   );
 }
 
-export function GroundswellCustomersRoute() {
+export function GroundswellProspectsRoute() {
   return (
     <Deferred>
-      <CustomersPage />
+      <ProspectsPage />
+    </Deferred>
+  );
+}
+
+export function GroundswellClientsRoute() {
+  return (
+    <Deferred>
+      <ClientsPage />
     </Deferred>
   );
 }
@@ -73,7 +86,15 @@ export function GroundswellAdminRoute() {
   );
 }
 
-export { AdminOverview as GroundswellAdminOverview, AdminAudits as GroundswellAdminAudits, AdminPartners as GroundswellAdminPartners };
+export {
+  AdminOverview as GroundswellAdminOverview,
+  AdminAudits as GroundswellAdminAudits,
+  AdminPartners as GroundswellAdminPartners,
+  AdminCustomers as GroundswellAdminCustomers,
+  AdminCustomer as GroundswellAdminCustomer,
+  AdminAgent as GroundswellAdminAgent,
+  AdminAgentDashboard as GroundswellAdminAgentDashboard,
+};
 
 /**
  * Client-side redirects from the old addresses (vercel.json redirects them

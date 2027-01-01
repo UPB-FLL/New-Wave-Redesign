@@ -1,10 +1,11 @@
 import { GROUNDSWELL_CONFIG } from '../../../packages/groundswell/groundswell.config.js';
-import type { AdPlan, AngleInput, AngleKeyword, AngleValue } from '../../../packages/groundswell/src/adplan.js';
+import type { AdPlan, AngleInput, AngleKeyword, AngleValue, RivalAds } from '../../../packages/groundswell/src/adplan.js';
 import { bestPosition, incrementalityFor, planAudit, type SortedFix } from '../../../packages/groundswell/src/audit.js';
 import { CHANGE_AREAS, type Baseline, type ChangeArea, type Comparison, type RankedChange } from '../../../packages/groundswell/src/changes.js';
 import type { GroundswellConfig, IndustryProfile } from '../../../packages/groundswell/src/config.js';
 import { claimsIn } from '../../../packages/groundswell/src/templates.js';
 import { AREAS, allowedNumbers, buildFacts, scrubText, type AreaKey, type Facts, type runModel } from './model.js';
+import { contentWords } from './businessProfile.js';
 import { chatJson, GROUNDSWELL_MODEL } from './openai.js';
 import { PermanentStepError, type StepContext } from './types.js';
 
@@ -192,10 +193,17 @@ export function checkPlan(raw: unknown, f: Facts, m: ModelOut, config: Groundswe
   for (const a of (Array.isArray(r.angles) ? r.angles : []) as Record<string, unknown>[]) {
     if (angles.length >= ANGLE_LIMIT) break;
     const keywords: AngleKeyword[] = [];
-    for (const k of Array.isArray(a?.keywords) ? a.keywords : []) {
-      const idea = typeof k === 'string' ? ideas.get(k.trim().toLowerCase()) : undefined;
+    // The planner is asked for an array; a comma-separated string is read too, and an angle given no keywords at
+    // all takes the ideas that share a word with its name (APK9's planner answered four named angles with none).
+    const given = Array.isArray(a?.keywords) ? a.keywords : typeof a?.keywords === 'string' ? a.keywords.split(/[,\n;]+/).map((x) => x.trim()).filter(Boolean) : [];
+    const nameWords = contentWords(str(a?.name, 40));
+    const byName = given.length ? [] : [...ideas.values()].filter((idea) => [...contentWords(idea.keyword)].some((w) => nameWords.has(w))).map((idea) => idea.keyword);
+    for (const k of given.length ? given : byName) {
+      // The planner is asked for strings; one that copies the idea object back ({ keyword, monthly_searches }) is read too.
+      const text = typeof k === 'string' ? k : k && typeof k === 'object' ? String((k as { keyword?: unknown; text?: unknown }).keyword ?? (k as { text?: unknown }).text ?? '') : '';
+      const idea = text ? ideas.get(text.trim().toLowerCase()) : undefined;
       if (!idea) {
-        if (typeof k === 'string') dropped.keywords.push(k);
+        dropped.keywords.push(text || JSON.stringify(k).slice(0, 80));
         continue;
       }
       if (used.has(idea.keyword.toLowerCase())) continue;
@@ -211,10 +219,32 @@ export function checkPlan(raw: unknown, f: Facts, m: ModelOut, config: Groundswe
     angles.push(angleOf(name, str(a?.why, 300), keywords));
   }
 
+  // Angles too small for a search campaign on their own (under min_angle_searches) are combined under the category
+  // when together they reach it: APK9's planner split 260 searches a month into 40, 10 and 10, and no row survived.
+  const demandOf = (a: AngleInput) => a.keywords.reduce((n, k) => n + k.monthly_searches, 0);
+  const small = angles.filter((a) => demandOf(a) < config.min_angle_searches);
+  if (small.length >= 2 && small.reduce((n, a) => n + demandOf(a), 0) >= config.min_angle_searches) {
+    const kept = angles.filter((a) => !small.includes(a));
+    for (const a of small) ids.delete(a.id);
+    const combined = angleOf(
+      capital(m.estimates.category),
+      `Together, the searches for ${small.map((a) => a.name.toLowerCase()).join(', ')}: each alone is below what a search campaign of its own needs.`,
+      small.flatMap((a) => a.keywords)
+    );
+    angles.length = 0;
+    angles.push(...kept, combined);
+    dropped.angles.push(...small.map((a) => `${a.name} (combined under ${combined.name})`));
+  }
+
   let fallback_angle = false;
   if (!angles.length) {
     fallback_angle = true;
-    const core = [...ideas.values()].sort((x, y) => y.monthly_searches - x.monthly_searches).slice(0, 10);
+    // The largest searches that share a word with what the business does (the category, the seeds Keyword Planner
+    // was given); a seed word alone can bring another trade's searches ("aba" for a dog trainer's "behavior").
+    const related = contentWords([m.estimates.category, f.profile?.category ?? '', ...(f.keywords?.seeds ?? [])].join(' '));
+    const all = [...ideas.values()].sort((x, y) => y.monthly_searches - x.monthly_searches);
+    const own = all.filter((k) => [...contentWords(k.keyword)].some((w) => related.has(w)));
+    const core = (own.length ? own : all).slice(0, 10);
     angles.push(angleOf(capital(m.estimates.category), `The largest searches for ${m.estimates.category} in the area.`, core));
   }
 
@@ -236,10 +266,32 @@ export function checkPlan(raw: unknown, f: Facts, m: ModelOut, config: Groundswe
   return { industry, angles, fixes, fallback_angle, dropped };
 }
 
+/**
+ * Competitors on record advertising, by platform: a Meta Ad Library Page with ads running (or any on record), an Ads
+ * Transparency Center record with at least one Google ad, or Ahrefs paid search pages. Names only; spend is never public.
+ */
+export function rivalAdsFrom(f: Facts): RivalAds {
+  const meta = new Set<string>();
+  const google = new Set<string>();
+  for (const r of f.ad_library?.competitors ?? []) {
+    if (!r.name) continue;
+    if (r.meta_ad_status === 'running' || r.meta_ads.length > 0) meta.add(r.name);
+    if (r.google_ads_status === 'ads_found' && (r.google_ads_count ?? 0) > 0) google.add(r.name);
+  }
+  for (const r of f.ads?.competitors ?? []) if (r.name && r.paid_pages.length > 0) google.add(r.name);
+  const out: RivalAds = {};
+  if (meta.size) out.meta = [...meta];
+  if (google.size) out.google_search = [...google];
+  return out;
+}
+
 /** Today's advertising, from the Ads Current: what is visible, and that spend is not. */
 export function baselineFrom(f: Facts): Baseline {
   const b = f.ads?.business;
   if (!b) return { monthly_ad_spend: null, ad_spend_basis: 'Ads could not be checked for this audit, and ad spend is not public.' };
+  if (f.site?.business?.link_page || (!b.website_checked && !b.domain && /link-in-bio/.test(b.error ?? ''))) {
+    return { monthly_ad_spend: null, ad_spend_basis: 'The address given is a link-in-bio page, not a website of its own, so there are no ad tags or paid search pages to read. Ad spend is not public.' };
+  }
   const tags = [b.google_ads_tag && 'a Google Ads tag', b.meta_pixel && 'a Meta pixel', b.tiktok_pixel && 'a TikTok pixel'].filter(
     (t): t is string => Boolean(t)
   );
@@ -261,7 +313,7 @@ export async function runAdplan(ctx: StepContext): Promise<AdplanOutput> {
   const planned = checkPlan(raw, f, m, config);
   const baseline = baselineFrom(f);
   const result = planAudit(
-    { angles: planned.angles, industry: planned.industry, positions: positionsFrom(f), fixes: planned.fixes, baseline },
+    { angles: planned.angles, industry: planned.industry, positions: positionsFrom(f), fixes: planned.fixes, baseline, rival_ads: rivalAdsFrom(f) },
     config
   );
   return {

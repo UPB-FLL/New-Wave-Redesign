@@ -95,6 +95,7 @@ export const GROUNDSWELL_CONFIG: GroundswellConfig = validateConfig({
         'Restaurants & Food': { ...LOCALIQ_SEARCH, cpc: cost(2.05), ctr: flat(0.0683), cvr: flat(0.0805) },
         'Home & Home Improvement': { ...LOCALIQ_SEARCH, cpc: cost(8.33), ctr: flat(0.0647), cvr: flat(0.0805) },
         'Business Services': { ...LOCALIQ_SEARCH, cpc: cost(5.87), ctr: flat(0.061), cvr: flat(0.0485) },
+        'Animals & Pets': { ...LOCALIQ_SEARCH, cpc: cost(4.06), ctr: flat(0.0749), cvr: flat(0.1622) },
       },
       template: {
         source: 'Google Ads Help, About responsive search ads; Display URL paths',
@@ -154,6 +155,14 @@ export const GROUNDSWELL_CONFIG: GroundswellConfig = validateConfig({
           cvr: rate(0.0854),
           cpl: cost(27.39),
           note: 'traffic cost per click and click-through; no Business Services lead figures, so leads use the all-industry cost per lead',
+        },
+        'Animals & Pets': {
+          ...LOCALIQ_FACEBOOK,
+          cpc: cost(0.51),
+          ctr: rate(0.0185),
+          cvr: rate(0.0854),
+          cpl: cost(27.39),
+          note: 'traffic cost per click and click-through; the 2026 edition publishes no Animals & Pets lead figures, so leads use the all-industry cost per lead',
         },
       },
       template: {
@@ -303,6 +312,15 @@ export const GROUNDSWELL_CONFIG: GroundswellConfig = validateConfig({
 
   min_angle_searches: 100,
 
+  // New Wave's rule: a row the published benchmarks say loses money is still worth a small, stop-lossed test when a
+  // competitor is on record advertising on that platform (the Meta Ad Library, the Ads Transparency Center, Ahrefs
+  // paid pages). Rivals paying for the channel is evidence the benchmarks do not carry; the test measures the real
+  // cost per lead before anything larger is decided.
+  rival_ads_test: {
+    enabled: true,
+    basis: 'A competitor advertising on the platform (public ad libraries and Ahrefs paid pages) is evidence the published benchmarks do not carry, so the row is tested with a stop-loss rather than skipped (New Wave’s rule, October 30, 2026).',
+  },
+
   // New Wave's rule, stricter than Google's current policy: TikTok bans absolute claims about a region or brand
   // ("Misleading and false content"), and the FTC expects any objective claim to be substantiated.
   unsupported_claims: ['best', '#1', 'number one', 'no. 1', 'top-rated', 'top rated', 'guaranteed', 'cheapest', 'world-class'],
@@ -343,5 +361,27 @@ export const GROUNDSWELL_CONFIG: GroundswellConfig = validateConfig({
       'Non-refundable high-ticket offers sold to cold traffic.',
       'Disparaging a competitor or another profession.',
     ],
+  },
+
+  // The ad sets (src/adsets.ts): Meta and Google structures built from the plan's rows. New Wave's rules, not a platform's.
+  adsets: {
+    engagement_share: [0.15, 0.2, 0.25],
+    engagement_basis:
+      'New Wave’s rule: at the medium budget, about a fifth of the plan’s monthly spend (never less than Meta’s smallest useful test) puts the business’s best posts in front of the people the leads sets retarget. Not a published benchmark.',
+    rankings_positions: [4, 20],
+    rankings_min_searches: 30,
+    keywords_per_group: 12,
+    default_negatives: ['jobs', 'job', 'careers', 'career', 'salary', 'hiring', 'diy', 'how to', 'youtube', 'reddit'],
+    negatives_basis: 'New Wave’s starting list for a local business’s search campaign; the plan adds the business’s own.',
+    carousel: { max_slides: 8, caption_max_chars: 2200, source: 'Instagram Help Center: captions (2,200 characters); slides are New Wave’s rule', as_of: '2026' },
+    budget_multipliers: [0.5, 1, 2],
+    budget_basis:
+      'New Wave’s rule: the low budget is half the plan’s base-case spend and the high budget double it, each priced at the base case’s cost per click and conversion; search spend stops at the clicks the area’s searches can supply.',
+    actuals: {
+      min_clicks: 50,
+      min_leads: 5,
+      basis:
+        'New Wave’s rule: past 50 clicks the account’s own cost per click replaces the published one, and past 5 leads Meta’s own cost per lead does. A Google Ads conversion is whatever the account counts, so the published conversion rate stays.',
+    },
   },
 });

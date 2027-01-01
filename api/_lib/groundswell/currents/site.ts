@@ -1,4 +1,7 @@
 import { PermanentStepError, type StepContext } from '../types.js';
+import { inspectTechnicalSeo, type TechnicalSeo } from './technicalSeo.js';
+import { isLinkPageUrl } from './serp.js';
+export type { TechnicalSeo, TechnicalSeoFinding } from './technicalSeo.js';
 
 /**
  * Site Current: fetches a website's homepage (plain HTTP, no browser) and reads
@@ -21,12 +24,23 @@ export interface SiteScan {
   h1: string[];
   canonical: string | null;
   has_viewport: boolean;
+  /** Body text only on new scans; older stored scans may also include head or noscript text. */
   word_count: number;
   theme_color: string | null;
+  /** Ranked business colour from explicit brand CSS/metadata; absent on older stored scans. */
+  brand_primary?: string | null;
   brand_colors: string[];
   logo: string | null;
   og_image: string | null;
   schema_types: string[];
+  /** Optional because scans stored before technical SEO diagnostics remain valid. */
+  technical_seo?: TechnicalSeo;
+  /**
+   * True when the address is a link-in-bio page (Linktree and the like): nobody's website. The scan keeps the page's
+   * title, headings, links and phones, and nothing that would be read as the business's own site (tags, structured
+   * data, a logo, colours, technical findings). Absent on scans stored before 2026-10-30.
+   */
+  link_page?: boolean;
   tracking: {
     google_analytics: string[];
     google_tag_manager: string[];
@@ -106,23 +120,9 @@ const BOOKING = [
   ['Tekmetric', /tekmetric\.com/i],
 ] as const;
 
-export function parseSite(html: string, url: string, finalUrl: string, status: number): SiteScan {
-  const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
-  const text = decode(body.replace(/<[^>]+>/g, ' '));
+export function parseSite(html: string, url: string, finalUrl: string, status: number, xRobotsTag: string | null = null): SiteScan {
+  const seo = inspectTechnicalSeo(html, finalUrl, status, xRobotsTag);
   const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-  const h1 = [...body.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => decode(m[1].replace(/<[^>]+>/g, ' '))).filter(Boolean);
-
-  const schemaTypes: string[] = [];
-  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
-    for (const t of m[1].matchAll(/"@type"\s*:\s*(\[[^\]]*\]|"[^"]+")/g)) {
-      try {
-        const v = JSON.parse(t[1]);
-        schemaTypes.push(...(Array.isArray(v) ? v : [v]).map(String));
-      } catch {
-        /* malformed JSON-LD is itself a finding, but not one we parse further */
-      }
-    }
-  }
 
   const hexes = (html.match(/#[0-9a-fA-F]{6}\b/g) ?? []).map((h) => h.toLowerCase());
   const counts = new Map<string, number>();
@@ -157,15 +157,16 @@ export function parseSite(html: string, url: string, finalUrl: string, status: n
     error: null,
     title: title ? decode(title[1]) : null,
     meta_description: metaContent(html, 'name', 'description'),
-    h1,
+    h1: seo.h1,
     canonical: linkHref(html, /\bcanonical\b/i),
     has_viewport: /<meta[^>]+name\s*=\s*["']viewport["']/i.test(html),
-    word_count: text ? text.split(' ').length : 0,
+    word_count: seo.wordCount,
     theme_color: metaContent(html, 'name', 'theme-color'),
     brand_colors: brandColors,
     logo,
     og_image: absolute(metaContent(html, 'property', 'og:image'), finalUrl),
-    schema_types: unique(schemaTypes),
+    schema_types: seo.schemaTypes,
+    technical_seo: seo.technicalSeo,
     tracking: {
       google_analytics: ga,
       google_tag_manager: gtm,
@@ -186,13 +187,11 @@ export function parseSite(html: string, url: string, finalUrl: string, status: n
 
 export async function scanSite(url: string, timeoutMs = 20_000): Promise<SiteScan> {
   try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9' },
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    const html = (await response.text()).slice(0, 3_000_000);
-    return parseSite(html, url, response.url || url, response.status);
+    // Discovery uses this module's pure parser. Import it only when a scan runs
+    // so the worker and intake share safe reads and branding without a startup cycle.
+    const { inspectBusinessWebsite } = await import('../discoveryWebsite.js');
+    const scan = (await inspectBusinessWebsite(url, { timeoutMs })).scan;
+    return isLinkPageUrl(scan.final_url ?? scan.url) ? linkPageScan(scan) : scan;
   } catch (err) {
     return {
       ...parseSite('', url, url, 0),
@@ -203,13 +202,43 @@ export async function scanSite(url: string, timeoutMs = 20_000): Promise<SiteSca
   }
 }
 
+export const LINK_PAGE_ERROR = 'The address is a link-in-bio page, not a website of its own.';
+
+/**
+ * A link-in-bio page is not the business's website: its tags, structured data, logo, colours and technical findings
+ * are the link service's, so none of them is kept. The title, headings, social links and phones stay (they are the
+ * business's own words and links). The status stays, so the step does not retry a page that answered.
+ */
+export function linkPageScan(scan: SiteScan): SiteScan {
+  return {
+    ...scan,
+    link_page: true,
+    error: LINK_PAGE_ERROR,
+    word_count: 0,
+    theme_color: null,
+    brand_primary: null,
+    brand_colors: [],
+    logo: null,
+    og_image: null,
+    schema_types: [],
+    technical_seo: undefined,
+    tracking: { google_analytics: [], google_tag_manager: [], google_ads: [], meta_pixel: false, tiktok_pixel: false },
+    booking: [],
+  };
+}
+
+/** A website that cannot be reached is tried again on this many calls before the audit goes on without it. */
+export const SITE_ATTEMPTS = 3;
+
 export async function runSite(ctx: StepContext) {
   const { audit } = ctx;
+  if (!audit.website && !audit.instagram && !audit.facebook) throw new PermanentStepError('The audit has no website, Instagram handle, or Facebook Page.');
   const business = audit.website ? await scanSite(audit.website) : null;
-  if (business && business.status === null && !audit.instagram) {
+  // A site that blocks or times out is retried; after the last attempt the audit
+  // goes on with the scan's error recorded (Maps and Instagram may still find the business).
+  if (business && business.status === null && ctx.attempt < SITE_ATTEMPTS) {
     throw new Error(`The website ${audit.website} could not be reached: ${business.error}`);
   }
-  if (!audit.website && !audit.instagram) throw new PermanentStepError('The audit has neither a website nor an Instagram handle.');
   const competitors = await Promise.all(
     audit.competitors.slice(0, 6).map(async (c) => ({ name: c.name, site: c.website ? await scanSite(c.website, 15_000) : null }))
   );

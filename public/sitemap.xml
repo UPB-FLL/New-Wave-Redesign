@@ -4,13 +4,13 @@
   <!-- Core pages -->
   <url>
     <loc>https://www.newwaveitfl.com/</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-11-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/services</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-11-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -22,7 +22,7 @@
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/pricing</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-11-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -34,13 +34,37 @@
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/it-support-fort-lauderdale</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/managed-it-services-fort-lauderdale</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/managed-it-services-miami</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/it-support-boca-raton</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/managed-it-services-west-palm-beach</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/managed-it-services-south-florida</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -66,37 +90,43 @@
   <!-- Service category pages -->
   <url>
     <loc>https://www.newwaveitfl.com/service-category/cybersecurity</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.newwaveitfl.com/service-category/cybersecurity/seawall</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.newwaveitfl.com/service-category/managed-it-services</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-11-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/service-category/live-it-support</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/service-category/cloud-solutions</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/service-category/network-infrastructure</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/service-category/it-repair-upgrades</loc>
-    <lastmod>2026-09-24</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -233,16 +263,70 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.newwaveitfl.com/social-engineering/croissance</loc>
-    <lastmod>2026-10-20</lastmod>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell</loc>
+    <lastmod>2026-10-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/search</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/google-listing</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/competitors</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/social</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/website</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/ads</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/ai-search</loc>
+    <lastmod>2026-10-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/groundswell/your-accounts</loc>
+    <lastmod>2026-10-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/groundswell</loc>
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/social-engineering/headway</loc>
+    <lastmod>2026-10-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/social-engineering/customers</loc>
@@ -265,12 +349,61 @@
 
   <url>
     <loc>https://www.newwaveitfl.com/privacy-policy</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/terms-and-conditions</loc>
+    <lastmod>2026-08-11</lastmod>
   </url>
   <url>
     <loc>https://www.newwaveitfl.com/cookie-policy</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+
+  <!-- Legal: service agreements and schedules -->
+  <url>
+    <loc>https://www.newwaveitfl.com/legal</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/master-services-agreement</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/managed-it-services-attachment</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/cybersecurity-services-attachment</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/cloud-services-attachment</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/project-services-attachment</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/marketing-services-attachment</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/schedule-of-services</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/data-processing-agreement</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/service-level-objectives</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newwaveitfl.com/legal/schedule-of-third-party-services</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 
 </urlset>

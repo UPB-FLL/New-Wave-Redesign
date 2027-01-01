@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
+import { FUNCTION_SECONDS } from '../../../api/_lib/groundswell/background';
 import { MAX_ATTEMPTS, MIN_STEP_MS, runWorker, SAFETY_MS, startQueuedAudits } from '../../../api/_lib/groundswell/engine';
+import { ALL_STEPS, SOCIAL_NEEDS_MS, STEPS } from '../../../api/_lib/groundswell/steps';
 import { PermanentStepError, type StepDefinition } from '../../../api/_lib/groundswell/types';
 import { sampleAudit } from './fixtures/groundswell-report';
 
@@ -113,6 +115,19 @@ describe('startQueuedAudits', () => {
 });
 
 describe('runWorker', () => {
+  it('writes a step\'s persisted fields to the audit row before the next step reads it', async () => {
+    const seen: unknown[] = [];
+    const picked = [{ name: 'Rival', website: 'https://rival.example', instagram: null }];
+    const steps: StepDefinition[] = [
+      { ...def('competitors', async () => ({ competitors: picked })), persist: (out) => ({ competitors: (out as { competitors: typeof picked }).competitors }) },
+      def('site', async (ctx) => (seen.push(ctx.audit.competitors), 'ok')),
+    ];
+    const { db, audits } = fakeDb(['competitors', 'site']);
+    await runWorker(db, steps, { deadline: plenty() });
+    expect(audits.get(sampleAudit.id)?.competitors).toEqual(picked);
+    expect(seen).toEqual([picked]);
+  });
+
   it('runs steps in order and hands each one the earlier outputs', async () => {
     const seen: Record<string, unknown>[] = [];
     const steps = [
@@ -136,6 +151,65 @@ describe('runWorker', () => {
     }
     await runWorker(db, steps, { deadline: plenty() });
     expect(rows.map((r) => r.status)).toEqual(['skipped', 'done']);
+  });
+
+  it('gives up a step whose calls died mid-flight MAX_ATTEMPTS times instead of claiming it for ever', async () => {
+    // A call cut off by the function's time limit writes nothing: the lease runs out and the claim hands the
+    // step out again with attempts + 1. Three such leases are the limit, like three failures.
+    const ran: string[] = [];
+    const steps = [def('social', async () => { ran.push('social'); return 'x'; }, true), def('after', async () => 'ok')];
+    const { db, steps: rows } = fakeDb(['social', 'after']);
+    rows[0].attempts = MAX_ATTEMPTS;
+    const r = await runWorker(db, steps, { deadline: plenty() });
+    expect(ran).toEqual([]);
+    expect(rows.map((x) => x.status)).toEqual(['skipped', 'done']);
+    expect(rows[0].error).toBe("The step ran out the worker's time limit 3 times without finishing.");
+    expect(r.ran[0]).toEqual({ audit_id: sampleAudit.id, step: 'social', outcome: 'skipped', error: rows[0].error });
+
+    const required = [def('model', async () => { ran.push('model'); return 'x'; }), def('after', async () => 'ok')];
+    const second = fakeDb(['model', 'after']);
+    second.steps[0].attempts = MAX_ATTEMPTS;
+    await runWorker(second.db, required, { deadline: plenty() });
+    expect(ran).toEqual([]);
+    expect(second.steps.map((x) => x.status)).toEqual(['failed', 'pending']);
+    expect(second.audits.get(sampleAudit.id)).toMatchObject({ status: 'failed', error: "model failed: The step ran out the worker's time limit 3 times without finishing." });
+  });
+
+  it('hands a long step back uncounted when the call cannot give it the time it wants, and runs it as the next call\'s first step', async () => {
+    const ran: string[] = [];
+    const social = { ...def('social', async () => { ran.push('social'); return 'x'; }, true), needsMs: 180_000 };
+    const steps = [def('site', async () => { ran.push('site'); return 'ok'; }), social, def('after', async () => { ran.push('after'); return 'ok'; })];
+    const { db, steps: rows } = fakeDb(['site', 'social', 'after']);
+    // A call with time for one short step and a little over the minimum: site runs, social is handed back.
+    const start = Date.now();
+    const clock = [start, start, start + 120_000];
+    const now = () => clock.shift() ?? start + 120_000;
+    const first = await runWorker(db, steps, { deadline: start + 120_000 + SAFETY_MS + MIN_STEP_MS + 10_000, now });
+    expect(ran).toEqual(['site']);
+    expect(first.ran.map((r) => [r.step, r.outcome])).toEqual([['site', 'done'], ['social', 'deferred']]);
+    expect(rows[1]).toMatchObject({ status: 'pending', attempts: 0, error: null });
+    // The next call starts with the social step and has the whole call for it.
+    await runWorker(db, steps, { deadline: plenty() });
+    expect(ran).toEqual(['site', 'social', 'after']);
+    expect(rows.map((r) => r.status)).toEqual(['done', 'done', 'done']);
+    expect(rows[1].attempts).toBe(1);
+  });
+
+  it('lets the social step ask for most of a call, and no more than a fresh call can give', () => {
+    expect(STEPS.find((s) => s.name === 'social')?.needsMs).toBe(SOCIAL_NEEDS_MS);
+    // A fresh call's step deadline is FUNCTION_SECONDS less the route's and the engine's margins; leave a minute for the steps before it.
+    expect(SOCIAL_NEEDS_MS).toBeLessThanOrEqual(FUNCTION_SECONDS * 1000 - 10_000 - SAFETY_MS - 60_000);
+    // The verification re-reads read the social step's sources again, so they want its time too.
+    expect(ALL_STEPS.filter((s) => s.needsMs).map((s) => s.name)).toEqual(['social', 'verify_read_2', 'verify_read_3', 'verify_read_4', 'verify_read_5']);
+  });
+
+  it('runs a long step as a call\'s first step however little the call has left, so it never waits for ever', async () => {
+    const ran: string[] = [];
+    const steps = [{ ...def('social', async () => { ran.push('social'); return 'x'; }, true), needsMs: 10 * 60_000 }, def('after', async () => 'ok')];
+    const { db, steps: rows } = fakeDb(['social', 'after']);
+    await runWorker(db, steps, { deadline: Date.now() + SAFETY_MS + MIN_STEP_MS + 5_000 });
+    expect(ran).toEqual(['social']);
+    expect(rows[0].status).toBe('done');
   });
 
   it('fails the audit at once on a permanent error in a required step', async () => {
@@ -165,6 +239,18 @@ describe('runWorker', () => {
     expect(after).toBe(false);
   });
 
+  it('holds the audit before the step is marked done, so no other worker can claim the next step in between', async () => {
+    // APK9's run of 2026-10-31 00:00 UTC: the check's done-write landed first, a second worker claimed the delivery
+    // steps while the audit still read running, and deliver_finish marked a held run done.
+    const steps = [def('check', async () => ({ hold: 'The figures moved.' })), def('deliver', async () => 'never')];
+    const { db } = fakeDb(['check', 'deliver']);
+    const order: string[] = [];
+    const spy = { ...db, from: (t: string) => { const chain = db.from(t) as unknown as Record<string, unknown>; return new Proxy(chain, { get(target, key) { if (key !== 'update') return target[key as string]; return (patch: Record<string, unknown>) => { order.push(`${t}:${String(patch.status)}`); return (target.update as (p: unknown) => unknown)(patch); }; } }); } } as unknown as typeof db;
+    await runWorker(spy, steps, { deadline: plenty() });
+    expect(order.indexOf('marketing_audits:review')).toBeGreaterThan(-1);
+    expect(order.indexOf('marketing_audits:review')).toBeLessThan(order.indexOf('marketing_audit_steps:done'));
+  });
+
   it('fails a held audit with the reason before the review status exists, so nothing is delivered', async () => {
     const steps = [def('check', async () => ({ hold: 'The figures moved.' })), def('deliver', async () => 'never')];
     const { db, audits } = fakeDb(['check', 'deliver'], { refuse: (table, patch) => table === 'marketing_audits' && patch.status === 'review' });
@@ -180,6 +266,24 @@ describe('runWorker', () => {
     expect(report.ran[0]).toMatchObject({ step: 'check', outcome: 'retry', error: 'Could not hold the audit for review: connection reset' });
     expect(rows[0].status).toBe('pending');
     expect(audits.get(sampleAudit.id)).toMatchObject({ status: 'running' });
+  });
+
+  it('stores a step’s output well-formed: half an emoji becomes U+FFFD, so jsonb takes it', async () => {
+    const half = '🍻'.slice(0, 1);
+    const { db, steps: rows } = fakeDb(['social']);
+    const report = await runWorker(db, [def('social', async () => ({ caption: `Cheers ${half}`, note: 'a\u0000b', media: [{ caption: `x${half}` }] }))], { deadline: plenty() });
+    expect(report.ran).toEqual([{ audit_id: sampleAudit.id, step: 'social', outcome: 'done' }]);
+    expect(rows[0].output).toEqual({ caption: 'Cheers \uFFFD', note: 'ab', media: [{ caption: 'x\uFFFD' }] });
+    expect(JSON.stringify(rows[0].output)).not.toMatch(/\\ud83c/i);
+  });
+
+  it('counts a refused output write as a failed try, never as done', async () => {
+    // Seen live on 2026-10-27: PostgREST refused the social step's PATCH (400), the engine logged "done", and the lease ran out.
+    const { db, steps: rows } = fakeDb(['social', 'ads'], { refuse: (table, patch) => table === 'marketing_audit_steps' && patch.status === 'done' });
+    const report = await runWorker(db, [def('social', async () => ({ ok: true })), def('ads', async () => 'never')], { deadline: plenty() });
+    expect(report.ran).toEqual([{ audit_id: sampleAudit.id, step: 'social', outcome: 'retry', error: 'Could not record the step\'s output: new row violates check constraint' }]);
+    expect(rows[0]).toMatchObject({ status: 'pending', error: 'Could not record the step\'s output: new row violates check constraint' });
+    expect(rows[1].status).toBe('pending');
   });
 
   it('does not start a step without enough time left', async () => {

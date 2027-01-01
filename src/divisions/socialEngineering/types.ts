@@ -90,7 +90,7 @@ export interface DivisionServiceContent {
 }
 
 export interface DivisionRoadmapPhase {
-  /** e.g. 'Phase 01' */
+  /** A meaningful time range, e.g. 'Days 1–30'. */
   phase: string;
   title: string;
   items: string[];
@@ -163,6 +163,8 @@ export interface DivisionApp {
 
 /** Everything the prerenderer and the runtime meta hook need for one URL. */
 export interface DivisionPageSeo {
+  brand?: 'groundswell';
+  ogImage?: string;
   /** Absolute path, no trailing slash, e.g. '/social-engineering/social-media'. */
   path: string;
   title: string;

@@ -46,10 +46,9 @@ export const SITE_PAGES: AdminNavPage[] = [
     id: 'home',
     label: 'Home',
     url: '/',
-    description: 'Hero, trust bar, and the service cards',
+    description: 'Hero and the service cards',
     entries: [
       { label: 'Hero', path: '/admin/hero', section: 'hero', keywords: ['badge', 'headline', 'subheadline', 'buttons', 'phone number', 'stats', 'feature cards'] },
-      { label: 'Trust bar', path: '/admin/trustbar', section: 'trustbar', keywords: ['partners', 'badges', 'certifications', 'huntress', 'microsoft', 'cisco'] },
       { label: 'Service cards', path: '/admin/services', section: 'services', keywords: ['services overview', 'service cards', 'highlights'] },
     ],
   },
@@ -68,9 +67,9 @@ export const SITE_PAGES: AdminNavPage[] = [
     id: 'pricing',
     label: 'Pricing',
     url: '/pricing',
-    description: 'Plans, tiers, and the quote builder',
+    description: 'The pricing page headline and the quote builder',
     entries: [
-      { label: 'Plans and tiers', path: '/admin/pricing', section: 'pricing', keywords: ['tiers', 'plans', 'features', 'price', 'saas', 'haas', 'support'] },
+      { label: 'Pricing headline', path: '/admin/pricing', section: 'pricing', keywords: ['headline', 'estimate', 'pricing'] },
       { label: 'Quote builder units', path: '/admin/pricing-units', section: 'pricing_units', keywords: ['quote builder', 'units', 'rates', 'per device', 'per user'] },
     ],
   },
@@ -100,7 +99,7 @@ export const SITE_PAGES: AdminNavPage[] = [
     url: '/status',
     description: 'The system status page',
     entries: [
-      { label: 'Status page', path: '/admin/status', section: 'status', keywords: ['services', 'uptime', 'incidents', 'operational'] },
+      { label: 'Status page', path: '/admin/status', section: 'status', keywords: ['services', 'status page links', 'providers', 'outages'] },
     ],
   },
 ];

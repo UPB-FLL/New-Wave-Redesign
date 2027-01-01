@@ -11,7 +11,8 @@ import {
   DIVISION_CUSTOMERS_PATH,
   DIVISION_DESCRIPTOR,
   DIVISION_LOGO_MIN_WIDTH,
-  DIVISION_CROISSANCE_PATH,
+  DIVISION_GROUNDSWELL_PATH,
+  DIVISION_HEADWAY_PATH,
   DIVISION_NAME,
   DIVISION_PRIMARY_CTA,
   DIVISION_SHORT_NAME,
@@ -19,6 +20,9 @@ import {
   divisionServicePath,
 } from '../site';
 import { GROUNDSWELL_PATH } from '../../../groundswell/site';
+import { GROUNDSWELL_BRAND } from '../../../groundswell/brand';
+import { HEADWAY_NAME } from '../../../lib/headway';
+import './division-navigation.css';
 
 import { DivisionCurrents } from './DivisionCurrents';
 import { DivisionLogo } from './DivisionLogo';
@@ -57,9 +61,29 @@ export function DivisionFooter() {
   const address = content.address || FOOTER_ADDRESS_FALLBACK;
 
   return (
-    <footer className="nwse-dark relative overflow-hidden" style={{ background: 'var(--nw-deep-current)' }}>
+    <footer className="gs-division-footer nwse-dark relative overflow-hidden" style={{ background: 'var(--nw-deep-current)' }}>
       <DivisionCurrents className="pointer-events-none absolute inset-0 h-full w-full" opacity={0.18} />
       <div className="relative mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 lg:px-8 lg:pt-10">
+        <div className="gs-division-footer-engine">
+          <div className="gs-division-footer-engine-copy">
+            <img src={GROUNDSWELL_BRAND.mark} width={52} height={52} alt="" aria-hidden="true" />
+            <div>
+              <p className="gs-division-nav-eyebrow">The engine behind the division</p>
+              <h2>GroundSwell connects the work.</h2>
+              <p>Connected data, clear priorities, a shared workspace, and {HEADWAY_NAME} to carry the plan out.</p>
+            </div>
+          </div>
+          <div className="gs-division-footer-engine-actions">
+            <Link to={DIVISION_GROUNDSWELL_PATH} className="gs-division-footer-engine-link">
+              Explore GroundSwell
+              <NwseIcon name="arrow-right" size={17} />
+            </Link>
+            <Link to={GROUNDSWELL_PATH} className="gs-division-footer-workspace">
+              <span><small>Already a partner?</small>Open partner workspace</span>
+              <NwseIcon name="arrow-up-right" size={18} />
+            </Link>
+          </div>
+        </div>
         <div className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-[fit-content(280px)_repeat(2,minmax(0,1fr))] md:gap-x-8 lg:grid-cols-[fit-content(280px)_repeat(3,minmax(0,1fr))] lg:gap-y-8 xl:grid-cols-[fit-content(280px)_repeat(3,minmax(0,1fr))_minmax(0,1.25fr)]">
           {/* Family lockup: parent leads, division below at equal height (guidelines page 10). */}
           <div className="col-span-2 flex flex-col items-start gap-3 md:col-span-1 md:row-span-2 lg:row-span-1">
@@ -86,16 +110,6 @@ export function DivisionFooter() {
                 </Link>
               </li>
               <li>
-                <Link to={DIVISION_CROISSANCE_PATH} className={linkClass}>
-                  Croissance
-                </Link>
-              </li>
-              <li>
-                <Link to={GROUNDSWELL_PATH} className={linkClass}>
-                  Partner portal
-                </Link>
-              </li>
-              <li>
                 <Link to={DIVISION_CUSTOMERS_PATH} className={linkClass}>
                   Customers
                 </Link>
@@ -114,8 +128,13 @@ export function DivisionFooter() {
           </div>
 
           <div>
-            <h2 className={headingClass}>Services</h2>
+            <h2 className={headingClass}>{HEADWAY_NAME}</h2>
             <ul className={listClass}>
+              <li>
+                <Link to={DIVISION_HEADWAY_PATH} className={`${linkClass} font-semibold`}>
+                  The implementation service
+                </Link>
+              </li>
               {divisionServices.map((service) => (
                 <li key={service.slug}>
                   <Link to={divisionServicePath(service.slug)} className={linkClass}>
@@ -167,6 +186,7 @@ export function DivisionFooter() {
           </p>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {[
+              { label: 'Legal', to: '/legal' },
               { label: 'Privacy Policy', to: '/privacy-policy' },
               { label: 'Terms and Conditions', to: '/terms-and-conditions' },
               { label: 'Cookie Policy', to: '/cookie-policy' },

@@ -5,12 +5,14 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useContent } from '../../lib/useContent';
 import { FOOTER_EMAIL_FALLBACK, PLACEHOLDER_PHONE } from './contactDetails';
-import { appsContent, auditConnectors, auditContent, auditReports, auditSample, contactContent, contactUsContent, customersContent, divisionApps, divisionCustomers, divisionServices, hubContent } from './content';
+import { appsContent, auditConnectors, auditContent, auditReports, auditSample, contactContent, contactUsContent, customersContent, divisionApps, divisionCustomers, divisionServices, groundswellMetricGroups, groundswellMetricsContent, headwayContent, hubContent } from './content';
 import SocialEngineeringContactPage from './pages/SocialEngineeringContactPage';
 import SocialEngineeringContactUsPage from './pages/SocialEngineeringContactUsPage';
 import SocialEngineeringCustomersPage from './pages/SocialEngineeringCustomersPage';
+import SocialEngineeringHeadwayPage from './pages/SocialEngineeringHeadwayPage';
 import SocialEngineeringHubPage from './pages/SocialEngineeringHubPage';
-import SocialEngineeringCroissancePage from './pages/SocialEngineeringCroissancePage';
+import SocialEngineeringGroundswellMetricPage from './pages/SocialEngineeringGroundswellMetricPage';
+import SocialEngineeringGroundswellPage from './pages/SocialEngineeringGroundswellPage';
 import SocialEngineeringServicePage from './pages/SocialEngineeringServicePage';
 import { DIVISION_ICONS } from './icons/iconData';
 import { DIVISION_JSONLD_ELEMENT_ID } from './prerender';
@@ -21,13 +23,19 @@ import {
   DIVISION_CONTACT_PATH,
   DIVISION_CONTACT_US_PATH,
   DIVISION_CUSTOMERS_PATH,
-  DIVISION_CROISSANCE_PATH,
+  DIVISION_GROUNDSWELL_PATH,
+  DIVISION_HEADWAY_PATH,
   DIVISION_NAME,
   DIVISION_PRIMARY_CTA,
+  DIVISION_SERVICE_SLUGS,
+  GROUNDSWELL_METRIC_SLUGS,
   SITE_URL,
   divisionServicePath,
+  groundswellMetricPath,
 } from './site';
 import { GROUNDSWELL_PATH } from '../../groundswell/site';
+import { HEADWAY_BRAND } from '../../groundswell/headwayBrand';
+import { SETUP_ITEMS } from '../../lib/headway';
 
 vi.mock('../../lib/useContent', () => ({ useContent: vi.fn(() => ({})) }));
 
@@ -161,6 +169,29 @@ describe('SocialEngineeringServicePage', () => {
   });
 });
 
+describe('descriptive public stage labels', () => {
+  const pages: [string, React.ReactElement][] = [
+    ['hub', <SocialEngineeringHubPage />],
+    ...divisionServices.map((service): [string, React.ReactElement] => [service.slug, <SocialEngineeringServicePage slug={service.slug} />]),
+  ];
+
+  it.each(pages)('%s uses descriptive labels and decorative markers without step numbers', (_name, page) => {
+    renderAt(page);
+    const main = screen.getByRole('main');
+    expect(main).not.toHaveTextContent(/\b(?:Step|Phase)\s+0?\d\b/);
+    const labelledLists = main.querySelectorAll('.nwse-timeline, .nwse-journey, [data-role="growth-system"] figcaption, [data-role="pillars"], [data-role="outcomes"]');
+    labelledLists.forEach((list) => {
+      const leaves = [...list.querySelectorAll('*')].filter((element) => element.children.length === 0);
+      leaves.forEach((element) => expect(element.textContent?.trim(), list.className).not.toMatch(/^0\d$/));
+    });
+    main.querySelectorAll('.nwse-timeline > li').forEach((stage) => {
+      const heading = within(stage as HTMLElement).getByRole('heading', { level: 3 });
+      expect(within(stage as HTMLElement).getAllByText(heading.textContent ?? '', { exact: true })).toHaveLength(1);
+      expect(stage.querySelector('.nwse-cardlabel')?.textContent).toBe('');
+    });
+  });
+});
+
 describe('division positioning', () => {
   // The division's first launch described security testing; it is a social
   // media, brand, web, and marketing division. Keep that copy from creeping back.
@@ -169,7 +200,8 @@ describe('division positioning', () => {
   const pages: [string, React.ReactElement][] = [
     ['hub', <SocialEngineeringHubPage />],
     ...divisionServices.map((service): [string, React.ReactElement] => [service.slug, <SocialEngineeringServicePage slug={service.slug} />]),
-    ['croissance', <SocialEngineeringCroissancePage />],
+    ['groundswell', <SocialEngineeringGroundswellPage />],
+    ...groundswellMetricGroups.map((group): [string, React.ReactElement] => [`groundswell/${group.slug}`, <SocialEngineeringGroundswellMetricPage slug={group.slug} />]),
     ['customers', <SocialEngineeringCustomersPage />],
     ['contact-us', <SocialEngineeringContactUsPage />],
     ['contact', <SocialEngineeringContactPage />],
@@ -189,10 +221,10 @@ describe('division positioning', () => {
     expect(readFileSync(path.resolve(__dirname, '../../../public/brand/social-engineering/site.webmanifest'), 'utf8')).not.toMatch(SECURITY_WORDING);
   });
 
-  // The division is a national, remote-first growth team for small businesses
+  // The division is a national growth team for small businesses
   // (2026-10-21). No page, title, description, or keyword set may position it
   // as a home-market agency again. The Customers page's facts (where each
-  // business is) and the Croissance example's audit data are facts about
+  // business is) and the GroundSwell example's audit data are facts about
   // other businesses, so they are checked for the positioning copy only.
   const LOCAL_POSITIONING = /Fort Lauderdale|South Florida|Broward|Palm Beach|Miami|Boca Raton|South FL\b/i;
   const positioningPages: [string, React.ReactElement][] = [
@@ -216,14 +248,18 @@ describe('division positioning', () => {
   });
 
   it('describes the division as national in its copy, metadata, and structured data', () => {
-    // The Croissance page's worked example (the sample board and the ad plan's
+    // The GroundSwell page's worked example (the sample board and the ad plan's
     // footnote) names the real places its data came from, so only the audit
     // page's own positioning fields are checked here.
     const auditPositioning = [auditContent.metaTitle, auditContent.metaDescription, auditContent.keywords, auditContent.headline, auditContent.summary];
     const copy = JSON.stringify([hubContent, divisionServices, contactContent, contactUsContent, customersContent, auditPositioning]);
     expect(copy).not.toMatch(LOCAL_POSITIONING);
     expect(hubContent.summary).toMatch(/across the United States/);
-    expect(hubContent.industries.note).toMatch(/Remote-first/);
+    expect(hubContent.industries.note).toMatch(/calls in your time zone/i);
+    // Owner's call (2026-10-27): how the team works is not a selling point, so
+    // no copy says "remote-first"; what the client gets (calls in their time
+    // zone) is said instead.
+    expect(copy).not.toMatch(/remote[- ]first/i);
     renderAt(<SocialEngineeringHubPage />);
     const graph = JSON.parse(jsonLdBlocks()[0].textContent ?? '')['@graph'];
     const organization = graph.find((node: { '@type': string }) => node['@type'] === 'Organization');
@@ -245,7 +281,7 @@ describe('the growth system', () => {
     });
     // The hero's ghost button opens on the pillars, and its facts line is a line, not a list.
     const hero = screen.getByRole('heading', { level: 1 }).closest('section')!;
-    expect(within(hero).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#pillars');
+    expect(within(hero).getByRole('link', { name: 'Meet the engine' })).toHaveAttribute('href', '#groundswell-engine');
     expect(hero.querySelector('[data-role="hero-facts"]')?.tagName).toBe('P');
     // The growth loop is decorative, drawn from the icon set, and explained beside it.
     const loop = container.querySelector('svg[data-role="growth-loop"]')!;
@@ -253,8 +289,16 @@ describe('the growth system', () => {
     expect(loop.querySelectorAll('[data-loop-node]')).toHaveLength(4);
     expect(loop.querySelector('text')).toBeNull();
     expect(loop.closest('figure')).toHaveTextContent('The growth loop');
+    const loopStages = [...loop.closest('figure')!.querySelectorAll('figcaption li')];
+    expect(loopStages.map((stage) => stage.querySelector('svg')?.getAttribute('data-icon'))).toEqual([
+      'pillar-data', 'pillar-integrations', 'pillar-advertising', 'metric-bookings',
+    ]);
+    expect(loopStages.map((stage) => stage.querySelector('.font-semibold')?.textContent)).toEqual([
+      'Data. ', 'Integrations. ', 'Smart advertising. ', 'Sales. ',
+    ]);
     // The 90-day plan and the rhythm after it.
     expect(hubContent.roadmap.map((phase) => phase.phase)).toEqual(['Days 1–30', 'Days 31–60', 'Days 61–90 and on']);
+    hubContent.roadmap.forEach((phase) => expect(screen.getByText(phase.phase)).toBeInTheDocument());
     expect(container.querySelector('[data-role="cadence"]')).toHaveTextContent('Weekly');
   });
 
@@ -268,7 +312,8 @@ describe('the growth system', () => {
     expect(container.querySelector('main > section:nth-of-type(2) [data-role="glance"]')).not.toBeNull();
     const outcomes = container.querySelector('[data-role="outcomes"]')!;
     expect(within(outcomes as HTMLElement).getAllByRole('listitem')).toHaveLength(3);
-    service.outcomes.forEach((outcome) => expect(outcomes).toHaveTextContent(outcome));
+    expect(within(outcomes as HTMLElement).getAllByRole('listitem').map((outcome) => outcome.textContent)).toEqual(service.outcomes);
+    expect(outcomes.querySelectorAll('svg[data-icon="check-circle"]')).toHaveLength(service.outcomes.length);
     const strip = container.querySelector('[data-role="pillar-strip"]')!;
     expect(strip).toHaveAttribute('data-active', service.pillar);
     const current = strip.querySelector('[aria-current="true"]')!;
@@ -291,7 +336,8 @@ describe('division icons', () => {
   const pages: [string, React.ReactElement][] = [
     ['hub', <SocialEngineeringHubPage />],
     ['integration', <SocialEngineeringServicePage slug="integration" />],
-    ['croissance', <SocialEngineeringCroissancePage />],
+    ['groundswell', <SocialEngineeringGroundswellPage />],
+    ['groundswell/ads', <SocialEngineeringGroundswellMetricPage slug="ads" />],
     ['customers', <SocialEngineeringCustomersPage />],
     ['contact-us', <SocialEngineeringContactUsPage />],
     ['contact', <SocialEngineeringContactPage />],
@@ -372,9 +418,9 @@ describe('SocialEngineeringContactPage', () => {
 describe('DivisionHeader menus', () => {
   const openMenu = () => screen.queryByRole('link', { name: divisionServices[0].navLabel });
 
-  it('toggles Services on click/tap and ignores emulated (non-mouse) hover', () => {
+  it('toggles the Headway (services) menu on click/tap and ignores emulated (non-mouse) hover', () => {
     renderAt(<DivisionHeader />);
-    const services = screen.getByRole('button', { name: /Services/ });
+    const services = screen.getByRole('button', { name: /Headway/ });
     const container = services.parentElement!;
 
     fireEvent.pointerEnter(container, { pointerType: 'touch' });
@@ -385,9 +431,9 @@ describe('DivisionHeader menus', () => {
     expect(openMenu()).toBeInTheDocument();
   });
 
-  it('closes on Escape and returns focus to the Services button', () => {
+  it('closes on Escape and returns focus to the Headway button', () => {
     renderAt(<DivisionHeader />);
-    const services = screen.getByRole('button', { name: /Services/ });
+    const services = screen.getByRole('button', { name: /Headway/ });
     fireEvent.click(services);
     expect(openMenu()).toBeInTheDocument();
 
@@ -398,7 +444,7 @@ describe('DivisionHeader menus', () => {
 
   it('closes when focus leaves the dropdown', () => {
     renderAt(<DivisionHeader />);
-    const services = screen.getByRole('button', { name: /Services/ });
+    const services = screen.getByRole('button', { name: /Headway/ });
     fireEvent.click(services);
     fireEvent.blur(services, { relatedTarget: screen.getByRole('link', { name: DIVISION_PRIMARY_CTA }) });
     expect(openMenu()).toBeNull();
@@ -414,22 +460,22 @@ describe('DivisionHeader menus', () => {
   });
 });
 
-describe('SocialEngineeringCroissancePage', () => {
+describe('SocialEngineeringGroundswellPage', () => {
   it('renders its own head, one H1, its breadcrumb, and its FAQs', () => {
-    renderAt(<SocialEngineeringCroissancePage />);
+    renderAt(<SocialEngineeringGroundswellPage />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(auditContent.headline);
     expect(document.title).toBe(auditContent.metaTitle);
-    expect(canonical()).toBe(`${SITE_URL}${DIVISION_CROISSANCE_PATH}`);
+    expect(canonical()).toBe(`${SITE_URL}${DIVISION_GROUNDSWELL_PATH}`);
     expect(jsonLdBlocks()).toHaveLength(1);
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(within(breadcrumb).getByText(auditContent.navLabel)).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText(auditContent.summary)).toHaveTextContent(DIVISION_NAME);
+    expect(screen.getByText(auditContent.summary)).toHaveTextContent('GroundSwell');
     auditContent.faqs.forEach((faq) => expect(screen.getByText(faq.question)).toBeInTheDocument());
   });
 
   it('opens on the audit’s ground rules, a second button to the example, and in-page links to every part', () => {
-    renderAt(<SocialEngineeringCroissancePage />);
+    renderAt(<SocialEngineeringGroundswellPage />);
     const hero = screen.getByRole('heading', { level: 1 }).closest('section')!;
     expect(within(hero).getByText(auditContent.facts[0]).closest('[data-role="hero-facts"]')).not.toBeNull();
     expect(within(hero).getByRole('link', { name: DIVISION_PRIMARY_CTA })).toHaveAttribute('href', DIVISION_CONTACT_PATH);
@@ -442,25 +488,30 @@ describe('SocialEngineeringCroissancePage', () => {
   });
 
   it('steps through the process one step at a time, Next naming the next step and the last step ending on the discovery call', () => {
-    renderAt(<SocialEngineeringCroissancePage />);
+    renderAt(<SocialEngineeringGroundswellPage />);
     const band = screen.getByRole('region', { name: auditContent.process.heading });
     const tabs = within(band).getAllByRole('tab');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(auditContent.process.steps.map((step, index) => `${String(index + 1).padStart(2, '0')}${step.title}`));
+    expect(tabs.map((tab) => tab.textContent)).toEqual(auditContent.process.steps.map((step) => step.title));
     const panel = () => within(band).getByRole('tabpanel');
-    expect(panel()).toHaveTextContent('Step 1 of 5');
+    expect(band).not.toHaveTextContent(/Step \d|\b0[1-5]\b/);
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(panel()).toHaveTextContent(auditContent.process.steps[0].detail);
     expect(within(band).queryByRole('link', { name: DIVISION_PRIMARY_CTA })).toBeNull();
     expect(within(band).getByRole('button', { name: /Back/ })).toBeDisabled();
     const next = () => within(band).getByRole('button', { name: /^Next/ });
     expect(next()).toHaveTextContent(`Next: ${auditContent.process.steps[1].title}`);
-    for (let step = 1; step < auditContent.process.steps.length; step += 1) fireEvent.click(next());
+    for (let step = 1; step < auditContent.process.steps.length; step += 1) {
+      fireEvent.click(next());
+      expect(tabs[step]).toHaveAttribute('aria-selected', 'true');
+      expect(panel()).toHaveTextContent(auditContent.process.steps[step].caption);
+    }
     expect(panel()).toHaveTextContent(auditContent.process.steps[4].detail);
     expect(within(band).queryByRole('button', { name: /^Next/ })).toBeNull();
     expect(within(band).getByRole('link', { name: DIVISION_PRIMARY_CTA })).toHaveAttribute('href', DIVISION_CONTACT_PATH);
   });
 
   it('names the engine, every connector in its explorer, and all three reports', () => {
-    renderAt(<SocialEngineeringCroissancePage />);
+    renderAt(<SocialEngineeringGroundswellPage />);
     const engine = screen.getByRole('region', { name: auditContent.engine.heading });
     const tabs = within(engine).getAllByRole('tab');
     expect(tabs.map((tab) => tab.textContent)).toEqual(auditConnectors.map((c) => c.name));
@@ -483,7 +534,7 @@ describe('SocialEngineeringCroissancePage', () => {
   });
 
   it('shows Uncommon Path Brewing’s dated audit, with permission and sources, as the example, one part at a time', () => {
-    renderAt(<SocialEngineeringCroissancePage />);
+    renderAt(<SocialEngineeringGroundswellPage />);
     const sample = screen.getByRole('region', { name: auditContent.sample.heading });
     const viewer = sample.querySelector('[data-role="sample-viewer"]')!;
     expect(viewer).toHaveTextContent('Uncommon Path Brewing');
@@ -508,15 +559,96 @@ describe('SocialEngineeringCroissancePage', () => {
   });
 });
 
+describe('GroundSwell metrics', () => {
+  it('keeps the metric slugs in site.ts and the groups in content in step, each group with a page, an icon and at least three metrics', () => {
+    expect(groundswellMetricGroups.map((group) => group.slug)).toEqual([...GROUNDSWELL_METRIC_SLUGS]);
+    groundswellMetricGroups.forEach((group) => {
+      expect(DIVISION_ICONS).toHaveProperty([group.icon]);
+      expect(group.metrics.length).toBeGreaterThanOrEqual(3);
+      expect(group.limits.length).toBeGreaterThan(0);
+      // Every metric says what it measures, where it comes from, and why it matters.
+      group.metrics.forEach((metric) => {
+        expect(metric.what.length).toBeGreaterThan(20);
+        expect(metric.source.length).toBeGreaterThan(3);
+        expect(metric.why.length).toBeGreaterThan(20);
+      });
+    });
+    // The page names only sources the engine reads: nothing it stopped using or never had.
+    expect(JSON.stringify(groundswellMetricGroups)).not.toMatch(/PageSpeed|Wayback|Google Drive|Maps rank|position in Maps pack/i);
+    expect(JSON.stringify([auditConnectors, auditContent.faqs])).not.toMatch(/PageSpeed|Wayback/i);
+  });
+
+  it('shows every group on the GroundSwell page as a ledger row with why it matters and a link to its own page', () => {
+    renderAt(<SocialEngineeringGroundswellPage />);
+    const region = screen.getByRole('region', { name: groundswellMetricsContent.heading });
+    expect(region.id).toBe('metrics');
+    const cards = [...region.querySelectorAll('[data-role="metric-group"]')] as HTMLElement[];
+    expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual(groundswellMetricGroups.map((group) => group.name));
+    groundswellMetricGroups.forEach((group, index) => {
+      const card = cards[index];
+      expect(card).toHaveTextContent(group.matters);
+      expect(within(card).getByRole('link')).toHaveAttribute('href', groundswellMetricPath(group.slug));
+      group.metrics.slice(0, 3).forEach((metric) => expect(card).toHaveTextContent(metric.name));
+    });
+    // The header and the in-page links both reach the section.
+    const header = screen.getByRole('navigation', { name: 'GroundSwell navigation' });
+    expect(within(header).getByRole('link', { name: 'What it measures' })).toHaveAttribute('href', '#metrics');
+    expect(within(header).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works');
+  });
+
+  it.each(groundswellMetricGroups.map((group) => [group.slug, group] as const))(
+    '%s has its own head, one H1, its breadcrumb, every metric with its source and why, its limits, and links to the other groups',
+    (_slug, group) => {
+      renderAt(<SocialEngineeringGroundswellMetricPage slug={group.slug} />);
+      const pagePath = groundswellMetricPath(group.slug);
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(group.headline);
+      expect(document.title).toBe(group.metaTitle);
+      expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(group.metaDescription);
+      expect(canonical()).toBe(`${SITE_URL}${pagePath}`);
+      expect(jsonLdBlocks()).toHaveLength(1);
+      const graph = JSON.parse(jsonLdBlocks()[0].textContent ?? '')['@graph'];
+      expect(graph.map((node: { '@type': string }) => node['@type'])).toEqual(['Organization', 'WebPage', 'BreadcrumbList']);
+      const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+      expect(within(breadcrumb).getByText(group.name)).toHaveAttribute('aria-current', 'page');
+      expect(within(breadcrumb).getByRole('link', { name: auditContent.navLabel })).toHaveAttribute('href', DIVISION_GROUNDSWELL_PATH);
+      const main = screen.getByRole('main');
+      expect(main).toHaveTextContent(group.why);
+      expect(main.querySelector('[data-role="feeds"]')).toHaveTextContent(group.feeds);
+      const metrics = within(main.querySelector('[data-role="metrics"]') as HTMLElement).getAllByRole('listitem');
+      expect(metrics.map((item) => within(item).getByRole('heading', { level: 3 }).textContent)).toEqual(group.metrics.map((metric) => metric.name));
+      group.metrics.forEach((metric, index) => {
+        expect(metrics[index]).toHaveTextContent(metric.what);
+        expect(metrics[index]).toHaveTextContent(metric.source);
+        expect(metrics[index]).toHaveTextContent(metric.why);
+      });
+      group.limits.forEach((limit) => expect(within(main).getByText(limit)).toBeInTheDocument());
+      expect(main).toHaveTextContent(group.reports);
+      const example = main.querySelector('[data-role="example"]');
+      if (group.example) expect(example).toHaveTextContent(group.example);
+      else expect(example).toBeNull();
+      const others = screen.getByRole('navigation', { name: groundswellMetricsContent.page.othersLabel });
+      expect(within(others).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+        groundswellMetricGroups.filter((other) => other.slug !== group.slug).map((other) => groundswellMetricPath(other.slug)),
+      );
+      // Back to the GroundSwell page, and the header's section links lead there too.
+      expect(within(main).getByRole('link', { name: new RegExp(groundswellMetricsContent.page.back) })).toHaveAttribute('href', `${DIVISION_GROUNDSWELL_PATH}#metrics`);
+      const header = screen.getByRole('navigation', { name: 'GroundSwell navigation' });
+      expect(within(header).getByRole('link', { name: 'How it works' })).toHaveAttribute('href', `${DIVISION_GROUNDSWELL_PATH}#how-it-works`);
+      expect(within(main).getAllByRole('link', { name: new RegExp(DIVISION_PRIMARY_CTA) })[0]).toHaveAttribute('href', DIVISION_CONTACT_PATH);
+    },
+  );
+});
+
 /** The sample audit's viewer with one of its parts open. */
 const openSamplePart = (title: string) => {
-  renderAt(<SocialEngineeringCroissancePage />);
+  renderAt(<SocialEngineeringGroundswellPage />);
   const viewer = screen.getByRole('region', { name: auditContent.sample.heading }).querySelector('[data-role="sample-viewer"]') as HTMLElement;
   fireEvent.click(within(viewer).getByRole('tab', { name: title }));
   return within(viewer).getByRole('tabpanel');
 };
 
-describe('Croissance ad plan', () => {
+describe('GroundSwell ad plan', () => {
   it('shows the brewery’s plan from the model, funded rows first, with Reddit listed as not modeled', () => {
     const panel = openSamplePart(auditContent.sample.tabs.adPlan);
     expect(within(panel).getByRole('heading', { name: auditContent.adPlan.heading })).toBeInTheDocument();
@@ -537,7 +669,7 @@ describe('Croissance ad plan', () => {
   });
 });
 
-describe('Croissance change ranking', () => {
+describe('GroundSwell change ranking', () => {
   it('ranks every change with its area, hours and return, and compares today with the plan', () => {
     const panel = openSamplePart(auditContent.sample.tabs.changes);
     expect(within(panel).getByRole('heading', { name: auditContent.changes.heading })).toBeInTheDocument();
@@ -646,7 +778,7 @@ describe('SocialEngineeringCustomersPage', () => {
   it('shows no customer logos or screenshots, and ends with the discovery-call CTA', () => {
     renderAt(<SocialEngineeringCustomersPage />);
     const main = screen.getByRole('main');
-    expect(main.querySelectorAll('img, picture, video, iframe')).toHaveLength(0);
+    expect([...main.querySelectorAll('img, picture, video, iframe')].filter((element) => !element.closest('[aria-hidden="true"]'))).toHaveLength(0);
     const cta = screen.getByRole('heading', { level: 2, name: customersContent.cta.heading }).closest('section')!;
     expect(within(cta).getByRole('link', { name: DIVISION_PRIMARY_CTA })).toHaveAttribute('href', DIVISION_CONTACT_PATH);
   });
@@ -788,19 +920,19 @@ describe('the two contact pages', () => {
 });
 
 describe('header and footer links', () => {
-  it('lists Overview, Services, Croissance, Customers, and Contact us before the discovery-call button on desktop', () => {
+  it('lists Overview, Headway (the services menu), GroundSwell, Customers, and Contact us before the discovery-call button on desktop', () => {
     renderAt(<DivisionHeader />);
     const nav = screen.getByRole('navigation', { name: DIVISION_NAME });
     const row = nav.querySelector('[data-role="nav-row"] > [data-role="desktop-links"]')!;
     expect([...row.querySelectorAll(':scope > a, :scope > div > button')].map((item) => item.textContent?.trim())).toEqual([
       'Overview',
-      'Services',
-      'Croissance',
+      'Headway',
+      'GroundSwell',
       'Customers',
       'Contact us',
       DIVISION_PRIMARY_CTA,
     ]);
-    expect(within(row as HTMLElement).getByRole('link', { name: 'Croissance' })).toHaveAttribute('href', DIVISION_CROISSANCE_PATH);
+    expect(within(row as HTMLElement).getByRole('link', { name: 'GroundSwell' })).toHaveAttribute('href', DIVISION_GROUNDSWELL_PATH);
     expect(within(row as HTMLElement).getByRole('link', { name: 'Customers' })).toHaveAttribute('href', DIVISION_CUSTOMERS_PATH);
     expect(within(row as HTMLElement).getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', DIVISION_CONTACT_US_PATH);
     expect(within(row as HTMLElement).getByRole('link', { name: DIVISION_PRIMARY_CTA })).toHaveClass('nwse-btn-amber-deep');
@@ -817,16 +949,70 @@ describe('header and footer links', () => {
     expect(within(row).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
   });
 
-  it('adds Croissance, its partner portal, Customers, and Contact us to the footer’s division column', () => {
+  it('gives the engine and partner workspace a dedicated handoff beside the division links', () => {
     renderAt(<DivisionFooter />);
     const column = screen.getByRole('heading', { level: 2, name: 'NW Social Engineering' }).parentElement!;
     expect(within(column).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Division overview', '/social-engineering'],
-      ['Croissance', DIVISION_CROISSANCE_PATH],
-      ['Partner portal', GROUNDSWELL_PATH],
       ['Customers', DIVISION_CUSTOMERS_PATH],
       ['Contact us', DIVISION_CONTACT_US_PATH],
       [DIVISION_PRIMARY_CTA, DIVISION_CONTACT_PATH],
     ]);
+    expect(screen.getByRole('link', { name: /Explore GroundSwell/ })).toHaveAttribute('href', DIVISION_GROUNDSWELL_PATH);
+    expect(screen.getByRole('link', { name: /Already a partner\? Open partner workspace/ })).toHaveAttribute('href', GROUNDSWELL_PATH);
+    // The services column is Headway's: the implementation service first, the six kinds of work under it.
+    const services = screen.getByRole('heading', { level: 2, name: 'Headway' }).parentElement!;
+    expect(within(services).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([DIVISION_HEADWAY_PATH, ...divisionServices.map((s) => divisionServicePath(s.slug))]);
+  });
+});
+
+describe('SocialEngineeringHeadwayPage', () => {
+  it('renders its own head, one H1, its breadcrumb, and its FAQs under the GroundSwell brand', () => {
+    renderAt(<SocialEngineeringHeadwayPage />);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(headwayContent.headline);
+    expect(document.title).toBe(headwayContent.metaTitle);
+    expect(canonical()).toBe(`${SITE_URL}${DIVISION_HEADWAY_PATH}`);
+    expect(document.head.querySelector('meta[property="og:image"]')).toHaveAttribute('content', `${SITE_URL}${HEADWAY_BRAND.ogImage}`);
+    const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(breadcrumb).getByText('Headway')).toHaveAttribute('aria-current', 'page');
+    headwayContent.faqs.forEach((faq) => expect(screen.getByText(faq.question)).toBeInTheDocument());
+    expect(jsonLdBlocks()).toHaveLength(1);
+  });
+
+  it('lists the six services under Headway, each linking to its page, with what runs through the accounts and what the team does', () => {
+    renderAt(<SocialEngineeringHeadwayPage />);
+    const ledger = document.querySelector('[data-role="headway-services"]') as HTMLElement;
+    const rows = [...ledger.querySelectorAll(':scope > li')];
+    expect(rows.map((row) => row.getAttribute('data-service'))).toEqual([...DIVISION_SERVICE_SLUGS]);
+    divisionServices.forEach((service) => {
+      expect(within(ledger).getByRole('link', { name: `About the service: ${service.navLabel}` })).toHaveAttribute('href', divisionServicePath(service.slug));
+    });
+    expect(within(ledger).getByRole('list', { name: 'Smart advertising: runs through the linked accounts' })).toHaveTextContent('Google Ads search campaign (paused)');
+    expect(within(ledger).getByRole('list', { name: 'Brand development: the team carries out' })).toBeInTheDocument();
+    // The setup checklist names every item of the shared catalogue, grouped by kind.
+    const setup = document.querySelector('[data-role="headway-setup"]') as HTMLElement;
+    SETUP_ITEMS.forEach((item) => expect(within(setup).getByText(item.label, { exact: false })).toBeInTheDocument());
+    expect(screen.getByRole('link', { name: /About GroundSwell/ })).toHaveAttribute('href', DIVISION_GROUNDSWELL_PATH);
+  });
+
+  it('is where the hub sends readers for the implementation service', () => {
+    renderAt(<SocialEngineeringHubPage />);
+    expect(screen.getByRole('link', { name: /How Headway works/ })).toHaveAttribute('href', DIVISION_HEADWAY_PATH);
+    expect(screen.getByRole('heading', { name: 'One service that carries the plan out, six kinds of work under it' })).toBeInTheDocument();
+  });
+
+  it('is where every service page places itself: one of six kinds of work under Headway', () => {
+    renderAt(<SocialEngineeringServicePage slug={divisionServices[0].slug} />);
+    expect(screen.getByRole('link', { name: 'All six, under Headway' })).toHaveAttribute('href', DIVISION_HEADWAY_PATH);
+    expect(screen.getByRole('heading', { name: 'One of six kinds of work under Headway' })).toBeInTheDocument();
+  });
+
+  it('heads the services menu, with the six kinds of work under it', () => {
+    renderAt(<DivisionHeader />);
+    fireEvent.click(screen.getByRole('button', { name: 'Headway' }));
+    const menu = document.getElementById('nwse-services-menu')!;
+    expect(within(menu).getByRole('link', { name: /Headway · the implementation service/ })).toHaveAttribute('href', DIVISION_HEADWAY_PATH);
+    divisionServices.forEach((service) => expect(within(menu).getByRole('link', { name: service.navLabel })).toHaveAttribute('href', divisionServicePath(service.slug)));
   });
 });

@@ -21,7 +21,7 @@ import SocialEngineeringServicePage from './pages/SocialEngineeringServicePage';
 import {
   DIVISION_CONTACT_PATH,
   DIVISION_CONTACT_US_PATH,
-  DIVISION_CROISSANCE_PATH,
+  DIVISION_GROUNDSWELL_PATH,
   DIVISION_CUSTOMERS_PATH,
   DIVISION_DESCRIPTOR,
   DIVISION_ENDORSEMENT,
@@ -205,7 +205,7 @@ describe('mobile menu', () => {
     expect(classesOf(toggle)).toContain('p-[10px]');
     const menu = openMenu();
     const links = within(menu).getAllByRole('link');
-    expect(links).toHaveLength(1 + divisionServices.length + 3 + 1 + 1); // overview, services, croissance + customers + contact us, CTA, parent
+    expect(links).toHaveLength(1 + 3 + 1 + divisionServices.length + 1 + 1 + 1); // overview, page links, Headway, services, CTA, workspace, parent
     links.forEach((link) => {
       const classes = classesOf(link);
       expect(classes.includes('min-h-11') || classes.includes('min-h-12'), link.textContent ?? '').toBe(true);
@@ -284,26 +284,28 @@ describe('mobile menu', () => {
     );
   });
 
-  it('puts Croissance, Customers, and Contact us beside Overview in one wrapping top row, above the services', () => {
+  it('puts GroundSwell, Customers, and Contact us beside Overview in one wrapping top row, above the services', () => {
     renderAt(<DivisionHeader />);
     const menu = openMenu();
     const links = within(menu).getAllByRole('link');
     expect(links.map((link) => link.textContent?.trim())).toEqual([
       'Overview',
-      'Croissance',
+      'GroundSwell',
       'Customers',
       'Contact us',
+      'Headway',
       ...divisionServices.map((service) => service.navLabel),
       DIVISION_PRIMARY_CTA,
+      'Existing partner workspace',
       `Managed IT & cybersecurity at ${PARENT_NAME}`,
     ]);
     // One wrapping row with no extra block, border, or margin. On a 320x568
     // phone it wraps to two lines; the discovery-call button still fits the first screen.
     const row = menu.querySelector('[data-role="menu-pages"]')!;
-    expect(within(row as HTMLElement).getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'Croissance', 'Customers', 'Contact us']);
+    expect(within(row as HTMLElement).getAllByRole('link').map((link) => link.textContent)).toEqual(['Overview', 'GroundSwell', 'Customers', 'Contact us']);
     expect(classesOf(row)).toEqual(expect.arrayContaining(['flex', 'flex-wrap']));
     expect(classesOf(row).filter((name) => /^(m[tby]?|p[tby]?|border)(-|$)/.test(name))).toEqual([]);
-    expect(within(menu).getByRole('link', { name: 'Croissance' })).toHaveAttribute('href', DIVISION_CROISSANCE_PATH);
+    expect(within(menu).getByRole('link', { name: 'GroundSwell' })).toHaveAttribute('href', DIVISION_GROUNDSWELL_PATH);
     expect(within(menu).getByRole('link', { name: 'Customers' })).toHaveAttribute('href', DIVISION_CUSTOMERS_PATH);
     expect(within(menu).getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', DIVISION_CONTACT_US_PATH);
     // The discovery call keeps its amber button.
@@ -312,7 +314,7 @@ describe('mobile menu', () => {
   });
 
   it.each([
-    ['Croissance', DIVISION_CROISSANCE_PATH],
+    ['GroundSwell', DIVISION_GROUNDSWELL_PATH],
     ['Customers', DIVISION_CUSTOMERS_PATH],
     ['Contact us', DIVISION_CONTACT_US_PATH],
   ])('marks %s as the current page', (label, path) => {
@@ -355,8 +357,10 @@ describe('mobile menu', () => {
 describe('service rows', () => {
   it('lists every service on the hub as one whole-row link with its summary', () => {
     const { container } = renderAt(<SocialEngineeringHubPage />);
-    const list = container.querySelector('#services ul')!;
-    expect(classesOf(list)).toEqual(expect.arrayContaining(['nwse-rowlist', 'grid-cols-1']));
+    const list = container.querySelector('#services ol')!;
+    // A ledger (hairline rows), not a grid of cards; one column until lg.
+    expect(classesOf(list)).toEqual(expect.arrayContaining(['nwse-ledger', 'grid-cols-1']));
+    expect(list.querySelector('.nwse-card, .nwse-icon')).toBeNull();
     const items = [...list.children];
     expect(items).toHaveLength(divisionServices.length);
     items.forEach((item, index) => {
@@ -367,7 +371,7 @@ describe('service rows', () => {
       expect(links[0]).toHaveTextContent(service.navLabel);
       expect(links[0]).toHaveTextContent(service.cardSummary);
       // The title column can shrink below its longest word (enlarged text).
-      expect(classesOf(links[0])).toContain('grid-cols-[2.25rem_minmax(0,1fr)_1.125rem]');
+      expect(classesOf(links[0])).toContain('grid-cols-[2rem_minmax(0,1fr)_1.5rem]');
       // Title before summary in the DOM, as on screen.
       const title = within(links[0]).getByRole('heading', { level: 3 });
       expect(title.compareDocumentPosition(within(links[0]).getByText(service.cardSummary))).toBe(
@@ -380,14 +384,15 @@ describe('service rows', () => {
     const service = divisionServices[0];
     renderAt(<SocialEngineeringServicePage slug={service.slug} />);
     const section = screen.getByRole('region', { name: 'Works best alongside' });
-    const list = section.querySelector('ul')!;
-    expect(classesOf(list)).toEqual(expect.arrayContaining(['nwse-rowlist', 'grid-cols-1']));
+    const list = section.querySelector('ol')!;
+    expect(classesOf(list)).toEqual(expect.arrayContaining(['nwse-ledger', 'grid-cols-1']));
+    expect(list.querySelector('.nwse-card, .nwse-icon')).toBeNull();
     const others = divisionServices.filter((other) => other.slug !== service.slug);
     const links = within(list).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(others.map((other) => divisionServicePath(other.slug)));
     links.forEach((link, index) => {
       expect(link).toHaveTextContent(`${others[index].navLabel}${others[index].cardSummary}`);
-      expect(classesOf(link)).toContain('grid-cols-[2.25rem_minmax(0,1fr)_1rem]');
+      expect(classesOf(link)).toContain('grid-cols-[2rem_minmax(0,1fr)_1.5rem]');
     });
   });
 });
@@ -402,12 +407,12 @@ describe('content hidden below a breakpoint', () => {
   const onlyDecorativeGraphics = (element: Element) =>
     [...element.querySelectorAll('img')].every((img) => img.getAttribute('alt') === '') &&
     [...element.querySelectorAll('svg')].every((svg) => svg.closest('[aria-hidden="true"]') !== null);
-  /** A line-art scene's wrapper (sections.tsx PageScene): hidden from assistive tech, nothing focusable, no text. */
+  /** Decorative art contains no controls; branded hero labels repeat the engine explanation. */
   const isDecorativeScene = (element: Element) =>
     element.hasAttribute('data-page-scene') &&
     element.getAttribute('aria-hidden') === 'true' &&
     element.querySelector('a, button, input, select, textarea, [tabindex]') === null &&
-    !element.textContent?.trim();
+    (!element.textContent?.trim() || element.querySelector('[data-role="groundswell-signal"]') !== null);
 
   it('on the hub, hides only decorative art and repeats of content shown elsewhere', () => {
     const { container } = renderAt(<SocialEngineeringHubPage />);
@@ -438,9 +443,8 @@ describe('content hidden below a breakpoint', () => {
       expect(within(services as HTMLElement).getByRole('link', { name: new RegExp(`^${service.navLabel}`) })).toBeInTheDocument();
     });
 
-    // "Learn more": the row's own link carries the title and summary.
-    expect(learnMore).toHaveLength(divisionServices.length);
-    learnMore.forEach((element) => expect(element.closest('a')).not.toBeNull());
+    // No "Learn more" line: the row's own link carries the title and summary.
+    expect(learnMore).toHaveLength(0);
 
     // The intro's growth loop shows at every width (nothing hidden), is
     // decorative, and the list beside it says the same in words.
@@ -540,7 +544,7 @@ describe('journey strip', () => {
     renderAt(<SocialEngineeringHubPage />);
     const strip = screen.getByRole('list', { name: 'Customer journey' });
     expect(classesOf(strip)).toEqual(expect.arrayContaining(['overflow-x-auto', 'lg:flex-wrap', 'lg:overflow-visible']));
-    expect(within(strip).getAllByRole('listitem').map((item) => item.textContent?.replace(/^\d+\s*/, ''))).toEqual(
+    expect(within(strip).getAllByRole('listitem').map((item) => item.textContent)).toEqual(
       hubContent.journey,
     );
   });
@@ -571,7 +575,7 @@ describe('journey strip', () => {
 });
 
 describe('step timeline markers', () => {
-  it('uses the icon tiles on the hub and numbered tiles on service pages, each on the rail', () => {
+  it('uses icon tiles on the hub and neutral dot tiles on service pages, each on the rail', () => {
     const { container, unmount } = renderAt(<SocialEngineeringHubPage />);
     const hubList = container.querySelector('.nwse-timeline')!;
     expect(hubList).toHaveAttribute('data-markers', 'icon');
@@ -582,18 +586,21 @@ describe('step timeline markers', () => {
     unmount();
     const service = renderAt(<SocialEngineeringServicePage slug={divisionServices[0].slug} />);
     const list = service.container.querySelector('.nwse-timeline')!;
-    expect(list).toHaveAttribute('data-markers', 'number');
+    expect(list).toHaveAttribute('data-markers', 'dot');
     // Every step has a marker tile, which the phone timeline pins to its rail.
     const steps = [...list.querySelectorAll(':scope > li')];
     expect(steps.length).toBeGreaterThan(2);
     steps.forEach((step, index) => {
       const tile = step.querySelector('.nwse-icon')!;
       expect(tile).not.toBeNull();
-      expect(tile).toHaveTextContent(String(index + 1).padStart(2, '0'));
+      expect(tile.textContent).toBe('');
+      expect(tile.querySelector('[aria-hidden="true"].rounded-full')).not.toBeNull();
+      expect(within(step as HTMLElement).getByRole('heading', { level: 3 })).toHaveTextContent(divisionServices[0].process[index].title);
+      expect(step.querySelector('.nwse-cardlabel')?.textContent).toBe('');
     });
   });
 
-  it('runs the stepper’s rail from each label to the next tile, never through the label, and not after the last step', () => {
+  it('runs the stepper’s rail from each marker to the next tile, above the stage title, and not after the last step', () => {
     const { container } = renderAt(<SocialEngineeringServicePage slug={divisionServices[0].slug} />);
     const list = container.querySelector('.nwse-stepper')!;
     const steps = [...list.querySelectorAll(':scope > li')];
@@ -610,12 +617,14 @@ describe('step timeline markers', () => {
         expect(rail).toBeNull();
         return;
       }
-      // The rail is the label's next sibling in the flex row, so it starts
-      // after the text rather than under it.
+      // The rail follows the marker in its own row, so each descriptive
+      // heading remains below it and appears only once.
       expect(rail).not.toBeNull();
       expect(rail).toHaveAttribute('aria-hidden', 'true');
-      expect(rail!.previousElementSibling).toHaveTextContent(`Step ${String(index + 1).padStart(2, '0')}`);
+      expect(rail!.previousElementSibling).toHaveClass('nwse-icon');
       expect(rail!.nextElementSibling).toBeNull();
+      expect(row.nextElementSibling?.tagName).toBe('H3');
+      expect(row.nextElementSibling).toHaveTextContent(divisionServices[0].process[index].title);
     });
     // Hidden below md (the timeline draws its own rail); from md it crosses
     // the item's right padding and the grid gap to reach the next tile.
@@ -657,10 +666,10 @@ describe('shared contact form hooks', () => {
 });
 
 describe('customer rows', () => {
-  it('groups the customers in one panel and gives each link a 44px target below lg', () => {
+  it('lists the customers as ledger rows and gives each link a 44px target below lg', () => {
     renderAt(<SocialEngineeringCustomersPage />);
     const list = screen.getByRole('region', { name: 'Customer list' }).querySelector('ul')!;
-    expect(classesOf(list)).toEqual(expect.arrayContaining(['nwse-card', 'overflow-hidden', 'divide-y']));
+    expect(classesOf(list)).toEqual(expect.arrayContaining(['nwse-ledger', 'divide-y']));
     const links = within(list).getAllByRole('link');
     expect(links).toHaveLength(divisionCustomers.length);
     links.forEach((link) => expect(classesOf(link)).toContain('max-lg:min-h-11'));

@@ -6,8 +6,7 @@
  * naming one in a select or a write fails the statement as Postgres does (42703);
  * `['*']` means the whole table is not there yet (42P01). `functions` stands in
  * for database functions (`rpc`): each takes the call's arguments and the
- * tables and returns the rows; a name not listed fails as Postgres does
- * (PGRST202).
+ * tables; one not listed answers as a function no migration has made (PGRST202).
  */
 type Row = Record<string, unknown>;
 type Fn = (args: Record<string, unknown>, tables: Record<string, Row[]>) => unknown;
@@ -15,7 +14,7 @@ type Fn = (args: Record<string, unknown>, tables: Record<string, Row[]>) => unkn
 export function fakeSupabase(seed: Record<string, Row[]> = {}, missing: Record<string, string[]> = {}, functions: Record<string, Fn> = {}) {
   const tables: Record<string, Row[]> = Object.fromEntries(Object.entries(seed).map(([k, v]) => [k, v.map((r) => ({ ...r }))]));
   let nextId = 1;
-  const unique: Record<string, string[]> = { groundswell_partners: ['email'], groundswell_partner_sessions: ['token_hash'], groundswell_partner_tokens: ['token_hash'] };
+  const unique: Record<string, string[]> = { groundswell_partners: ['email'], groundswell_partner_sessions: ['token_hash'], groundswell_partner_tokens: ['token_hash'], support_ticket_alerts: ['ticket_id'] };
 
   const from = (table: string) => {
     tables[table] ??= [];
@@ -59,6 +58,20 @@ export function fakeSupabase(seed: Record<string, Row[]> = {}, missing: Record<s
       insert(row: Row) {
         op = 'insert';
         payload = row;
+        return chain;
+      },
+      /** Insert, or update the row that matches the conflict columns. */
+      upsert(row: Row, options?: { onConflict?: string }) {
+        const keys = (options?.onConflict ?? 'id').split(',').map((k) => k.trim());
+        const existing = tables[table].find((r) => keys.every((k) => r[k] === row[k]));
+        if (existing) {
+          op = 'update';
+          payload = row;
+          filters.push((r) => r === existing);
+        } else {
+          op = 'insert';
+          payload = row;
+        }
         return chain;
       },
       update(patch: Row) {
@@ -112,6 +125,31 @@ export function fakeSupabase(seed: Record<string, Row[]> = {}, missing: Record<s
     return chain;
   };
 
+  /** A stand-in for Supabase Storage: objects by bucket and path, signed links that name the path. */
+  const objects: Record<string, Map<string, Uint8Array>> = {};
+  const storage = {
+    from: (bucket: string) => ({
+      async upload(path: string, bytes: Uint8Array) {
+        if ((missing.storage ?? []).includes(bucket)) return { data: null, error: { message: 'Bucket not found' } };
+        (objects[bucket] ??= new Map()).set(path, bytes);
+        return { data: { path }, error: null };
+      },
+      async list(prefix: string) {
+        if ((missing.storage ?? []).includes(bucket)) return { data: null, error: { message: 'Bucket not found' } };
+        return { data: [...(objects[bucket]?.keys() ?? [])].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), error: null };
+      },
+      async download(path: string) {
+        const bytes = objects[bucket]?.get(path);
+        if (!bytes) return { data: null, error: { message: 'Object not found' } };
+        return { data: { arrayBuffer: async () => bytes.slice().buffer }, error: null };
+      },
+      async createSignedUrl(path: string, seconds: number) {
+        if (!objects[bucket]?.has(path)) return { data: null, error: { message: 'Object not found' } };
+        return { data: { signedUrl: `https://storage.example/sign/${bucket}/${path}?expires=${seconds}` }, error: null };
+      },
+    }),
+  };
+
   const rpc = async (name: string, args: Record<string, unknown> = {}) => {
     const fn = functions[name];
     if (!fn) return { data: null, error: { message: `Could not find the function public.${name} in the schema cache`, code: 'PGRST202' } };
@@ -122,5 +160,5 @@ export function fakeSupabase(seed: Record<string, Row[]> = {}, missing: Record<s
     }
   };
 
-  return { client: { from, rpc }, tables };
+  return { client: { from, rpc, storage }, tables, objects };
 }

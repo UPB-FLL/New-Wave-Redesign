@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ExternalLink, HelpCircle, MapPin, Tag } from 'lucide-react';
+import { CheckCircle2, ExternalLink, HelpCircle, MapPin, Tag } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { getSeoPageBySlug, type SeoPage } from '../lib/seoPages';
@@ -161,7 +161,7 @@ export default function SeoLandingPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-semibold text-[var(--nw-deep-current)]"
             style={{ background: 'var(--nw-signal-cyan)' }}
           >
-            Back to home <ArrowRight size={14} />
+            Back to home
           </Link>
         </div>
         <Footer />
@@ -217,7 +217,7 @@ export default function SeoLandingPage() {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-md text-sm font-semibold text-[var(--nw-deep-current)]"
               style={{ background: 'var(--nw-signal-cyan)' }}
             >
-              Get a free assessment <ArrowRight size={14} />
+              Get a free assessment
             </Link>
             <Link
               to="/pricing"
@@ -392,7 +392,7 @@ export default function SeoLandingPage() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-[var(--nw-deep-current)]"
             style={{ background: 'var(--nw-signal-cyan)' }}
           >
-            Get a free assessment <ArrowRight size={14} />
+            Get a free assessment
           </Link>
         </section>
       </main>

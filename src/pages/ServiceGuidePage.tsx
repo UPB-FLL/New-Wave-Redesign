@@ -1,17 +1,22 @@
-import type { ReactNode } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowRight, AlertCircle, TrendingUp, Shield, Users, Zap, BarChart3, ChevronDown } from 'lucide-react';
+import { AlertCircle, BookOpen, TrendingUp, Shield, Users, Zap, BarChart3, ChevronDown, type LucideIcon } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { PublicPageHero } from '../components/brand/PublicPageHero';
+import { CheckList } from '../components/brand/CheckList';
+import { CtaBand } from '../components/brand/CtaBand';
+import { CtaStrip } from '../components/brand/CtaStrip';
+import { Ledger, LedgerRow } from '../components/brand/Ledger';
+import { PageHeader } from '../components/brand/PageHeader';
+import { Section } from '../components/brand/Section';
 import { SectionHeading } from '../components/brand/SectionHeading';
+import { ServiceScene } from '../components/brand/ServiceScene';
 import { SERVICE_GUIDE_SUMMARIES, serviceGuideMeta, type ServiceGuideSlug } from '../lib/serviceGuides';
 import { usePageMeta } from '../lib/usePageMeta';
 
 interface GuideSection {
   title: string;
   content: string[];
-  icon?: ReactNode;
+  icon: LucideIcon;
 }
 
 interface ServiceGuide {
@@ -38,7 +43,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
     sections: [
       {
         title: 'Security Framework Fundamentals',
-        icon: <Shield className="w-6 h-6" />,
+        icon: Shield,
         content: [
           'A security framework provides the structure for protecting your organization. The zero-trust model assumes no user or device is inherently trustworthy, requiring continuous verification for all access requests.',
           'The framework includes several critical layers: perimeter defense (firewalls), endpoint protection (antivirus/EDR), network segmentation (limiting lateral movement), identity management (controlling access), and data protection (encryption).',
@@ -47,7 +52,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Threat Detection & Response',
-        icon: <AlertCircle className="w-6 h-6" />,
+        icon: AlertCircle,
         content: [
           'A Security Operations Center (SOC) provides 24/7 monitoring of your infrastructure. Analysts review millions of events daily, identifying patterns that indicate potential threats.',
           'Advanced threat detection uses behavioral analysis to spot unusual activity that might indicate a compromise. This goes beyond simple signature-based detection, catching novel attack methods.',
@@ -56,7 +61,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Compliance & Governance',
-        icon: <TrendingUp className="w-6 h-6" />,
+        icon: TrendingUp,
         content: [
           'Compliance isn\'t optional—it\'s often required by law or contractual obligations. HIPAA applies to healthcare, PCI-DSS to payment processing, GDPR to EU customer data, and SOC 2 to service providers.',
           'A compliance program documents your security controls, demonstrates their effectiveness, and proves you\'re meeting regulatory requirements. This involves policies, procedures, training, and regular audits.',
@@ -105,7 +110,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
     sections: [
       {
         title: 'Support Tiers & Response Times',
-        icon: <Zap className="w-6 h-6" />,
+        icon: Zap,
         content: [
           'Most organizations use tiered support based on issue severity. Critical issues (systems down, data loss risk) get immediate response. Important issues get 1-2 hour response. Standard requests get 4-8 hour response.',
           'Response time is when support acknowledges the ticket. Resolution time is when the issue is fixed. Good support separates these—quick response with clear communication while working toward resolution.',
@@ -114,7 +119,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Remote vs. On-Site Support',
-        icon: <Users className="w-6 h-6" />,
+        icon: Users,
         content: [
           'Remote support is faster for software issues—screen sharing and remote access let technicians diagnose and fix problems without travel time. Software updates, configuration changes, and troubleshooting work best remotely.',
           'Hardware issues often need on-site attention. Failed drives, network equipment, or printer problems require physical replacement or repair. A hybrid model provides the speed of remote support for software plus on-site capability for hardware.',
@@ -123,7 +128,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Knowledge Management & Documentation',
-        icon: <BarChart3 className="w-6 h-6" />,
+        icon: BarChart3,
         content: [
           'Every issue your support team resolves should be documented. A knowledge base captures solutions, common workarounds, and how-tos. This reduces repeat issues and lets your team self-resolve many problems.',
           'Documentation should be searchable and written clearly. Include screenshots, step-by-step instructions, and common error messages. Update documentation as software versions change.',
@@ -172,7 +177,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
     sections: [
       {
         title: 'When to Repair vs. Replace',
-        icon: <TrendingUp className="w-6 h-6" />,
+        icon: TrendingUp,
         content: [
           'The 50% rule guides this decision: if repair cost exceeds 50% of replacement cost, and the equipment is over 50% through its useful life, replacement is often smarter. For a $1,000 laptop that\'s 5 years old, a $600 repair might not make sense.',
           'However, performance needs change what makes sense. A $400 RAM upgrade that makes a 6-year-old workstation perfectly adequate is a smart investment if replacement would cost $2,500.',
@@ -181,7 +186,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'High-Impact Upgrades',
-        icon: <Zap className="w-6 h-6" />,
+        icon: Zap,
         content: [
           'SSD upgrades provide dramatic performance improvements. Systems with aging hard drives feel sluggish even if other components are fine. A $100-200 SSD upgrade can make a 7-year-old system feel modern again.',
           'RAM upgrades solve performance problems for specific workloads. If users consistently hit memory limits (you\'ll see this in Task Manager), additional RAM often solves the problem for 30-50% of new system cost.',
@@ -190,7 +195,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Diagnostic Best Practices',
-        icon: <AlertCircle className="w-6 h-6" />,
+        icon: AlertCircle,
         content: [
           'Proper diagnosis prevents unnecessary repairs. Slow performance, crashes, and errors can have multiple causes. Run diagnostics before replacing components.',
           'Use disk utilities to check hard drive health, run memory tests for RAM issues, and monitor temperatures for cooling problems. These diagnostics help identify the actual problem.',
@@ -239,7 +244,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
     sections: [
       {
         title: 'Service Scope & Coverage',
-        icon: <Shield className="w-6 h-6" />,
+        icon: Shield,
         content: [
           'Managed IT typically covers infrastructure monitoring, patch management, security updates, backup management, performance optimization, and help desk support. Define exactly what\'s included and excluded.',
           'Most providers offer service tiers. Bronze includes essential services. Silver adds optimization and strategic planning. Gold includes advanced security and compliance services. Choose based on your risk profile and budget.',
@@ -248,7 +253,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Transition to Managed Services',
-        icon: <TrendingUp className="w-6 h-6" />,
+        icon: TrendingUp,
         content: [
           'Moving to managed services requires planning. You\'ll need an inventory of all systems, documentation of configurations, and identification of any unsupported or legacy systems.',
           'The transition typically takes 2-4 weeks. Initial work focuses on baseline documentation, establishing monitoring, implementing backup procedures, and setting up ticketing systems.',
@@ -257,7 +262,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Strategic Planning & Roadmapping',
-        icon: <BarChart3 className="w-6 h-6" />,
+        icon: BarChart3,
         content: [
           'Managed services provides the bandwidth for strategic planning. Regular business reviews discuss upcoming growth, technology changes, and capability improvements.',
           'Technology roadmaps align infrastructure with business strategy. If you\'re planning growth to 50 employees, the roadmap ensures infrastructure scales. If you\'re considering cloud migration, the roadmap guides implementation.',
@@ -306,7 +311,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
     sections: [
       {
         title: 'Cloud Platforms & Services',
-        icon: <Zap className="w-6 h-6" />,
+        icon: Zap,
         content: [
           'Three major cloud providers dominate: Microsoft Azure (enterprise focus), Amazon Web Services (broadest services), and Google Cloud (data and analytics strength). Each has different strengths.',
           'Cloud services range from Infrastructure-as-a-Service (IaaS—manage your own servers) to Platform-as-a-Service (PaaS—manage applications, infrastructure provided) to Software-as-a-Service (SaaS—Microsoft 365, Salesforce).',
@@ -315,7 +320,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Migration Planning & Execution',
-        icon: <TrendingUp className="w-6 h-6" />,
+        icon: TrendingUp,
         content: [
           'Successful migration starts with assessment. Catalog your applications, databases, and dependencies. Identify which applications are suitable for cloud and which need on-premises infrastructure.',
           'Plan migration in waves. Move less-critical applications first to learn your process. Production systems migrate last, with detailed testing and rollback procedures.',
@@ -324,7 +329,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Cost Optimization & Management',
-        icon: <BarChart3 className="w-6 h-6" />,
+        icon: BarChart3,
         content: [
           'Cloud cost management starts before deployment. Design for cloud—use managed services, auto-scaling, and reserved capacity. Over-provisioning in the cloud is easy and expensive.',
           'Right-sizing eliminates waste. Many organizations over-allocate resources out of caution. Regular reviews identify unused resources and over-sized instances that can be reduced.',
@@ -373,7 +378,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
     sections: [
       {
         title: 'Network Architecture & Design',
-        icon: <Shield className="w-6 h-6" />,
+        icon: Shield,
         content: [
           'Modern networks use layered architecture: the access layer (user connections), distribution layer (aggregation and switching), and core layer (backbone connectivity). This design enables scalability and redundancy.',
           'Redundancy ensures no single point of failure. Dual internet connections from different providers ensure connectivity even if one fails. Redundant switches and routers prevent equipment failure from causing outages.',
@@ -382,7 +387,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Security Implementation',
-        icon: <AlertCircle className="w-6 h-6" />,
+        icon: AlertCircle,
         content: [
           'Firewalls at the perimeter control inbound and outbound traffic. Next-generation firewalls add application awareness, threat detection, and VPN capabilities.',
           'Intrusion Prevention Systems detect and block attack traffic. These use signatures and behavioral analysis to identify threats in real-time.',
@@ -391,7 +396,7 @@ const guides: Record<ServiceGuideSlug, ServiceGuide> = {
       },
       {
         title: 'Wireless & Remote Access',
-        icon: <Users className="w-6 h-6" />,
+        icon: Users,
         content: [
           'Modern organizations need wireless everywhere. WiFi 6 (802.11ax) provides speed and efficiency. Enterprise-grade access points with centralized management ensure security and performance.',
           'Remote access requirements have grown. VPNs encrypt remote connections. Zero-trust access verifies every connection regardless of location. Choose based on your security requirements.',
@@ -466,12 +471,11 @@ export default function ServiceGuidePage() {
     return (
       <div className="min-h-screen bg-[var(--nw-cloud-white)]">
         <Navbar />
-        <main className="mx-auto max-w-3xl px-6 pb-20 pt-32 text-center">
-          <p className="nw-kicker text-[var(--nw-tide-blue)]">Service Guides</p>
-          <h1 className="nw-display mt-3 text-3xl text-[var(--nw-current-navy)]">Guide not found</h1>
-          <p className="mt-4 text-[var(--nw-slate)]">This service guide is not available.</p>
-          <Link to="/services" className="btn-primary mt-8">Back to services <ArrowRight size={16} aria-hidden="true" /></Link>
-        </main>
+        <PageHeader
+          title="Guide not found"
+          description="This service guide is not available."
+          actions={<Link to="/services" className="btn-primary">Back to services</Link>}
+        />
         <Footer />
       </div>
     );
@@ -480,59 +484,70 @@ export default function ServiceGuidePage() {
   return (
     <div className="min-h-screen bg-[var(--nw-cloud-white)]">
       <Navbar />
-      <PublicPageHero title={guide.title} description={guide.subtitle} eyebrow="New Wave IT Guide" backTo="/services" backLabel="All services" />
-      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
-        <section>
-          <SectionHeading eyebrow="Overview" title="A practical guide for your next decision." />
-          <p className="mt-6 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{guide.overview}</p>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {guide.keyBenefits.map((benefit) => (
-              <article key={benefit.title} className="rounded-lg border p-5" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
-                <h3 className="font-bold text-[var(--nw-current-navy)]">{benefit.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{benefit.description}</p>
-              </article>
-            ))}
+      <PageHeader
+        breadcrumbs={serviceGuideMeta(slug ?? '', guide).breadcrumbs}
+        title={guide.title}
+        description={guide.subtitle}
+        actions={
+          <Link to="/contact" className="btn-primary">
+            Request an assessment
+          </Link>
+        }
+        aside={<ServiceScene icon={BookOpen} nodes={guide.sections.map((section) => ({ icon: section.icon, label: section.title }))} />}
+      />
+      <main>
+        <Section tone="white">
+          <div className="max-w-4xl">
+            <SectionHeading title="Overview" />
+            <p className="nw-measure mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{guide.overview}</p>
+            <h3 className="mt-10 text-lg font-bold text-[var(--nw-current-navy)]">Key benefits</h3>
+            <Ledger className="mt-4">
+              {guide.keyBenefits.map((benefit) => (
+                <LedgerRow key={benefit.title} heading="h4" title={benefit.title} description={benefit.description} />
+              ))}
+            </Ledger>
           </div>
-        </section>
+        </Section>
 
-        <div className="mt-20 space-y-16">
-          {guide.sections.map((section) => (
-            <section key={section.title}>
-              <div className="flex items-center gap-3"><span className="nw-icon-signal h-10 w-10 text-[var(--nw-tide-blue)]">{section.icon}</span><h2 className="nw-display text-3xl text-[var(--nw-current-navy)]">{section.title}</h2></div>
-              <div className="mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">{section.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
-            </section>
-          ))}
-        </div>
+        {/* The guide's one next step again, before its three parts. */}
+        <CtaStrip />
+        {guide.sections.map(({ icon: SectionIcon, ...section }, index) => (
+          <Section key={section.title} tone={index % 2 ? 'white' : 'base'}>
+            <div className="max-w-4xl">
+              <div className="flex items-center gap-3">
+                <span className="nw-icon-signal h-10 w-10 shrink-0" aria-hidden="true"><SectionIcon className="w-6 h-6" /></span>
+                <SectionHeading title={section.title} />
+              </div>
+              <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">{section.content.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
+            </div>
+          </Section>
+        ))}
 
-        <section className="mt-20">
-          <SectionHeading title="Implementation roadmap" description="Use these steps to turn the guidance into a sequence your team can work through." />
-          <ol className="mt-8 space-y-3">
-            {guide.implementationSteps.map((step, index) => (
-              <li key={step} className="flex items-start gap-4 rounded-md border p-4" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--nw-signal-cyan)] text-sm font-bold text-[var(--nw-deep-current)]">{index + 1}</span>
-                <p className="pt-1 text-sm leading-relaxed text-[var(--nw-current-navy)]">{step}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="mt-20">
-          <SectionHeading title="Frequently asked questions" />
-          <div className="mt-8 space-y-3">
-            {guide.faq.map((item) => (
-              <details key={item.question} className="group rounded-lg border p-5 transition-colors hover:border-[var(--nw-tide-blue)]" style={{ background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' }}>
-                <summary className="flex cursor-pointer list-none items-start gap-3 font-semibold text-[var(--nw-current-navy)]"><ChevronDown size={19} className="mt-0.5 shrink-0 text-[var(--nw-tide-blue)] transition-transform group-open:rotate-180" aria-hidden="true" />{item.question}</summary>
-                <p className="mt-4 pl-8 text-sm leading-relaxed text-[var(--nw-slate)]">{item.answer}</p>
-              </details>
-            ))}
+        <Section tone={guide.sections.length % 2 ? 'white' : 'base'}>
+          <div className="max-w-4xl">
+            <SectionHeading title="Implementation roadmap" description="Use these steps to turn the guidance into a sequence your team can work through." />
+            <CheckList items={guide.implementationSteps} ordered className="mt-8" />
           </div>
-        </section>
+        </Section>
 
-        <section className="mt-20 px-6 py-12 text-center sm:px-10" style={{ background: 'var(--nw-deep-current)', borderRadius: 'var(--nw-radius-panel)' }}>
-          <h2 className="nw-display text-3xl text-[var(--nw-cloud-white)]">Ready to implement these strategies?</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[var(--nw-mist-gray)]">Our team can help you develop and execute a customized implementation plan.</p>
-          <Link to="/contact" className="btn-primary mt-8">Schedule a Consultation <ArrowRight size={17} aria-hidden="true" /></Link>
-        </section>
+        <Section tone={guide.sections.length % 2 ? 'base' : 'white'}>
+          <div className="max-w-4xl">
+            <SectionHeading title="Frequently asked questions" />
+            <Ledger className="mt-8">
+              {guide.faq.map((item) => (
+                <details key={item.question} className="nw-ledger-row group py-5">
+                  <summary className="flex cursor-pointer list-none items-start gap-3 font-semibold text-[var(--nw-current-navy)]"><ChevronDown size={19} className="mt-0.5 shrink-0 text-[var(--nw-tide-blue)] transition-transform group-open:rotate-180" aria-hidden="true" />{item.question}</summary>
+                  <p className="nw-measure mt-4 pl-8 text-sm leading-relaxed text-[var(--nw-slate)]">{item.answer}</p>
+                </details>
+              ))}
+            </Ledger>
+          </div>
+        </Section>
+
+        <CtaBand
+          title="Ready to implement these strategies?"
+          description="Our team can help you develop and execute a customized implementation plan."
+        />
       </main>
 
       <Footer />

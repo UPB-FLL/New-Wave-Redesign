@@ -5,18 +5,23 @@ import { IT_PAGE_META } from '../lib/routeMeta';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const SECTION_CLASS = 'space-y-3';
-const HEADING_CLASS = 'text-2xl font-semibold tracking-tight text-slate-900';
+const HEADING_CLASS = 'nw-display text-2xl text-[var(--nw-current-navy)]';
 const LIST_CLASS = 'list-disc space-y-2 pl-6';
-const LINK_CLASS = 'font-medium text-teal-700 underline decoration-teal-300 underline-offset-4 hover:text-teal-900';
-const CODE_CLASS = 'rounded bg-slate-100 px-1.5 py-0.5 text-sm';
-const TH_CLASS = 'border-b border-slate-300 px-3 py-2 text-left align-top font-semibold text-slate-900';
-const TD_CLASS = 'border-b border-slate-200 px-3 py-2 align-top';
+const LINK_CLASS = 'font-medium text-[var(--nw-tide-blue)] underline decoration-[var(--nw-signal-cyan)] underline-offset-4 hover:text-[var(--nw-current-navy)]';
+const CODE_CLASS = 'rounded bg-[var(--nw-mist-gray)] px-1.5 py-0.5 text-sm';
+const TH_CLASS = 'border-b border-[var(--nw-slate)] px-3 py-2 text-left align-top font-semibold text-[var(--nw-current-navy)]';
+const TD_CLASS = 'border-b border-[var(--nw-mist-gray)] px-3 py-2 align-top';
 
 /**
  * The date the live website was last scanned (headless browser, unauthenticated,
  * homepage, /contact, /support, /social-engineering, and this page) to produce
  * the inventory below. Re-scan and update the table whenever a third-party
  * script, embed, or media source is added or removed.
+ *
+ * 2026-12-23: the homepage video was removed (the hero is a drawing now).
+ * Pexels still serves the images on the blog and the SEO landing pages, and
+ * its image host (images.pexels.com) was checked that day: it sets the same
+ * two Cloudflare cookies, __cf_bm (30 minutes) and _cfuvid (session).
  */
 export const COOKIE_INVENTORY_REVIEWED = 'October 15, 2026';
 
@@ -71,7 +76,7 @@ const THIRD_PARTY_SERVICES: InventoryRow[] = [
     technology: '__cf_bm, _cfuvid',
     provider: 'Pexels (delivered through Cloudflare)',
     kind: 'Third-party cookies',
-    purpose: 'The homepage background video and its poster images are loaded from Pexels. Cloudflare, which delivers Pexels’ media, sets these cookies on the pexels.com domain to tell browsers from automated traffic. They are not readable by, or shared with, New Wave IT.',
+    purpose: 'Images on the blog and some other pages are loaded from Pexels. Cloudflare, which delivers Pexels’ media, sets these cookies on the pexels.com domain to tell browsers from automated traffic. They are not readable by, or shared with, New Wave IT.',
     duration: '__cf_bm about 30 minutes; _cfuvid for the browser session.',
   },
   {
@@ -133,7 +138,7 @@ function InventoryTable({ caption, rows }: { caption: string; rows: InventoryRow
         <tbody>
           {rows.map((row) => (
             <tr key={row.technology}>
-              <th scope="row" className={`${TD_CLASS} font-medium text-slate-900`}>
+              <th scope="row" className={`${TD_CLASS} font-medium text-[var(--nw-current-navy)]`}>
                 <code className={CODE_CLASS}>{row.technology}</code>
               </th>
               <td className={TD_CLASS}>{row.provider}</td>
@@ -152,7 +157,7 @@ export default function CookiePolicyPage() {
   usePageMeta(IT_PAGE_META['/cookie-policy']);
 
   return (
-    <LegalPageLayout title="Cookie Policy" effectiveDate="October 15, 2026">
+    <LegalPageLayout title="Cookie Policy" effectiveDate="December 23, 2026" breadcrumbs={IT_PAGE_META['/cookie-policy'].breadcrumbs}>
       <p>
         This Cookie Policy explains the cookies, browser storage, and similar technologies used on the
         New Wave IT LLC website, including the New Wave: Social Engineering pages. Our website and
@@ -169,14 +174,14 @@ export default function CookiePolicyPage() {
               <li>The website uses <strong>Google Analytics{ADS_ACTIVE ? ' and Google Ads conversion tracking' : ''}</strong>, which set the first-party cookies listed below.</li>
               <li>These Google tags never load in a browser that sends a <strong>Global Privacy Control</strong> or <strong>Do Not Track</strong> signal.</li>
               <li>Otherwise, the website uses your browser's local and session storage for functional purposes only: caching page content and holding a support session you start.</li>
-              <li>Some content is loaded from third parties (the homepage video and fonts). We do not use a chat widget.</li>
+              <li>Some content is loaded from third parties (images on the blog and some other pages, and fonts). We do not use a chat widget.</li>
             </>
           ) : (
             <>
               <li>The New Wave IT website sets <strong>no cookies of its own</strong>.</li>
               <li>It uses your browser's local and session storage for functional purposes only: caching page content and holding a support session you start.</li>
               <li>Our analytics service does not use cookies and does not track you across other websites.</li>
-              <li>Some content is loaded from third parties (the homepage video and fonts). We do not use a chat widget. Two cookies set by Pexels' content-delivery provider are the only cookies our scan found.</li>
+              <li>Some content is loaded from third parties (images on the blog and some other pages, and fonts). We do not use a chat widget. Two cookies set by Pexels' content-delivery provider when one of those images loads are the only cookies our scan found.</li>
               <li>We do not use advertising, retargeting, or cross-site tracking cookies, and we do not sell or share personal information, so we do not show a cookie consent banner. We will add visitor controls before activating any technology that calls for them.</li>
             </>
           )}
@@ -201,13 +206,13 @@ export default function CookiePolicyPage() {
           cookies and storage, and the behavior you see may depend on your browser, its settings, and
           the features you use.
         </p>
-        <h3 className="text-lg font-semibold text-slate-900">Storage set by this website</h3>
+        <h3 className="text-lg font-semibold text-[var(--nw-current-navy)]">Storage set by this website</h3>
         <InventoryTable caption="Browser storage set by the New Wave IT website" rows={FIRST_PARTY_STORAGE} />
-        <h3 className="text-lg font-semibold text-slate-900">Third-party services and their cookies</h3>
+        <h3 className="text-lg font-semibold text-[var(--nw-current-navy)]">Third-party services and their cookies</h3>
         <InventoryTable caption="Third-party services loaded by the New Wave IT website and the cookies they set" rows={THIRD_PARTY_SERVICES} />
         {GOOGLE_TAG_ROWS.length > 0 && (
           <>
-            <h3 className="text-lg font-semibold text-slate-900">Google measurement cookies</h3>
+            <h3 className="text-lg font-semibold text-[var(--nw-current-navy)]">Google measurement cookies</h3>
             <InventoryTable caption="Google Analytics and Google Ads cookies" rows={GOOGLE_TAG_ROWS} />
           </>
         )}
@@ -264,13 +269,9 @@ export default function CookiePolicyPage() {
         <p>
           Most browsers let you block or delete cookies and clear local or session storage, and let you
           block third-party cookies on their own. Blocking or deleting these technologies may interrupt a
-          support session, remove cached content, stop the homepage video from loading, or
+          support session, remove cached content, stop some images from loading, or
           cause other website features not to function as intended. Consult your browser's settings and
           documentation for available controls.
-        </p>
-        <p>
-          If your browser's data-saver setting is on, the homepage does not load the background video, so
-          no request is made to Pexels.
         </p>
         {ANALYTICS_ACTIVE ? (
           <p>
