@@ -3703,6 +3703,11 @@ rework, phase 2" above). Pieces: `components/BlockCard.tsx`,
 ### All Tests
 - **Run**: `npm test`
 - **Framework**: Vitest
+- **Dates**: a test that pins a date and calls a route pins the clock too
+  (`vi.useFakeTimers({ toFake: ['Date'] })`, `vi.setSystemTime(NOW)`, and
+  `vi.useRealTimers()` after): the routes read the real one, so a date passed
+  to one half of a test alone goes stale. `faketime -f '+1y' npx vitest run
+  <file>` shows whether a file depends on today.
 
 ## Documentation
 

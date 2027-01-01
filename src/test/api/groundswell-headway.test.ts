@@ -62,6 +62,8 @@ const C2 = '22222222-2222-4222-8222-222222222222';
 const R1 = 'aaaaaaaa-1111-4111-8111-111111111111';
 const R2 = 'aaaaaaaa-2222-4222-8222-222222222222';
 const T = (d: number) => `2026-10-${String(d).padStart(2, '0')}T12:00:00.000Z`;
+/** When every test here runs, a Monday: a plan is scheduled from it, the route included, and the apply loop is given later times. */
+const NOW = new Date('2026-10-26T20:00:00Z');
 const reef = { id: 'p1', company: 'Reef Agency', contact_name: null, email: 'reef@example.com', status: 'active' as const };
 
 const post = (day: string, platform = 'instagram', format = 'post') => ({ day, platform, format, pillar: 'Behind the bar', topic: `${day} topic`, hook: 'Stop by', caption: `A ${day} caption.`, cta: 'Book a table', visual: 'The taproom at golden hour', hashtags: ['craftbeer', 'fortlauderdale'] });
@@ -137,6 +139,9 @@ function seed(opts: { services?: string[]; accounts?: ClientAccountRow[]; setup?
 }
 
 beforeEach(() => {
+  // The route plans from the clock, so the clock stands at NOW: on the real one a plan lands after the times the apply loop is given.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
   seed();
   who.resolvePartner.mockReset().mockResolvedValue(null);
   who.adminUser.mockReset().mockResolvedValue({ id: 'u1', email: 'josh@newwaveitfl.com' });
@@ -146,6 +151,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   delete process.env.GROUNDSWELL_SECRETS_KEY;
 });
@@ -180,7 +186,7 @@ describe('the setup checklist', () => {
 });
 
 describe('the planner', () => {
-  const now = new Date('2026-10-26T20:00:00Z'); // a Monday
+  const now = NOW;
   const input = (enabled = [...HEADWAY_SERVICES], accounts: ClientAccountRow[] = []) => ({
     customer: { id: C1, business_name: 'Harbor Auto Care', website: 'https://harbor-auto.example', instagram: 'harborautocare', city: 'Fort Lauderdale, FL' },
     audit: { id: R2, phase: 'competitors', completed_at: T(13) },
