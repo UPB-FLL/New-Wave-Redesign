@@ -1,12 +1,12 @@
 import { isPhase } from '../../src/lib/groundswellValidation.js';
-import { methodGuard, queryParam, rateLimit, readJsonBody, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { methodGuard, queryParam, readJsonBody, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 import { runWorkerInBackground } from '../_lib/groundswell/background.js';
 import { autoStartEnabled } from '../_lib/groundswell/engine.js';
 import { queuePhase } from '../_lib/groundswell/phases.js';
+import { claimPartnerRun } from '../_lib/groundswell/runLimit.js';
 import { resolveViewer } from '../_lib/groundswell/viewer.js';
 import { listCustomers, loadWorkspace, queueAudit } from '../_lib/groundswell/workspace.js';
 import { getSupabaseAdmin, isSupabaseConfigured } from '../_lib/supabaseAdmin.js';
-import { PARTNER_DAILY_LIMIT } from './partner-audits.js';
 
 /**
  * /api/groundswell/workspace — a customer's three phases, for the partner who
@@ -20,7 +20,8 @@ import { PARTNER_DAILY_LIMIT } from './partner-audits.js';
  * POST { customer, phase }: start a phase: phase 1 again from the saved
  *   details, or the next phase on the newest delivered run of the one before
  *   (phase 3 only for a client with a linked account). The heartbeat starts
- *   it (full auto); this call wakes the worker too.
+ *   it (full auto); this call wakes the worker too. A partner's starts count
+ *   toward its daily limit (api/_lib/groundswell/runLimit.ts); staff's do not.
  */
 
 const ID = /^[0-9a-f-]{36}$/i;
@@ -61,22 +62,30 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const body = readJsonBody(req);
   const customerId = typeof body.customer === 'string' ? body.customer : '';
   if (!ID.test(customerId) || !isPhase(body.phase)) return res.status(400).json({ error: 'Say which customer and which phase.' });
-  if (who.partner && !rateLimit(`gs-partner-submit:${who.partner.id}`, PARTNER_DAILY_LIMIT, 24 * 60 * 60_000)) {
-    return res.status(429).json({ error: `You can start up to ${PARTNER_DAILY_LIMIT} runs a day.` });
-  }
+  let release = async () => {};
   try {
     const workspace = await loadWorkspace(db, customerId, who.viewer);
     if (!workspace) return res.status(404).json({ error: 'No such customer.' });
     const phase = workspace.phases.find((p) => p.phase === body.phase)!;
     if (!phase.start.allowed) return res.status(409).json({ error: phase.start.reason });
+    if (who.partner) {
+      const claim = await claimPartnerRun(db, who.partner.id);
+      if (!claim.ok) return res.status(claim.status).json({ error: claim.error });
+      release = claim.release;
+    }
     const result =
       body.phase === 'audit'
         ? await queueAudit(db, workspace.customer as Record<string, unknown> & { id: string; partner_id: string | null }, workspace.phases_available)
         : await queuePhase(db, phase.start.builds_on!, body.phase);
-    if (!result.queued) return res.status(409).json({ error: result.reason });
+    if (!result.queued) {
+      await release();
+      return res.status(409).json({ error: result.reason });
+    }
+    release = async () => {}; // Queued: the run counts, whatever happens next.
     if (autoStartEnabled()) runWorkerInBackground(startedAt);
     return res.status(201).json({ queued: result.queued, reason: result.reason });
   } catch (err) {
+    await release();
     console.error('Groundswell could not start a phase:', err);
     return res.status(500).json({ error: 'Could not start that phase. Try again.' });
   }

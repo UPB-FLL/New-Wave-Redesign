@@ -62,6 +62,8 @@ const C2 = '22222222-2222-4222-8222-222222222222';
 const R1 = 'aaaaaaaa-1111-4111-8111-111111111111';
 const R2 = 'aaaaaaaa-2222-4222-8222-222222222222';
 const T = (d: number) => `2026-10-${String(d).padStart(2, '0')}T12:00:00.000Z`;
+/** When every test here runs, a Monday: a plan is scheduled from it, the route included, and the apply loop is given later times. */
+const NOW = new Date('2026-10-26T20:00:00Z');
 const reef = { id: 'p1', company: 'Reef Agency', contact_name: null, email: 'reef@example.com', status: 'active' as const };
 
 const post = (day: string, platform = 'instagram', format = 'post') => ({ day, platform, format, pillar: 'Behind the bar', topic: `${day} topic`, hook: 'Stop by', caption: `A ${day} caption.`, cta: 'Book a table', visual: 'The taproom at golden hour', hashtags: ['craftbeer', 'fortlauderdale'] });
@@ -137,6 +139,9 @@ function seed(opts: { services?: string[]; accounts?: ClientAccountRow[]; setup?
 }
 
 beforeEach(() => {
+  // The route plans from the clock, so the clock stands at NOW: on the real one a plan lands after the times the apply loop is given.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
   seed();
   who.resolvePartner.mockReset().mockResolvedValue(null);
   who.adminUser.mockReset().mockResolvedValue({ id: 'u1', email: 'josh@newwaveitfl.com' });
@@ -146,6 +151,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   delete process.env.GROUNDSWELL_SECRETS_KEY;
 });
@@ -180,7 +186,7 @@ describe('the setup checklist', () => {
 });
 
 describe('the planner', () => {
-  const now = new Date('2026-10-26T20:00:00Z'); // a Monday
+  const now = NOW;
   const input = (enabled = [...HEADWAY_SERVICES], accounts: ClientAccountRow[] = []) => ({
     customer: { id: C1, business_name: 'Harbor Auto Care', website: 'https://harbor-auto.example', instagram: 'harborautocare', city: 'Fort Lauderdale, FL' },
     audit: { id: R2, phase: 'competitors', completed_at: T(13) },
@@ -228,6 +234,21 @@ describe('the planner', () => {
     expect(titles).toContain('The monthly report against revenue');
     expect(drafts.every((d) => HEADWAY_SERVICES.includes(d.service))).toBe(true);
     expect(summary).toMatch(/^\d+ actions from the competitor plan delivered Oct 13, 2026: \d+ through the linked accounts, \d+ for the team\./);
+  });
+
+  it('publishes the posts step’s own 4:5 image for a post when the run made one, and says when it is AI-generated', () => {
+    const outputs = allOutputs();
+    const week = outputs.plans.social_plan.week;
+    const made = (i: number, origin: 'own' | 'ai_generated', size: 'feed' | 'vertical' = 'feed') => ({ ...week[i], n: i + 1, note: null, image: { path: `${R2}/creative/HA_post_0${i + 1}.jpg`, name: `HA_post_0${i + 1}.jpg`, size, origin, from: null, prompt: null, provider: null, model: null } });
+    const posts = { generated_at: T(13), posts: [made(0, 'ai_generated'), made(1, 'own', 'vertical'), made(2, 'own'), { ...week[3], n: 4, note: null, image: null }], reddit: [], ai: { enabled: true, asked: 1, made: 1, errors: [] }, export: null, dropped: [], note: '' };
+    const { drafts } = planActions({ ...input(['social-media']), outputs: { ...outputs, posts } });
+    const publish = drafts.filter((d) => d.tool === 'instagram.publish');
+    // Monday uses its AI-generated post image, flagged; Thursday has none from the step and keeps the rotation of the business's own JPEGs.
+    expect(publish.map((d) => [d.payload.image_path, d.payload.ai_generated ?? false])).toEqual([
+      [`${R2}/creative/HA_post_01.jpg`, true],
+      [`${R2}/image/c.jpg`, false],
+    ]);
+    expect(publish[0].detail).toContain('HA_post_01.jpg, an AI-generated image');
   });
 
   it('plans only the services switched on, and says so when none is', () => {

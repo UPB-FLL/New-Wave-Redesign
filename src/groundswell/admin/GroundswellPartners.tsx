@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { AdminEmptyState, AdminPageHeader } from './AdminUi';
-import { Copy, Loader2, Mail, Palette, Power, UserPlus, Handshake } from 'lucide-react';
+import { Copy, Gauge, Loader2, Mail, Palette, Power, UserPlus, Handshake } from 'lucide-react';
 import {
   invitePartner,
   listPartners,
   setPartnerBranding,
+  setPartnerLimit,
   updatePartner,
   type GroundswellPartner,
   type PartnerDraft,
 } from '../../lib/groundswell';
+import { DEFAULT_DAILY_RUNS, MAX_DAILY_RUNS } from '../../lib/groundswellValidation';
 
 /**
  * Partner accounts for the GroundSwell partner portal: outside agencies and
@@ -16,7 +18,8 @@ import {
  * are by invitation; the invite email carries a link to choose a password, and
  * the same link is shown here once in case the email does not arrive. A
  * partner's reports are white-labelled: "Prepared by" its name and logo (set
- * here or by the partner in the portal), never New Wave's.
+ * here or by the partner in the portal), never New Wave's. Each partner may
+ * start so many runs in 24 hours; staff set the number here.
  */
 
 const emptyDraft = (): PartnerDraft => ({ company: '', contact_name: '', email: '', notes: '' });
@@ -77,6 +80,57 @@ function BrandingEditor({ partner, onSaved }: { partner: GroundswellPartner; onS
   );
 }
 
+/** How many runs the partner may start in 24 hours; blank keeps the default. */
+function LimitEditor({ partner, onSaved }: { partner: GroundswellPartner; onSaved: () => Promise<void> }) {
+  const [limit, setLimit] = useState(partner.daily_run_limit == null ? '' : String(partner.daily_run_limit));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const hint = `gs-limit-hint-${partner.id}`;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await setPartnerLimit(partner.id, limit.trim() === '' ? null : Number(limit));
+      await onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the limit.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form onSubmit={save} className="w-full grid gap-2 md:grid-cols-[minmax(0,12rem)_auto_1fr] md:items-end">
+      <label>
+        <span className="gs-label">Runs a day</span>
+        <input
+          className={input}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={MAX_DAILY_RUNS}
+          step={1}
+          aria-describedby={hint}
+          placeholder={String(DEFAULT_DAILY_RUNS)}
+          value={limit}
+          onChange={(e) => setLimit(e.target.value)}
+        />
+      </label>
+      <button type="submit" disabled={busy} className="gs-btn gs-btn-primary">
+        Save limit
+      </button>
+      <p id={hint} className="text-xs gs-muted md:pb-2">
+        The runs {partner.company} can start in any 24 hours. Blank is the usual {DEFAULT_DAILY_RUNS}; 0 stops new runs.
+      </p>
+      {error && (
+        <p className="gs-alert md:col-span-3" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
 export default function GroundswellPartners() {
   const [partners, setPartners] = useState<GroundswellPartner[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,6 +140,7 @@ export default function GroundswellPartners() {
   const [link, setLink] = useState<{ company: string; url: string; emailed: boolean } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [brandingId, setBrandingId] = useState<string | null>(null);
+  const [limitId, setLimitId] = useState<string | null>(null);
 
   const refresh = async () => {
     try {
@@ -223,7 +278,7 @@ export default function GroundswellPartners() {
                         Reports say “Prepared by {p.display_name || p.company}”{p.logo_url ? ', with their logo' : ''}.
                       </p>
                     </div>
-                    <div className="flex items-center gap-4 text-sm">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                       <span className="gs-chip" style={{ color: s.color }}>
                         {s.label}
                       </span>
@@ -253,7 +308,24 @@ export default function GroundswellPartners() {
                       >
                         <Palette size={14} /> Branding
                       </button>
+                      <button
+                        type="button"
+                        aria-expanded={limitId === p.id}
+                        onClick={() => setLimitId(limitId === p.id ? null : p.id)}
+                        className="gs-btn gs-btn-ghost px-2"
+                      >
+                        <Gauge size={14} /> Runs a day: {p.daily_run_limit ?? DEFAULT_DAILY_RUNS}
+                      </button>
                     </div>
+                    {limitId === p.id && (
+                      <LimitEditor
+                        partner={p}
+                        onSaved={async () => {
+                          setLimitId(null);
+                          await refresh();
+                        }}
+                      />
+                    )}
                     {brandingId === p.id && (
                       <BrandingEditor
                         partner={p}
