@@ -31,10 +31,18 @@ function SiteQuickNav() {
   const { pathname } = useLocation();
   return hasSiteChrome(pathname) ? <FloatingNav /> : null;
 }
+
+/** The phone bar, on the pages that sell something. Keyed by the page, so each page's bar reads that page's own button. */
+function SitePhoneBar() {
+  const { pathname } = useLocation();
+  return showsPhoneBar(pathname) ? <PhoneBar key={pathname} /> : null;
+}
 import { Analytics } from '@vercel/analytics/react';
 import WaveBackground from './components/WaveBackground';
 import PreviewBanner from './components/PreviewBanner';
 import FloatingNav from './components/FloatingNav';
+import { PhoneBar } from './components/brand/PhoneBar';
+import { showsPhoneBar } from './lib/phoneBarPaths';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Services from './components/Services';
@@ -307,6 +315,7 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
         <SiteQuickNav />
+        <SitePhoneBar />
       </BrowserRouter>
     </>
   );

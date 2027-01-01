@@ -2,6 +2,59 @@
 
 ## Recent Changes
 
+### The rest of the pages: the picture, the strip, one phone bar for every selling page (2027-01-01)
+
+Owner's word on the service-page rework below: "merge then continue". The
+same pieces now go onto the pages that were left, and the phone bar moves
+from the template into the app. Nothing on the division side changed (its 21
+built pages are byte-identical), no sentence of copy was removed, and no
+head, JSON-LD, `llms.txt`, `llms-full.txt` or sitemap changed.
+
+- **Picture in the header** (`ServiceScene` through `PageHeader aside`), each
+  naming three of the page's own parts: `/cybersecurity` (its first three
+  services; the list moved to `cybersecurity/cybersecurityServices.ts`), the
+  six guides (their three sections, whose `icon` is a Lucide component now,
+  not an element), the South Florida page (its first three services) and
+  `/services` (its first three cards, named in `ServicesPage.tsx`: a CMS edit
+  to a card's title would not reach the picture).
+- **Strip** (`CtaStrip`, whose sentence is its default now): after the
+  threats on `/cybersecurity`, after the overview on each guide, after the
+  services on the South Florida page. Each carries its page's header button
+  in the same words.
+- **Phone bar** (`PhoneBar`, drawn once by `App.tsx`'s `SitePhoneBar` after
+  the routes, keyed by the page): on every page `showsPhoneBar`
+  (`src/lib/phoneBarPaths.ts`) names: the homepage, `/services`, `/why-us`,
+  `/about`, `/pricing`, `/cybersecurity`, the service, city and guide pages
+  and the CMS detail pages. Not on `/contact`, `/support`, `/status`, the
+  blog, the policies and legal documents, `/codenest`, or anything of the
+  division, Groundswell or the admin. Without a label of its own it reads
+  the page's header (or hero) button as it appears, so it says what that
+  button says (a CMS label included) and goes where it goes; the template no
+  longer draws one.
+- **`/pricing`**: its header had no button and the first call to action was
+  2.2 screens down. It has "Build your estimate" (to `#estimate`, the
+  builder's section) and "Request an assessment".
+- **`/why-us` and `/about`**: the phone bar only; they are three screens long.
+- **Measured** (a browser at 390 and 1280px, against the build before): of
+  the 34 pages that are not legal documents, 25 open with a moving picture
+  (16 before this part, 1 before the rework); the longest run between calls
+  to action on `/cybersecurity` falls from 5.2 to 2.7 screens on a desktop
+  and 8.4 to 4.9 on a phone counting the page's own buttons, the South
+  Florida page's from 4.6 to 3.2, the guides' from 3.9 to 3.1; `/pricing`'s
+  first call to action moves from 2.2 screens down to the header. Ten built
+  pages changed; the only words added outside a picture or a strip are
+  `/pricing`'s two buttons.
+- **Not done**: `/why-us` and `/about` have no picture; West Palm Beach
+  still has none; the closing band's button says "Request an assessment" on
+  pages whose other buttons say something else; a "from $X" line beside a
+  button and jump links on the longest pages are the owner's call; the blog
+  has no bar.
+- **Tests**: the picture, strip and pricing cases in
+  `it-page-layout.test.tsx` (each picture's names are headings or links on
+  its own page; each strip repeats the header button's words and target),
+  `phoneBarPaths.test.ts`, the "without a label of its own" cases in
+  `PhoneBar.test.tsx`, and the app's one bar in `design-floor.test.ts`.
+
 ### Service pages: a moving picture, a steady call to action, the empty half filled (2027-01-01)
 
 Owner's ask: "The cybersecurity page and other pages have a ton of text, and

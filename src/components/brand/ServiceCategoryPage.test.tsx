@@ -364,7 +364,7 @@ describe('ServiceCategoryPage page flow', () => {
     expect(aside.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:5615641846');
   });
 
-  it('draws the phone bar in the browser only: the first render has none', () => {
+  it('leaves the phone bar to the app, which draws one for every selling page', () => {
     expect(renderPage(flow).container.querySelector('[data-testid="phone-bar"]')).toBeNull();
   });
 

@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckList } from '../components/brand/CheckList';
 import { CtaBand } from '../components/brand/CtaBand';
+import { CtaStrip } from '../components/brand/CtaStrip';
 import { FaqSection } from '../components/brand/FaqSection';
 import { PageHeader } from '../components/brand/PageHeader';
 import { Section } from '../components/brand/Section';
 import { Ledger, LedgerRow } from '../components/brand/Ledger';
 import { SectionHeading } from '../components/brand/SectionHeading';
+import { ServiceScene } from '../components/brand/ServiceScene';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import { PUBLISHED_RATES, seawallOptionSentence, usd, type RateKey } from '../lib/publishedRates';
@@ -234,6 +236,7 @@ export default function SouthFloridaServiceAreasPage() {
           </>
         }
         facts={['Office in Fort Lauderdale', 'Published monthly rates', 'No long-term contract required']}
+        aside={<ServiceScene icon={MapPin} nodes={services.map((service) => ({ icon: service.icon, label: service.title }))} />}
       />
 
       <main>
@@ -298,6 +301,8 @@ export default function SouthFloridaServiceAreasPage() {
           </Ledger>
           <p className="mt-8"><TextLink to="/services">See all IT services</TextLink></p>
         </Section>
+
+        <CtaStrip actionLabel="Get a free IT assessment" />
 
         <Section id="why-new-wave-it" tone="white">
           <SectionHeading title="Why choose New Wave IT as your managed service provider?" />

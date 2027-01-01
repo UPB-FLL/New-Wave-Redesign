@@ -83,4 +83,58 @@ describe('PhoneBar', () => {
     expect(screen.queryByTestId('phone-bar')).toBeNull();
     expect(document.documentElement.style.scrollPaddingBottom).toBe('');
   });
+
+  // The app draws one bar for every selling page, so the bar reads the page's own button.
+  describe('without a label of its own', () => {
+    const renderWith = (header: JSX.Element) =>
+      render(
+        <MemoryRouter>
+          <nav><a className="btn-primary" href="/support">Support</a></nav>
+          {header}
+          <footer>Footer</footer>
+          <PhoneBar />
+        </MemoryRouter>,
+      );
+    const action = () => screen.getByTestId('phone-bar').querySelectorAll('a')[1];
+
+    it("says what the header's button says and goes where it goes", () => {
+      renderWith(<header><a className="btn-primary" href="/contact">Get a free IT assessment</a><a className="btn-ghost-dark" href="/pricing">See pricing</a></header>);
+      see('header a', false);
+
+      expect(action().textContent).toBe('Get a free IT assessment');
+      expect(action()).toHaveAttribute('href', '/contact');
+    });
+
+    it('follows a button that jumps down its own page', () => {
+      renderWith(<header><a className="btn-primary" href="#estimate">Build your estimate</a></header>);
+      see('header a', false);
+
+      expect(action().textContent).toBe('Build your estimate');
+      expect(action()).toHaveAttribute('href', '#estimate');
+    });
+
+    it("reads the homepage hero's button, which is not a link, and sends it to the contact page", () => {
+      renderWith(<section id="hero"><button type="button" className="btn-primary">Request an assessment</button></section>);
+      see('#hero button', false);
+
+      expect(action().textContent).toBe('Request an assessment');
+      expect(action()).toHaveAttribute('href', '/contact');
+    });
+
+    it('reads the label as it appears, so a CMS label that arrived late is the one shown', () => {
+      renderWith(<header><a className="btn-primary" href="/contact">Request an assessment</a></header>);
+      document.querySelector('header a')!.textContent = 'Schedule a Free Assessment';
+      see('header a', false);
+
+      expect(action().textContent).toBe('Schedule a Free Assessment');
+    });
+
+    it('falls back to the assessment when a page has no header button', () => {
+      renderWith(<header><h1>About</h1></header>);
+      see('footer', false);
+
+      expect(action().textContent).toBe('Request an assessment');
+      expect(action()).toHaveAttribute('href', '/contact');
+    });
+  });
 });

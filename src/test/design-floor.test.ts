@@ -181,4 +181,16 @@ describe('the design floor on the New Wave IT pages', () => {
     expect(read('src/components/brand/FaqSection.tsx')).toMatch(/<aside[^>]*data-nosnippet=""/);
     expect(read('src/lib/llmsTxt.ts')).toContain("element.attrs['data-nosnippet'] !== undefined");
   });
+
+  // Owner, 2027-01-01 ("merge then continue"): one phone bar for every selling page, drawn by the
+  // app after the routes (so it is last in the tab order) and keyed by the page, so it reads that
+  // page's own button. No page draws a bar of its own.
+  it('draws the phone bar once, in the app, after the routes', () => {
+    const app = read('src/App.tsx');
+    expect(app).toMatch(/showsPhoneBar\(pathname\) \? <PhoneBar key=\{pathname\} \/> : null/);
+    expect(app.indexOf('<SitePhoneBar />')).toBeGreaterThan(app.indexOf('</Routes>'));
+    expect(app.indexOf('<SitePhoneBar />')).toBeGreaterThan(app.indexOf('<SiteQuickNav />'));
+    const pages = sources.filter((file) => /<PhoneBar\b/.test(readFileSync(file, 'utf8'))).map(rel);
+    expect(pages).toEqual([]);
+  });
 });

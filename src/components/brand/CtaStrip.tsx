@@ -2,9 +2,12 @@ import { Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useContent } from '../../lib/useContent';
 
+/** The strip's sentence on every page that does not write its own: no promise, no figure. */
+const STRIP_TEXT = 'See how this would work for your business.';
+
 type CtaStripProps = {
   /** One plain sentence: no promise, no figure. */
-  text: string;
+  text?: string;
   actionLabel?: string;
   actionTo?: string;
 };
@@ -18,7 +21,7 @@ type CtaStripProps = {
  * that files text under headings skips it, search engines keep it out of a
  * result's snippet and llms-full.txt leaves it out.
  */
-export function CtaStrip({ text, actionLabel = 'Request an assessment', actionTo = '/contact' }: CtaStripProps) {
+export function CtaStrip({ text = STRIP_TEXT, actionLabel = 'Request an assessment', actionTo = '/contact' }: CtaStripProps) {
   // The footer's section: every page already loads it for the footer itself.
   const footer = useContent('footer');
   const phone = footer.phone || '(561) 564-1846';
