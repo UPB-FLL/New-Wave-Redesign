@@ -1,8 +1,9 @@
 import { buildAuditInsert, type AuditDraft } from '../../src/lib/groundswellValidation.js';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { methodGuard, readJsonBody, rateLimit, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { methodGuard, readJsonBody, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 import { notifyNewPartnerAudit, requirePartner } from '../_lib/groundswell/partners.js';
 import { reportsFor } from '../_lib/groundswell/reportStore.js';
+import { claimPartnerRun } from '../_lib/groundswell/runLimit.js';
 import { getSupabaseAdmin, isSupabaseConfigured } from '../_lib/supabaseAdmin.js';
 
 /**
@@ -15,8 +16,6 @@ import { getSupabaseAdmin, isSupabaseConfigured } from '../_lib/supabaseAdmin.js
  * with the business's logo link and main colour for its reports. It waits in
  * the queue until an admin runs it.
  */
-
-export const PARTNER_DAILY_LIMIT = 20;
 
 const PARTNER_COLUMNS =
   'id,business_name,city,website,instagram,facebook,competitors,status,drive_folder_url,summary_pdf_url,deck_pdf_url,audit_pdf_url,created_at,completed_at';
@@ -72,20 +71,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ audits: await withReports(db, (data ?? []) as unknown as { id: string }[]) });
   }
 
-  if (!rateLimit(`gs-partner-submit:${partner.id}`, PARTNER_DAILY_LIMIT, 24 * 60 * 60_000)) {
-    return res.status(429).json({ error: `You can queue up to ${PARTNER_DAILY_LIMIT} audits a day.` });
-  }
   let row;
   try {
     row = buildAuditInsert(emptyDraft(readJsonBody(req)));
   } catch (err) {
     return res.status(400).json({ error: err instanceof Error ? err.message : 'Check the details and try again.' });
   }
+  const claim = await claimPartnerRun(db, partner.id);
+  if (!claim.ok) return res.status(claim.status).json({ error: claim.error });
   const { data, error } = await db
     .from('marketing_audits')
     .insert({ ...row, status: 'queued', partner_id: partner.id })
     .select(row.kind ? PARTNER_COLUMNS + BENCHMARK_COLUMNS : PARTNER_COLUMNS)
     .single();
+  if (error || !data) await claim.release();
   if (error && missingColumn(error.message) && (row.brand_logo_url || row.brand_color)) {
     return res.status(503).json({ error: 'A business’s own logo and colour are not available yet. Queue it without them.' });
   }

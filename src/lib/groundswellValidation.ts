@@ -222,6 +222,11 @@ export const PHASE_INFO: Record<Phase, { number: 1 | 2 | 3; title: string; sourc
 /** The phase that follows one, or null after the last. */
 export const nextPhase = (phase: Phase): Phase | null => (phase === 'audit' ? 'competitors' : phase === 'competitors' ? 'integrated' : null);
 
+/** Runs a partner may start in any 24 hours unless staff set another number for it (api/_lib/groundswell/runLimit.ts). */
+export const DEFAULT_DAILY_RUNS = 20;
+/** The most staff can set (the column's CHECK, migration 20270101120000). */
+export const MAX_DAILY_RUNS = 50;
+
 export const CUSTOMER_STAGES = ['prospect', 'client'] as const;
 export type CustomerStage = (typeof CUSTOMER_STAGES)[number];
 export const isCustomerStage = (v: unknown): v is CustomerStage => CUSTOMER_STAGES.includes(v as CustomerStage);

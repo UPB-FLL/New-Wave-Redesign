@@ -238,6 +238,8 @@ export interface GroundswellPartner {
   /** The name and logo the partner's reports carry; missing before the white-label migration (20261023120000). */
   display_name?: string | null;
   logo_url?: string | null;
+  /** Runs the partner may start in 24 hours; null for the default. Missing before migration 20270101120000. */
+  daily_run_limit?: number | null;
 }
 
 export interface PartnerDraft {
@@ -264,6 +266,11 @@ export function invitePartner(draft: PartnerDraft): Promise<PartnerInvite> {
 
 export function updatePartner(id: string, action: 'resend' | 'disable' | 'enable'): Promise<PartnerInvite | { partner: GroundswellPartner }> {
   return adminApi('/api/groundswell/partners', { method: 'PATCH', body: JSON.stringify({ id, action }) });
+}
+
+/** How many runs a partner may start in 24 hours (null: the default, DEFAULT_DAILY_RUNS). */
+export function setPartnerLimit(id: string, daily_run_limit: number | null): Promise<{ partner: GroundswellPartner }> {
+  return adminApi('/api/groundswell/partners', { method: 'PATCH', body: JSON.stringify({ id, action: 'limits', daily_run_limit }) });
 }
 
 /** Sets the name and logo a partner's reports carry instead of New Wave's. */

@@ -1,9 +1,10 @@
 import { buildAuditInsert, buildCustomerInsert, isCustomerStage, type AuditDraft, type AuditStatus, type CustomerStage } from '../../src/lib/groundswellValidation.js';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { methodGuard, queryParam, rateLimit, readJsonBody, type ApiRequest, type ApiResponse } from '../_lib/http.js';
+import { methodGuard, queryParam, readJsonBody, type ApiRequest, type ApiResponse } from '../_lib/http.js';
 import { notifyNewPartnerAudit, requirePartner } from '../_lib/groundswell/partners.js';
+import { claimPartnerRun } from '../_lib/groundswell/runLimit.js';
 import { getSupabaseAdmin, isSupabaseConfigured } from '../_lib/supabaseAdmin.js';
-import { PARTNER_DAILY_LIMIT, withReports } from './partner-audits.js';
+import { withReports } from './partner-audits.js';
 
 /**
  * /api/groundswell/partner-customers — a signed-in partner's customers
@@ -210,9 +211,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   // POST: a new customer (a prospect unless `stage: 'client'`) and its first audit.
-  if (!rateLimit(`gs-partner-submit:${partner.id}`, PARTNER_DAILY_LIMIT, 24 * 60 * 60_000)) {
-    return res.status(429).json({ error: `You can queue up to ${PARTNER_DAILY_LIMIT} audits a day.` });
-  }
   let audit;
   let details;
   try {
@@ -223,12 +221,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(400).json({ error: err instanceof Error ? err.message : 'Check the details and try again.' });
   }
   const stage: CustomerStage = body.stage === 'client' ? 'client' : 'prospect';
+  const claim = await claimPartnerRun(db, partner.id);
+  if (!claim.ok) return res.status(claim.status).json({ error: claim.error });
   const created = await db
     .from('groundswell_customers')
     .insert({ ...details, partner_id: partner.id, ...(stage === 'client' ? { stage, became_client_at: new Date().toISOString() } : {}) })
     .select(CUSTOMER_COLUMNS)
     .single();
   if (created.error || !created.data) {
+    await claim.release();
     if (missingTable(created.error?.message)) return res.status(503).json({ error: NOT_READY });
     if (missingColumn(created.error?.message) && stage === 'client') return res.status(503).json({ error: STAGES_NOT_READY });
     console.error('Partner customer insert failed:', created.error?.message);
@@ -242,6 +243,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     .single();
   if (queued.error || !queued.data) {
     // Nothing half-added: without its audit the customer goes too, so the partner can simply try again.
+    await claim.release();
     await db.from('groundswell_customers').delete().eq('id', customer.id);
     const reason =
       missingColumn(queued.error?.message) && (audit.brand_logo_url || audit.brand_color)

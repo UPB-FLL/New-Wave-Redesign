@@ -2,6 +2,33 @@
 
 ## Recent Changes
 
+### Groundswell: a partner's daily run limit, kept in the database, set by staff (2027-01-01)
+
+What was left of PR #129 (October: "partners run audits themselves"). Main
+already lets partners start runs, a phase at a time, from the customer
+workspace, so #129's own route, run panel and `start_audit` are gone; its
+spending cap is what main lacked. Main's 20 a day was counted in a server
+instance's memory: it started over with every instance and was the same for
+everyone.
+
+- **Limit** (`api/_lib/groundswell/runLimit.ts`, `claimPartnerRun`): one count
+  for adding a customer, queueing an audit and starting a phase, over any 24
+  hours. Claimed right before queueing and released when nothing was queued.
+  Phases the engine queues by itself and runs staff start do not count. A
+  count that cannot be read starts nothing (503). The refusal says when the
+  next run frees up.
+- **Number**: `DEFAULT_DAILY_RUNS` (20, as before; #129 proposed 3) unless
+  `groundswell_partners.daily_run_limit` says otherwise (0 to 50; 0 stops new
+  runs). Staff set it per partner at `/groundswell/admin/partners` ("Runs a
+  day"; PATCH `action: 'limits'`).
+- **Migration** `20270101120000`: the column, `groundswell_partner_runs` (RLS
+  on, no policies) and `claim_partner_run` (one partner at a time, service role
+  only). Additive: until it is applied the in-memory 20 stays and saving a limit
+  answers 503. Run on a local Postgres 16: ten claims at once against a limit
+  of 3 grant three.
+- **Tests**: `groundswell-run-limit.test.ts`, the limit case in
+  `GroundswellAdmin.test.tsx`. `fakeSupabase` takes `functions` for `rpc`.
+
 ### The rest of the pages: the picture, the strip, one phone bar for every selling page (2027-01-01)
 
 Owner's word on the service-page rework below: "merge then continue". The

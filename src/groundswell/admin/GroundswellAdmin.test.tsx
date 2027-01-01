@@ -8,6 +8,7 @@ const lib = vi.hoisted(() => ({
   listPartners: vi.fn(),
   invitePartner: vi.fn(),
   updatePartner: vi.fn(),
+  setPartnerLimit: vi.fn(),
   listStaffCustomers: vi.fn(),
 }));
 
@@ -182,6 +183,30 @@ describe('Groundswell partners', () => {
     );
     expect(await screen.findByRole('status')).toHaveTextContent('Emailed New Co a link to choose a password.');
     expect(screen.getByText(/set-password\?token=t/)).toBeInTheDocument();
+  });
+
+  it('shows each partner’s runs a day and changes them: a number, or blank for the default', async () => {
+    lib.listPartners.mockResolvedValue([partner({ daily_run_limit: 3 }), partner({ id: 'p2', company: 'Tide Co' })]);
+    lib.setPartnerLimit.mockResolvedValue({ partner: partner() });
+    render(<GroundswellPartners />);
+    expect(await screen.findByRole('button', { name: 'Runs a day: 20' })).toBeInTheDocument();
+    const open = screen.getByRole('button', { name: 'Runs a day: 3' });
+    fireEvent.click(open);
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    const field = screen.getByLabelText('Runs a day');
+    expect(field).toHaveValue(3);
+    expect(field).toHaveAccessibleDescription(/Reef Agency can start in any 24 hours.*0 stops new runs/);
+    fireEvent.change(field, { target: { value: '0' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save limit' }));
+    await waitFor(() => expect(lib.setPartnerLimit).toHaveBeenLastCalledWith('p1', 0));
+    await waitFor(() => expect(screen.queryByLabelText('Runs a day')).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Runs a day: 3' }));
+    fireEvent.change(screen.getByLabelText('Runs a day'), { target: { value: '' } });
+    lib.setPartnerLimit.mockRejectedValue(new Error('Run limits need the database update.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Save limit' }));
+    await waitFor(() => expect(lib.setPartnerLimit).toHaveBeenLastCalledWith('p1', null));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Run limits need the database update.');
   });
 
   it('asks before turning an account off', async () => {
