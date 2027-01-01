@@ -2,6 +2,7 @@ import { CheckCircle2, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useContent } from '../../lib/useContent';
 import { CurrentField } from '../brand/CurrentField';
+import { CYBERSECURITY_ACTION } from './cybersecurityServices';
 
 const deliverables = [
   { title: 'Vulnerability Report', description: 'A prioritized view of security gaps' },
@@ -22,7 +23,7 @@ export default function CyberSecurityCTA() {
           <h2 className="nw-display text-3xl leading-[1.15] text-[var(--nw-cloud-white)] sm:text-[2.25rem]">Request a security assessment</h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--nw-mist-gray)] sm:text-lg">Get a comprehensive security posture assessment from certified analysts. We will identify vulnerabilities, prioritize remediation, and outline a useful path forward.</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link to="/contact" className="btn-primary">Schedule an assessment</Link>
+            <Link to="/contact" className="btn-primary">{CYBERSECURITY_ACTION}</Link>
             <a href={`tel:${phone.replace(/\D/g, '')}`} className="btn-ghost-dark"><Phone size={16} aria-hidden="true" />Talk to an engineer</a>
           </div>
           <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--nw-mist-gray)]">

@@ -1,5 +1,8 @@
 import { Eye, Gauge, Key, Lock, Shield, Users, type LucideIcon } from 'lucide-react';
 
+/** The page's one next step: its header, its mid-page strip and its closing band all say this. */
+export const CYBERSECURITY_ACTION = 'Get a security assessment';
+
 /** The six services of the /cybersecurity page, in the order it lists them. Its header's picture names the first three. */
 export const CYBERSECURITY_SERVICES: { icon: LucideIcon; title: string; slug: string; description: string; features: string[] }[] = [
   { icon: Shield, title: 'Network Security', slug: 'network-security', description: 'Multi-layered defense architecture for external and internal infrastructure threats.', features: ['Next-gen firewalls', 'Intrusion prevention', 'Network segmentation', 'DDoS mitigation'] },

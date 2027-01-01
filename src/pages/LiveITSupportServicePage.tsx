@@ -107,7 +107,6 @@ const service: ServiceCategoryPageData = {
   ],
   ctaTitle: 'Need dependable IT support?',
   ctaDescription: 'Talk to the New Wave IT team about support coverage that matches the way your organization works.',
-  ctaLabel: 'Contact support',
 };
 
 // Module-level so the page hands usePageMeta the same value on every render.

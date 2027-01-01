@@ -104,7 +104,6 @@ const page: ServiceCategoryPageData = {
   ],
   ctaTitle: 'Need managed IT services in West Palm Beach?',
   ctaDescription: 'Start with a free IT assessment and a written quote built from the published rates.',
-  ctaLabel: 'Get a free IT assessment',
 };
 
 // The Service and FAQPage nodes: written into the raw HTML at build time and by usePageMeta at runtime.
