@@ -1,0 +1,28 @@
+{
+  "taken": "2026-12-31",
+  "project": "production site_content",
+  "purpose": "Owner, 2026-12-31: \"Enforce that site wide\" (South Florida, not Fort Lauderdale). Migration 20261231130000 rewrites these three rows; supabase/rollbacks/20261231130000_restore_south_florida_rows.sql restores them.",
+  "rows": [
+    {
+      "section": "about",
+      "key": "headline",
+      "value": "Fort Lauderdale's trusted IT partner",
+      "md5": "5c9fa60f84a207eea5b6203147c0fe20",
+      "updated_at": "2026-05-03 22:40:20.914+00"
+    },
+    {
+      "section": "about",
+      "key": "years_label",
+      "value": "IT for Fort Lauderdale\nand South Florida",
+      "md5": "50f1d0b7198b49be2d682a6422bd9245",
+      "updated_at": "2026-05-03 22:40:20.914+00"
+    },
+    {
+      "section": "footer",
+      "key": "tagline",
+      "value": "Fort Lauderdale's trusted IT services partner. Protecting and powering South Florida businesses.",
+      "md5": "632b0f7819003ffba7c56c9dedaac69b",
+      "updated_at": "2026-04-09 15:21:14.537467+00"
+    }
+  ]
+}

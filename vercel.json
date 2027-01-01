@@ -64,7 +64,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://googleads.g.doubleclick.net; media-src 'self' blob: https://videos.pexels.com; frame-src https://td.doubleclick.net https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://googleads.g.doubleclick.net; media-src 'self' blob:; frame-src https://td.doubleclick.net https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     },
@@ -153,6 +153,11 @@
       "source": "/social-engineering/croissance/",
       "destination": "/social-engineering/groundswell",
       "permanent": true
+    },
+    {
+      "source": "/review",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJm5g0rvtBWA0R5GAmemjZwh0",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -201,6 +206,22 @@
       "destination": "/managed-it-services-fort-lauderdale/index.html"
     },
     {
+      "source": "/managed-it-services-miami",
+      "destination": "/managed-it-services-miami/index.html"
+    },
+    {
+      "source": "/it-support-boca-raton",
+      "destination": "/it-support-boca-raton/index.html"
+    },
+    {
+      "source": "/managed-it-services-west-palm-beach",
+      "destination": "/managed-it-services-west-palm-beach/index.html"
+    },
+    {
+      "source": "/managed-it-services-south-florida",
+      "destination": "/managed-it-services-south-florida/index.html"
+    },
+    {
       "source": "/about",
       "destination": "/about/index.html"
     },
@@ -231,6 +252,10 @@
     {
       "source": "/service-category/cybersecurity",
       "destination": "/service-category/cybersecurity/index.html"
+    },
+    {
+      "source": "/service-category/cybersecurity/seawall",
+      "destination": "/service-category/cybersecurity/seawall/index.html"
     },
     {
       "source": "/service-category/live-it-support",
@@ -279,6 +304,50 @@
     {
       "source": "/cookie-policy",
       "destination": "/cookie-policy/index.html"
+    },
+    {
+      "source": "/legal",
+      "destination": "/legal/index.html"
+    },
+    {
+      "source": "/legal/master-services-agreement",
+      "destination": "/legal/master-services-agreement/index.html"
+    },
+    {
+      "source": "/legal/managed-it-services-attachment",
+      "destination": "/legal/managed-it-services-attachment/index.html"
+    },
+    {
+      "source": "/legal/cybersecurity-services-attachment",
+      "destination": "/legal/cybersecurity-services-attachment/index.html"
+    },
+    {
+      "source": "/legal/cloud-services-attachment",
+      "destination": "/legal/cloud-services-attachment/index.html"
+    },
+    {
+      "source": "/legal/project-services-attachment",
+      "destination": "/legal/project-services-attachment/index.html"
+    },
+    {
+      "source": "/legal/marketing-services-attachment",
+      "destination": "/legal/marketing-services-attachment/index.html"
+    },
+    {
+      "source": "/legal/schedule-of-services",
+      "destination": "/legal/schedule-of-services/index.html"
+    },
+    {
+      "source": "/legal/data-processing-agreement",
+      "destination": "/legal/data-processing-agreement/index.html"
+    },
+    {
+      "source": "/legal/service-level-objectives",
+      "destination": "/legal/service-level-objectives/index.html"
+    },
+    {
+      "source": "/legal/schedule-of-third-party-services",
+      "destination": "/legal/schedule-of-third-party-services/index.html"
     },
     {
       "source": "/l/cybersecurity-guide",

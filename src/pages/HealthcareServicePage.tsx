@@ -49,7 +49,7 @@ export default function HealthcareServicePage() {
       provider: { '@id': 'https://www.newwaveitfl.com/#business' },
       name: 'Healthcare IT Services',
       description: 'HIPAA-compliant IT services for medical practices in South Florida including EHR integration, patient data security, and 24/7 monitoring.',
-      areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+      areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
       serviceType: 'Healthcare IT',
       url: 'https://www.newwaveitfl.com/service-category/healthcare',
     },

@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckList } from '../components/brand/CheckList';
 import { CtaBand } from '../components/brand/CtaBand';
@@ -40,8 +39,8 @@ export default function ServiceDetailPage() {
 
   usePageMeta({
     noindex: !service && contentLoaded,
-    title: service ? `${service.name} in Fort Lauderdale` : 'IT Services',
-    description: service?.description ? `${service.description} Serving Fort Lauderdale and South Florida businesses 24/7.` : undefined,
+    title: service ? `${service.name} in South Florida` : 'IT Services',
+    description: service?.description ? `${service.description} Serving South Florida businesses 24/7.` : undefined,
     canonical: `https://www.newwaveitfl.com/service/${slug ?? ''}`,
     jsonLd: service
       ? {
@@ -50,7 +49,7 @@ export default function ServiceDetailPage() {
           provider: { '@id': 'https://www.newwaveitfl.com/#business' },
           name: service.name,
           description: service.description,
-          areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+          areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
           url: `https://www.newwaveitfl.com/service/${slug ?? ''}`,
         }
       : undefined,
@@ -63,7 +62,7 @@ export default function ServiceDetailPage() {
         <PageHeader
           title="Service not found"
           description="This service detail page is not available."
-          actions={<Link to="/services" className="btn-primary">Back to services <ArrowRight size={14} /></Link>}
+          actions={<Link to="/services" className="btn-primary">Back to services</Link>}
         />
         <Footer />
       </div>
@@ -79,7 +78,7 @@ export default function ServiceDetailPage() {
         description={service.description}
         actions={
           <>
-            <Link to="/contact" className="btn-primary">Request an assessment <ArrowRight size={14} /></Link>
+            <Link to="/contact" className="btn-primary">Request an assessment</Link>
             <Link to="/pricing" className="btn-ghost-dark">See pricing</Link>
           </>
         }

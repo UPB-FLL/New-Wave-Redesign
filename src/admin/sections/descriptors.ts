@@ -31,9 +31,8 @@ export const HERO: SectionDescriptor = {
     {
       anchor: 'hero', id: 'headline',
       title: 'Headline',
-      description: 'Badge, headline, and the text under it',
+      description: 'Headline and the text under it',
       fields: [
-        text('badge', 'Badge text', 'Small label above the main headline'),
         text('headline_part1', 'Headline part 1', 'First part of the main headline'),
         text('headline_accent', 'Headline accent 1 (teal)', 'Word that gets the teal gradient'),
         text('headline_part2', 'Headline part 2', 'Second part of the headline'),
@@ -68,35 +67,6 @@ export const HERO: SectionDescriptor = {
         key: 'feature_cards', label: 'Feature cards', kind: 'list', itemLabel: 'card', titleKey: 'title', subtitleKey: 'desc',
         fields: [text('title', 'Title'), textarea('desc', 'Description')],
         newItem: { title: '', desc: '' },
-      }],
-    },
-  ],
-};
-
-const TRUST_ICONS: SelectOption[] = ['Shield', 'Award', 'Star', 'Users', 'TrendingUp', 'CheckCircle', 'Lock', 'Cloud', 'Server', 'Zap', 'Globe', 'Briefcase']
-  .map((v) => ({ value: v, label: v.replace(/([a-z])([A-Z])/g, '$1 $2') }));
-
-export const TRUSTBAR: SectionDescriptor = {
-  section: 'trustbar',
-  title: 'Trust bar',
-  description: 'Partnerships shown below the hero. Only documented partners (Huntress, Microsoft, Cisco).',
-  url: '/',
-  blocks: [
-    { anchor: 'trust-bar', id: 'heading', title: 'Heading', fields: [text('heading', 'Heading text', 'e.g. Trusted by businesses across South Florida')] },
-    {
-      anchor: 'trust-bar', id: 'items',
-      title: 'Trust items',
-      fields: [{
-        key: 'items', label: 'Trust items', kind: 'list', itemLabel: 'item', titleKey: 'label', subtitleKey: 'sub',
-        fields: [select('icon', 'Icon', TRUST_ICONS), text('label', 'Label', 'e.g. Huntress Partner'), text('sub', 'Subtitle', 'e.g. Managed threat detection')],
-        newItem: { icon: 'Shield', label: '', sub: '' },
-        defaults: [
-          { icon: 'Shield', label: 'Huntress Partner', sub: 'Managed threat detection' },
-          { icon: 'Award', label: 'Microsoft Partner', sub: 'Microsoft 365 and Azure' },
-          { icon: 'Users', label: 'Cisco Partner', sub: 'Network solutions' },
-          { icon: 'Star', label: 'Flat-Rate Pricing', sub: 'Published per-device rates' },
-          { icon: 'Briefcase', label: 'Local Team', sub: 'Fort Lauderdale based' },
-        ],
       }],
     },
   ],
@@ -416,5 +386,5 @@ export const THREATS_DETAIL: SectionDescriptor = {
 
 /** Every descriptor, keyed by section. */
 export const SECTIONS: Record<string, SectionDescriptor> = Object.fromEntries(
-  [HERO, TRUSTBAR, SERVICES, WHYUS, ABOUT, CONTACT, FOOTER, PRICING, STATUS, SERVICES_CATEGORIES, SERVICES_DETAIL, THREATS_DETAIL].map((d) => [d.section, d]),
+  [HERO, SERVICES, WHYUS, ABOUT, CONTACT, FOOTER, PRICING, STATUS, SERVICES_CATEGORIES, SERVICES_DETAIL, THREATS_DETAIL].map((d) => [d.section, d]),
 );

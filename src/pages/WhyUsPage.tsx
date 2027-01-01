@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import WhyUs, { WHYUS_DEFAULT_CTA, WHYUS_DEFAULT_DESCRIPTION, WHYUS_DEFAULT_TITLE } from '../components/WhyUs';
@@ -23,7 +22,6 @@ export default function WhyUsPage() {
         actions={
           <Link to="/contact" className="btn-primary">
             {content.cta_label || WHYUS_DEFAULT_CTA}
-            <ArrowRight size={17} aria-hidden="true" />
           </Link>
         }
       />

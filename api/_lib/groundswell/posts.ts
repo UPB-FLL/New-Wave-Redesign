@@ -307,6 +307,6 @@ export async function runPosts(ctx: StepContext, fetchImpl: typeof fetch = fetch
     ai,
     export: { path: row.path, name },
     dropped,
-    note: `${posts.filter((p) => p.image?.origin === 'own').length} of ${posts.length} posts use the business’s own photos.${madeBy}${!enabled ? ' AI images are switched off (GROUNDSWELL_AI_IMAGES=off).' : ''}`,
+    note: `${posts.filter((p) => p.image?.origin === 'own').length} of ${posts.length} posts use the business’s own photos.${madeBy}${!enabled ? ' AI images are switched off.' : ''}`,
   };
 }

@@ -44,7 +44,7 @@ const SERVICE_JSON_LD = {
   provider: { '@id': 'https://www.newwaveitfl.com/#business' },
   name: 'Cellular DAS & Public Safety Communications',
   description: 'Distributed antenna system design and installation, FirstNet integration, and in-building coverage for public safety agencies, emergency responders, and large venues.',
-  areaServed: { '@type': 'City', name: 'Fort Lauderdale' },
+  areaServed: { '@type': 'AdministrativeArea', name: 'South Florida' },
   serviceType: 'Cellular DAS & Public Safety Communications',
   url: 'https://www.newwaveitfl.com/service-category/cellular-das-and-public-safety',
 };

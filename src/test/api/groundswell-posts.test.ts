@@ -194,6 +194,8 @@ describe('the posts step', () => {
     const csv = new TextDecoder().decode(unzip(store.current!.objects[ASSETS_BUCKET].get(out.export!.path)!).get('posts.csv'));
     expect(csv.split(/\r?\n/)[0]).toBe('Post,Day,Platform,Format,Topic,Hook,Caption,Call to action,Hashtags,Image file,Image source,AI-generated,Note');
     expect(out.note).toContain('AI images are switched off');
+    // A partner reads the note: it names no setting.
+    expect(out.note).not.toMatch(/GROUNDSWELL_/);
   });
 });
 

@@ -117,6 +117,17 @@ describe('runModel', () => {
     expect(out.removed_sentences).toEqual(['Shops like this get 63% more calls.']);
   });
 
+  it('asks for the business’s own average sale and close rate from the notes before a category’s', async () => {
+    openai.chatJson.mockResolvedValueOnce(sampleModelJson);
+    const notes = 'Average sale about $1,800 (board and train is most of it); closes about half of the inquiries.';
+    await runModel({ ...ctx(), audit: { ...sampleAudit, notes } });
+    const [system, user] = openai.chatJson.mock.calls[0] as [string, string];
+    expect(system).toContain('Prices, an average sale or a close rate they give are the business\'s own figures: the estimates use them, never a category average in their place.');
+    expect(system).toMatch(/"ticket": \[low, typical, high\] the business's average job or order value in USD: from its own figures when business\.notes/);
+    expect(system).toMatch(/"close": \[low, typical, high\] share of leads that become paying jobs \(0-1\): from business\.notes when they give a close rate/);
+    expect(JSON.parse(user.slice(user.indexOf('{'))).business.notes).toBe(notes);
+  });
+
   it('refuses to write about a business with no data', async () => {
     await expect(runModel({ ...ctx(), outputs: {} })).rejects.toBeInstanceOf(PermanentStepError);
     expect(openai.chatJson).not.toHaveBeenCalled();
@@ -196,6 +207,20 @@ describe('evidence completeness', () => {
     expect(coverage.find(s => s.key === 'maps')?.status).toBe('not_found');
     expect(coverage.find(s => s.key === 'search')?.status).toBe('unavailable');
     expect(coverage.find(s => s.key === 'instagram')?.status).toBe('not_checked');
+  });
+
+  it('treats a link-in-bio page as no website to check, not as a failed read, so it never holds the audit', () => {
+    const outputs = sampleOutputs();
+    const site = outputs.site as { business: Record<string, unknown> };
+    site.business = { ...site.business, url: 'https://linktr.ee/harbor', final_url: 'https://linktr.ee/harbor', link_page: true, error: 'The address is a link-in-bio page, not a website of its own.' };
+    outputs.search = { business: null, competitors: [], source: 'Ahrefs', fetched_at: '2026-10-30', serp: { queries: [], note: '' } };
+    const facts = buildFacts({ ...sampleAudit, website: 'https://linktr.ee/harbor' }, outputs);
+    const coverage = evidenceCoverage(facts);
+    expect(coverage.find(s => s.key === 'website')).toMatchObject({ status: 'not_found', scope: expect.stringContaining('link-in-bio page') });
+    expect(coverage.find(s => s.key === 'ad_tags')?.status).toBe('not_found');
+    const problems = criticalEvidenceProblems(facts, ['maps', 'search', 'keywords', 'social', 'ads_library']);
+    expect(problems.join(' ')).not.toMatch(/could not be read successfully/);
+    expect(problems.join(' ')).not.toMatch(/search visibility/);
   });
 
   it('preserves successfully read Ahrefs metrics when a different search endpoint fails', () => {

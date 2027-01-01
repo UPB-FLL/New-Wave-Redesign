@@ -38,7 +38,7 @@ beforeEach(() => {
   contentManager.discardChanges();
   db.rows.length = 0;
   db.rows.push(
-    { section: 'hero', key: 'badge', value: 'Fort Lauderdale IT', updated_at: at },
+    { section: 'hero', key: 'headline_part1', value: 'When technology', updated_at: at },
     { section: 'hero', key: 'phone', value: '+15615641846', updated_at: at },
     { section: 'hero', key: 'feature_cards', value: JSON.stringify([{ title: 'Fast help', desc: 'Real people' }, { title: 'Flat rate', desc: 'No surprises' }]), updated_at: at },
   );
@@ -58,16 +58,16 @@ describe('SectionPage', () => {
     fireEvent.click(cards);
     expect(cards).toHaveAttribute('aria-expanded', 'true');
     expect(headline).toHaveAttribute('aria-expanded', 'false');
-    expect(within(headline).getByText('Fort Lauderdale IT')).toBeInTheDocument();
+    expect(within(headline).getByText('When technology')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /View on site/ })).toHaveAttribute('href', '/?preview=1');
     expect(screen.getByRole('link', { name: 'View Feature cards on the site' })).toHaveAttribute('href', '/?preview=1#hero');
   });
 
   it('writes an edit to the content manager and marks the block', async () => {
     renderAt('/admin/hero', 'hero');
-    const badge = await screen.findByLabelText('Badge text');
-    fireEvent.change(badge, { target: { value: 'South Florida IT' } });
-    expect(contentManager.getState().pendingChanges.hero).toEqual({ badge: 'South Florida IT' });
+    const headlinePart = await screen.findByLabelText('Headline part 1');
+    fireEvent.change(headlinePart, { target: { value: 'When IT' } });
+    expect(contentManager.getState().pendingChanges.hero).toEqual({ headline_part1: 'When IT' });
     expect(within(screen.getByRole('button', { name: /^Headline/ })).getByLabelText('unsaved changes')).toBeInTheDocument();
   });
 
@@ -100,23 +100,25 @@ describe('SectionPage', () => {
   });
 
   it('shows a stored list it cannot read instead of resetting it', async () => {
-    db.rows.push({ section: 'trustbar', key: 'items', value: '{not a list', updated_at: at });
-    renderAt('/admin/trustbar', 'trustbar');
-    fireEvent.click(await screen.findByRole('button', { name: /^Trust items/ }));
+    db.rows.push({ section: 'services-categories', key: 'services_list', value: '{not a list', updated_at: at });
+    renderAt('/admin/service-categories', 'services-categories');
+    // The section's one block opens on load.
+    expect(await screen.findByRole('button', { name: /^Categories/ })).toHaveAttribute('aria-expanded', 'true');
     const alert = screen.getByRole('alert');
     expect(alert).toHaveTextContent(/could not be read/);
     expect(alert).toHaveTextContent('{not a list');
     expect(contentManager.getPendingChangesCount()).toBe(0);
     fireEvent.click(within(alert).getByRole('button', { name: /Replace it with an empty list/ }));
-    expect(contentManager.getState().pendingChanges.trustbar).toEqual({ items: '[]' });
-    expect(screen.getByRole('button', { name: /Start from the site's defaults \(5\)/ })).toBeInTheDocument();
+    expect(contentManager.getState().pendingChanges['services-categories']).toEqual({ services_list: '[]' });
+    expect(screen.getByRole('button', { name: /Start from the site's defaults \(6\)/ })).toBeInTheDocument();
   });
 
   it('offers the site defaults for an empty list', async () => {
-    renderAt('/admin/trustbar', 'trustbar');
-    fireEvent.click(await screen.findByRole('button', { name: /^Trust items/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Start from the site's defaults \(5\)/ }));
-    expect(JSON.parse(contentManager.getState().pendingChanges.trustbar?.items as string)).toHaveLength(5);
-    expect(within(screen.getByRole('list', { name: 'Trust items' })).getByText('Huntress Partner')).toBeInTheDocument();
+    renderAt('/admin/service-categories', 'services-categories');
+    // The section's one block opens on load.
+    expect(await screen.findByRole('button', { name: /^Categories/ })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /Start from the site's defaults \(6\)/ }));
+    expect(JSON.parse(contentManager.getState().pendingChanges['services-categories']?.services_list as string)).toHaveLength(6);
+    expect(within(screen.getByRole('list', { name: 'Categories' })).getByText('Cybersecurity')).toBeInTheDocument();
   });
 });

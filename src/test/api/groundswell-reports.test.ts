@@ -87,6 +87,22 @@ describe('report HTML', () => {
     for (const id of SLIDE_IDS) expect(html).toContain(`id="${id}"`);
   });
 
+  it('on each area slide, the first item of each column and the first fix outlast the others when the slide overflows', () => {
+    // render.ts removes bare data-trim items first; "1" and "2" survive longer, so a trimmed slide
+    // never shows "Holding you back" or "Recommended action" with nothing under it (APK9's deck, 2026-10-31).
+    const html = buildDeckHtml(data, { audit: AUDIT });
+    const slide = html.slice(html.indexOf('id="google"'), html.indexOf('id="social"'));
+    const lists = [...slide.matchAll(/<h3>([^<]+)<\/h3><ul>(.*?)<\/ul>/g)].map((m) => ({
+      title: m[1],
+      keeps: [...m[2].matchAll(/<li( data-trim(?:="(\d)")?)>/g)].map((li) => li[2] ?? '0'),
+    }));
+    expect(lists.map((l) => l.title)).toEqual(['Working in your favor', 'Holding you back', 'Recommended action']);
+    for (const { title, keeps } of lists) {
+      expect(keeps[0], title).toBe(title === 'Recommended action' ? '2' : '1');
+      expect(keeps.slice(1).every((k) => k === '0'), title).toBe(true);
+    }
+  });
+
   it('the summary links only the slides, the audit and the folder', () => {
     const html = buildSummaryHtml(data, { deck: DECK, audit: AUDIT, folder: FOLDER });
     expect(new Set(hrefs(html))).toEqual(new Set([DECK, AUDIT, FOLDER]));
@@ -124,6 +140,16 @@ describe('report HTML with the ad plan', () => {
   const data = sampleReportDataWithPlan();
   const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
+  it('names the competitors on record advertising, and why a losing row is tested rather than skipped', () => {
+    const html = text(buildAuditHtml(data));
+    expect(html).toContain('Competitors advertising');
+    expect(html).toContain('Google Search: Bayside Garage (on record in the public ad libraries or Ahrefs paid pages; spend is not public).');
+    expect(html).toContain('Bayside Garage is on record advertising on Google Search: a small test with a stop-loss');
+    // Without a rival on record there is no such section.
+    const alone = { ...data, adplan: { ...data.adplan!, plan: { ...data.adplan!.plan, rival_ads: {} } } };
+    expect(text(buildAuditHtml(alone))).not.toContain('Competitors advertising');
+  });
+
   it('the full audit replaces the single search-ad return with the ranking and the ad plan', () => {
     const html = text(buildAuditHtml(data));
     expect(html).toContain('What pays back first');
@@ -131,12 +157,26 @@ describe('report HTML with the ad plan', () => {
     expect(html).toContain('11 · Sources');
     expect(html).not.toContain('What search ads could return');
     expect(html).toContain('Brake repair: Meta (Facebook and Instagram) ads');
-    expect(html).toContain('No published figure measures what this kind of change returns');
+    // A change with no published figure is listed for review, not ranked.
+    expect(html).toContain('its return was not modeled (no published figure measures what this kind of change returns)');
     expect(html).toContain('Ad spend is not public');
     expect(html).toContain('12-month net with the plan, medium case');
     // The ad plan's net leaves team time out; the ranking counts it. Both say so.
     expect(html).toContain('12-month net before team time, low to high');
     expect(html).toContain('12-month net after team time, low to high');
+  });
+
+  it('says beside each modeled row the average sale at which it breaks even, and the one the plan used', () => {
+    const html = text(buildAuditHtml(data));
+    const modeled = data.adplan!.plan.rows.filter((r) => r.roi_tier !== 'not modeled');
+    expect(modeled.length).toBeGreaterThan(0);
+    for (const r of modeled) {
+      const used = data.adplan!.angles.find((a) => a.id === r.angle_id)!.value!.per_customer[1];
+      expect(html).toContain(`Breaks even at an average sale of ${money(r.break_even_sale)}; this plan uses ${money(used)}.`);
+    }
+    // A plan stored before the figure existed prints its rows as before.
+    const older = { ...data, adplan: { ...data.adplan!, plan: { ...data.adplan!.plan, rows: data.adplan!.plan.rows.map((r) => { const stored = { ...r }; delete stored.break_even_sale; return stored; }) } } };
+    expect(text(buildAuditHtml(older))).not.toContain('Breaks even at an average sale');
   });
 
   it('without the plan (an older audit, or a skipped step) the reports keep the search-ad model', () => {
@@ -158,7 +198,74 @@ describe('report HTML with the ad plan', () => {
     const none = { ...data.adplan!, comparison: { ...data.adplan!.comparison, included: [] } };
     const html = text(buildAuditHtml({ ...data, adplan: none }));
     expect(html).not.toContain('Base case, 12-month net from search ads');
-    expect(html).toContain('No change pays back in the medium case');
+    expect(html).not.toContain('What search ads could return');
+  });
+
+  // Baraguz's deck (run 6be4c87e, 2026-11-17): slide 10 ranked one change at -$150 and two "Not modeled",
+  // over "No change pays back…", and every ad row was a skip. Owner: omit what returns nothing, and mark it on the audit.
+  describe('what the data printed nothing for is left out and marked for review (Baraguz, 2026-11-17)', () => {
+    const p = data.adplan!;
+    const unmodeled = p.ranked.filter((c) => !c.scenarios);
+    const nothing = {
+      ...data,
+      adplan: {
+        ...p,
+        comparison: { ...p.comparison, included: [] },
+        plan: { ...p.plan, rows: p.plan.rows.map((r) => ({ ...r, recommendation: 'skip' as const })) },
+      },
+    };
+    const slideNumbers = (html: string) => [...html.matchAll(/<div class="kicker">Slide (\d+)<\/div>/g)].map((x) => Number(x[1]));
+
+    it('the fixture carries a change with no modeled return', () => {
+      expect(unmodeled.length).toBeGreaterThan(0);
+      expect(p.comparison.included.length).toBeGreaterThan(0);
+    });
+
+    it('a change with no modeled return is no row of the ranking, on the audit or the slide, and is listed for review', () => {
+      const audit = buildAuditHtml(data);
+      const ranked = audit.slice(audit.indexOf('<table class="ranked">'), audit.indexOf('</table>', audit.indexOf('<table class="ranked">')));
+      const roi = buildDeckHtml(data, { audit: AUDIT }).split('id="roi"')[1].split('</section>')[0];
+      for (const c of unmodeled) {
+        expect(ranked).not.toContain(c.title);
+        expect(roi).not.toContain(c.title);
+      }
+      expect(roi).not.toContain('Not modeled');
+      const all = text(audit);
+      const review = all.slice(all.lastIndexOf('For review later'));
+      for (const c of unmodeled) expect(review).toContain(`${c.title}: its return was not modeled`);
+      // What pays back still prints.
+      expect(text(audit)).toContain('What pays back first');
+    });
+
+    it('with nothing paying back and no row worth running: no ranking, no ad plan slide, the slides numbered without gaps, the audit marks both', () => {
+      const deck = buildDeckHtml(nothing, { audit: AUDIT });
+      expect(deck).not.toContain('id="roi"');
+      expect(deck).not.toContain(`id="${AD_PLAN_SLIDE_ID}"`);
+      expect(text(deck)).not.toContain('What pays back first');
+      const n = slideNumbers(deck);
+      expect(n).toEqual(n.map((_, i) => i + 2));
+
+      const audit = text(buildAuditHtml(nothing));
+      const body = audit.slice(0, audit.lastIndexOf('For review later'));
+      const review = audit.slice(audit.lastIndexOf('For review later'));
+      expect(body).not.toContain('What pays back first');
+      expect(audit).not.toContain('The return we modeled');
+      expect(audit).not.toContain('No change pays back in the medium case');
+      // The ad plan's own section keeps every row and its reason.
+      expect(body).toContain('The ad plan');
+      expect(review).toContain('What pays back first: no change pays back in the medium case on the data read this time');
+      expect(review).toContain('The ad plan: no row is worth funding or testing');
+
+      const summary = text(buildSummaryHtml(nothing, { deck: DECK, audit: AUDIT, folder: FOLDER }));
+      expect(summary).not.toContain('What pays back first');
+      expect(summary).not.toContain('No change pays back');
+    });
+
+    it('a plan where something pays back keeps its slides numbered as before', () => {
+      const n = slideNumbers(buildDeckHtml(data, { audit: AUDIT }));
+      expect(n).toEqual(n.map((_, i) => i + 2));
+      expect(n).toContain(11);
+    });
   });
 
   it('the summary shows the three highest-returning changes', () => {

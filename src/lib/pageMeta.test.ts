@@ -57,3 +57,17 @@ describe('DEFAULT_KEYWORDS', () => {
     expect(doc.head.querySelector('meta[name="keywords"]')?.getAttribute('content')).toBe(DEFAULT_KEYWORDS);
   });
 });
+
+describe('DEFAULT_DESCRIPTION', () => {
+  // Owner, 2026-12-23: "remove fort lauderdale from the search description too".
+  it('is the shell\'s description, og:description and twitter:description, and names no city', () => {
+    const shell = readFileSync(path.resolve(__dirname, '../../index.html'), 'utf8');
+    const doc = new DOMParser().parseFromString(shell, 'text/html');
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      expect(doc.head.querySelector(selector)?.getAttribute('content'), selector).toBe(DEFAULT_DESCRIPTION);
+    }
+    expect(DEFAULT_DESCRIPTION).not.toMatch(/Fort Lauderdale/i);
+    expect(DEFAULT_DESCRIPTION).toContain('Broward, Miami-Dade and Palm Beach counties');
+    expect(DEFAULT_DESCRIPTION.length).toBeLessThanOrEqual(160);
+  });
+});

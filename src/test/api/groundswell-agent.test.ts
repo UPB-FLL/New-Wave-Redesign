@@ -26,11 +26,13 @@ import { COLLECTORS, collectAll, errorKey, headwayCollector, runsCollector } fro
 import { allowedResolvers, checkProposal, priorAdvice, proposeAll, ruleProposal } from '../../../api/_lib/groundswell/agent/propose';
 import type { Consultation } from '../../../api/_lib/groundswell/agent/consult';
 import { approvalUrl, buildReport, decisionPage } from '../../../api/_lib/groundswell/agent/report';
-import { checkLearnings, normalizeUrl, researchTopics, topicsFromEnv, DEFAULT_TOPICS } from '../../../api/_lib/groundswell/agent/research';
+import { checkLearnings, normalizeUrl, researchOrder, researchTopics, sameStory, titleWords, topicsFromEnv, DEFAULT_TOPICS } from '../../../api/_lib/groundswell/agent/research';
+import { sourceKind, withSource } from '../../../api/_lib/groundswell/agent/learningSources';
 import { parseJsonObject } from '../../../api/_lib/groundswell/agent/consult';
 import { RESOLVERS, applicableResolvers, resolverByKey } from '../../../api/_lib/groundswell/agent/resolvers';
+import { unverifiedCompetitors } from '../../../api/_lib/groundswell/agent/collectors';
 import { foldObservations, issueForToken, readConsultations, readIssues, readLearnings, readLessons, summarizeLessons } from '../../../api/_lib/groundswell/agent/store';
-import type { CollectResult, Db, IssueRow, Observation } from '../../../api/_lib/groundswell/agent/types';
+import type { CollectResult, Db, IssueRow, LearningRow, Observation } from '../../../api/_lib/groundswell/agent/types';
 import type { ApiRequest, ApiResponse } from '../../../api/_lib/http';
 
 const fake = () => db.current!.client as unknown as Db;
@@ -463,13 +465,13 @@ describe('research', () => {
     expect(normalizeUrl('ftp://example.test')).toBeNull();
     expect(normalizeUrl('not a url')).toBeNull();
     const known = [{ url: 'https://example.test/blog/instagram-originals', title: 'Instagram now ranks original content above reposts' }];
-    const { kept, dropped } = checkLearnings({ learnings: [learning(), learning({ title: 'TikTok adds a search ads beta', url: 'https://example.test/tiktok-search-ads', published: 'last week', confidence: 'certain' }), learning({ title: 'No link', url: '' }), learning({ title: '', url: 'https://example.test/x' }), learning({ title: 'Same link, new title', url: 'https://example.test/tiktok-search-ads' })] }, 'social-media-marketing', known);
+    const { kept, dropped } = checkLearnings({ learnings: [learning(), learning({ title: 'TikTok adds a search ads beta', url: 'https://example.test/tiktok-search-ads', published: '2026-10-26', confidence: 'certain' }), learning({ title: 'No link', url: '' }), learning({ title: '', url: 'https://example.test/x' }), learning({ title: 'Same link, new title', url: 'https://example.test/tiktok-search-ads' })] }, 'social-media-marketing', known);
     expect(kept).toHaveLength(1);
-    expect(kept[0]).toMatchObject({ topic: 'social-media-marketing', title: 'TikTok adds a search ads beta', url: 'https://example.test/tiktok-search-ads', published_at: null, confidence: 'low', source: 'example.test' });
+    expect(kept[0]).toMatchObject({ topic: 'social-media-marketing', title: 'TikTok adds a search ads beta', url: 'https://example.test/tiktok-search-ads', published_at: '2026-10-26', confidence: 'low', source: 'example.test' });
     expect(dropped).toEqual(['Instagram now ranks original content above reposts: already known.', 'No link: no usable source link.', '(no title): no title or summary.', 'Same link, new title: already known.']);
   });
 
-  it('holds a learning to the date window, and an undated one to a page rather than a homepage', () => {
+  it('holds a learning to the date window and drops one without a date', () => {
     const since = '2026-10-20';
     const { kept, dropped } = checkLearnings({ learnings: [
       learning({ title: 'A paper from March', url: 'https://arxiv.org/abs/2603.16138', published: '2026-03-17' }),
@@ -477,17 +479,22 @@ describe('research', () => {
       learning({ title: 'A vendor homepage', url: 'https://www.indivisionai.com', published: null }),
       learning({ title: 'A dated article inside the window', url: 'https://example.test/news/super-burst', published: '2026-10-21' }),
       learning({ title: 'Two days of slack', url: 'https://example.test/news/slack', published: '2026-10-18' }),
-      learning({ title: 'An undated page', url: 'https://example.test/blog/undated', published: null }),
+      learning({ title: 'An undated event page', url: 'https://example.test/events/c3', published: null }),
+      learning({ title: 'A date in words', url: 'https://example.test/news/words', published: 'last week' }),
     ] }, 'social-media-marketing', [], { since });
-    expect(kept.map((k) => k.title)).toEqual(['A dated article inside the window', 'Two days of slack', 'An undated page']);
-    expect(dropped).toEqual(['A paper from March: published 2026-03-17, before 2026-10-20.', 'A ban from the 8th: published 2026-10-08, before 2026-10-20.', 'A vendor homepage: a homepage, not an article.']);
-    // Without a window, dates are not judged; the homepage rule still holds.
+    expect(kept.map((k) => k.title)).toEqual(['A dated article inside the window', 'Two days of slack']);
+    expect(dropped).toEqual(['A paper from March: published 2026-03-17, before 2026-10-20.', 'A ban from the 8th: published 2026-10-08, before 2026-10-20.', 'A vendor homepage: no publication date.', 'An undated event page: no publication date.', 'A date in words: no publication date.']);
+    // Without a window, dates are not judged against anything, but one is still required.
     expect(checkLearnings({ learnings: [learning({ title: 'A paper from March', url: 'https://arxiv.org/abs/2603.16138', published: '2026-03-17' })] }, 't', []).kept).toHaveLength(1);
-    expect(checkLearnings({ learnings: [learning({ title: 'Trailing slash homepage', url: 'https://example.test/', published: null })] }, 't', []).dropped).toEqual(['Trailing slash homepage: a homepage, not an article.']);
+    expect(checkLearnings({ learnings: [learning({ title: 'Undated', url: 'https://example.test/blog/undated', published: null })] }, 't', []).dropped).toEqual(['Undated: no publication date.']);
   });
 
-  it('the topics come from the environment, or the two defaults', () => {
-    expect(topicsFromEnv('').map((t) => t.key)).toEqual(['ai-agent-marketing', 'social-media-marketing']);
+  it('the topics come from the environment, or the six defaults', () => {
+    expect(topicsFromEnv('').map((t) => t.key)).toEqual(['ai-agent-marketing', 'social-media-marketing', 'marketing', 'seo', 'metadata', 'social-engineering']);
+    // The division's field, never security testing (the name is a brand).
+    const division = DEFAULT_TOPICS.find((t) => t.key === 'social-engineering')!;
+    expect(division.brief).toMatch(/brand development, website design/);
+    expect(division.brief).toContain('not security testing, so do not research phishing or security');
     expect(topicsFromEnv('Local SEO = what changed in Google Business Profile; email=newsletter tools').map((t) => [t.key, t.label])).toEqual([['local-seo', 'Local seo'], ['email', 'Email']]);
     expect(DEFAULT_TOPICS.every((t) => t.brief.length > 100)).toBe(true);
   });
@@ -497,7 +504,8 @@ describe('research', () => {
       const q = JSON.parse(question);
       return q.topic === 'Social media marketing' ? answered([learning(), learning({ title: 'A second finding', url: 'https://example.test/second' })]) : answered([]);
     });
-    const first = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult });
+    const two = { topics: DEFAULT_TOPICS.slice(0, 2), concurrency: 1 };
+    const first = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult, ...two });
     expect(consult).toHaveBeenCalledTimes(2);
     expect(consult.mock.calls[0][2]).toEqual({ webSearch: { maxUses: 8 } });
     const asked = JSON.parse(consult.mock.calls[1][1]);
@@ -511,7 +519,7 @@ describe('research', () => {
     expect(logs.find((c) => c.question.topic === 'social-media-marketing')).toMatchObject({ usage: { web_searches: 6 }, kept: { 'learning-1': { kept: true }, 'learning-2': { kept: true } } });
 
     // The next pass is told what is known, and the same finding is not kept twice.
-    const second = await researchTopics(fake(), { now: new Date(NOW.getTime() + 4 * 3_600_000), deadline: Infinity, consult });
+    const second = await researchTopics(fake(), { now: new Date(NOW.getTime() + 4 * 3_600_000), deadline: Infinity, consult, ...two });
     const askedAgain = JSON.parse(consult.mock.calls[3][1]);
     expect(askedAgain.already_known.map((k: { title: string }) => k.title)).toEqual(['Instagram now ranks original content above reposts', 'A second finding']);
     expect(second.learned).toEqual([]);
@@ -519,9 +527,41 @@ describe('research', () => {
     expect(await readLearnings(fake())).toHaveLength(2);
   });
 
+  it('researches every default topic, three at a time, least recently researched first; one topic’s failure skips only that topic', async () => {
+    let inFlight = 0;
+    let most = 0;
+    const order: string[] = [];
+    const consult = vi.fn().mockImplementation(async (_system: string, question: string) => {
+      const topic = JSON.parse(question).topic as string;
+      order.push(topic);
+      inFlight += 1;
+      most = Math.max(most, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight -= 1;
+      return answered([]);
+    });
+    const first = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult });
+    expect(consult).toHaveBeenCalledTimes(6);
+    expect(most).toBe(3);
+    expect(order.slice(0, 3)).toEqual(['AI agent marketing', 'Social media marketing', 'Marketing and advertising']);
+    expect(first.skipped).toEqual({});
+
+    // Researched before: the oldest first, the never-researched ahead of all.
+    const asked = (topic: string, at: string) => ({ purpose: 'research' as const, question: { topic }, created_at: at });
+    expect(researchOrder(DEFAULT_TOPICS, [asked('ai-agent-marketing', '2026-10-27T08:00:00Z'), asked('seo', '2026-10-27T04:00:00Z'), asked('metadata', '2026-10-27T08:00:00Z'), asked('marketing', '2026-10-27T04:00:00Z'), asked('social-media-marketing', '2026-10-26T04:00:00Z'), { purpose: 'proposals' as const, question: { topic: 'social-engineering' }, created_at: '2026-10-27T09:00:00Z' }]).map((t) => t.key)).toEqual(['social-engineering', 'social-media-marketing', 'marketing', 'seo', 'ai-agent-marketing', 'metadata']);
+
+    const flaky = vi.fn().mockImplementation(async (_system: string, question: string) => {
+      if (JSON.parse(question).topic === 'SEO and AI search') throw new Error('socket hang up');
+      return answered([]);
+    });
+    const report = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult: flaky });
+    expect(flaky).toHaveBeenCalledTimes(6);
+    expect(report.skipped).toEqual({ seo: 'socket hang up' });
+  });
+
   it('without Claude the research is skipped and says so; a failed ask is logged and skipped too', async () => {
     const skipped = await researchTopics(fake(), { now: NOW, deadline: Infinity });
-    expect(skipped.skipped).toEqual({ 'ai-agent-marketing': 'Neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set, so nothing was researched.', 'social-media-marketing': 'Neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set, so nothing was researched.' });
+    expect(skipped.skipped).toEqual(Object.fromEntries(DEFAULT_TOPICS.map((t) => [t.key, 'Neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is set, so nothing was researched.'])));
     const consult = vi.fn().mockResolvedValue(answered([], { parsed: null, text: '', error: 'Claude declined the question (cyber).' }));
     const failed = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult, topics: [DEFAULT_TOPICS[0]] });
     expect(failed.skipped).toEqual({ 'ai-agent-marketing': 'Claude declined the question (cyber).' });
@@ -540,6 +580,140 @@ describe('research', () => {
     const failing = vi.fn().mockRejectedValue(new Error('OpenAI failed (429): rate limit'));
     const failed = await researchTopics(fake(), { now: NOW, deadline: Infinity, search: failing, topics: [DEFAULT_TOPICS[0]] });
     expect(failed.skipped).toEqual({ 'ai-agent-marketing': 'OpenAI failed (429): rate limit' });
+  });
+
+  it('saves a verdict for every learning the answer held, in its order, and the pass log carries what was dropped', async () => {
+    db.current = fakeSupabase({});
+    const consult = vi.fn().mockImplementation(async (_system: string, question: string) =>
+      JSON.parse(question).topic === 'Social media marketing'
+        ? answered([
+            learning({ title: 'Facebook gives users control of their feed', url: 'https://techcrunch.com/2026/10/25/facebook-feed-controls' }),
+            learning({ title: 'No link here', url: '' }),
+            learning({ title: 'Google launches a small-business hub in Gemini', url: 'https://join.dualincomenetwork.com/new-ai-tools-october-2026' }),
+            learning({ title: 'An old story', url: 'https://www.axios.com/2026/09/01/old-story', published: '2026-09-01' }),
+          ])
+        : answered([])
+    );
+    const report = await runAgentPass(fake(), { now: NOW, deadline: Infinity, collectors: [], send: sender, base: 'https://example.test', to: 'o@example.test', advisor: 'rule', research: { consult } });
+    const dropped = ['No link here: no usable source link.', 'An old story: published 2026-09-01, before 2026-10-20.'];
+    expect(report.research_dropped['social-media-marketing']).toEqual(dropped);
+    // Every other topic answered with nothing, so dropped nothing.
+    expect(Object.values(report.research_dropped).flat()).toEqual(dropped);
+    const log = (await readConsultations(fake())).find((c) => c.question.topic === 'social-media-marketing')!;
+    expect(log.kept).toEqual({
+      'learning-1': { kept: true, resolver: null, reason: null },
+      'learning-2': { kept: false, resolver: null, reason: dropped[0] },
+      'learning-3': { kept: true, resolver: null, reason: 'Google launches a small-business hub in Gemini: kept as an unconfirmed source (join.dualincomenetwork.com), at low confidence.' },
+      'learning-4': { kept: false, resolver: null, reason: dropped[1] },
+    });
+    // The keys line up with the answer the row keeps.
+    expect((log.answer!.learnings as { title: string }[]).map((l) => l.title)).toEqual(['Facebook gives users control of their feed', 'No link here', 'Google launches a small-business hub in Gemini', 'An old story']);
+    expect((await readLearnings(fake())).map((l) => [l.title, l.confidence])).toEqual([['Facebook gives users control of their feed', 'high'], ['Google launches a small-business hub in Gemini', 'low']]);
+  });
+
+  it('keeps an unconfirmed source at low confidence, the advisor’s word for the rest, and drops what is over five', () => {
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map((x) => learning({ title: `Finding ${x}`, url: `https://www.theverge.com/2026/10/25/finding-${x}` }));
+    const { kept, verdicts } = checkLearnings({ learnings: [learning({ title: 'From a repost', url: 'https://www.investing.com/news/meta-bans-tiktok' }), ...six] }, 't', []);
+    expect(kept.map((k) => [k.title, k.confidence])).toEqual([['From a repost', 'low'], ['Finding a', 'high'], ['Finding b', 'high'], ['Finding c', 'high'], ['Finding d', 'high']]);
+    expect(verdicts.map((v) => v.reason)).toEqual(['From a repost: kept as an unconfirmed source (investing.com), at low confidence.', null, null, null, null, 'Finding e: more than 5 in one answer.', 'Finding f: more than 5 in one answer.']);
+  });
+
+  it('an answer without a learnings list is logged as an error, not as nothing new', async () => {
+    const consult = vi.fn().mockResolvedValue(answered([], { parsed: { results: [{ title: 'x' }] } }));
+    const report = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult, topics: [DEFAULT_TOPICS[0]] });
+    expect(report.skipped).toEqual({ 'ai-agent-marketing': 'The answer had no "learnings" list.' });
+    expect((await readConsultations(fake()))[0]).toMatchObject({ purpose: 'research', error: 'The answer had no "learnings" list.', kept: {} });
+  });
+
+  it('reads who published a page from its link: the company’s own site, a known publication, or anyone else', () => {
+    const kind = (url: string, title = 'Google brings Gemini to small businesses') => sourceKind({ url, title });
+    // The company's own pages, when the learning is about that company.
+    expect(kind('https://blog.google/products/ads-commerce/gemini-business/')).toBe('company');
+    expect(kind('https://www.facebook.com/business/news/advantage-plus-updates', 'Meta updates Advantage+ campaigns')).toBe('company');
+    expect(kind('https://www.hubspot.com/new', 'HubSpot Introduces Agent Hub and Agent Builder')).toBe('company');
+    // Not another subject on its blog, and never what anyone posts on the platform.
+    expect(kind('https://blog.hubspot.com/marketing/instagram-algorithm', 'How the Instagram algorithm works')).toBe('unconfirmed');
+    expect(kind('https://www.youtube.com/watch?v=abc', 'YouTube Shorts gets a new ad format')).toBe('unconfirmed');
+    expect(kind('https://www.linkedin.com/posts/someone_video-ads', 'LinkedIn opens video ads to everyone')).toBe('unconfirmed');
+    expect(kind('https://www.facebook.com/businessinsider/posts/1', 'Meta news from a Page')).toBe('unconfirmed');
+    expect(kind('https://community.openai.com/t/gpt-6', 'OpenAI ships GPT-6')).toBe('unconfirmed');
+    // Known publications, outside their paid pages; a lookalike host is not one.
+    expect(kind('https://techcrunch.com/2026/10/13/facebook-is-giving-users-more-control-over-their-algorithm')).toBe('publication');
+    expect(kind('https://www.axios.com/2026/10/23/meta-ai-data-platform-sundial')).toBe('publication');
+    expect(kind('https://arxiv.org/abs/2603.16138')).toBe('publication');
+    expect(kind('https://www.adweek.com/sponsored/brand-story/')).toBe('unconfirmed');
+    expect(kind('https://techcrunch.com.example.io/story')).toBe('unconfirmed');
+    // Pages the live passes kept from anyone else.
+    expect(kind('https://join.dualincomenetwork.com/new-ai-tools-october-2026', 'Google Launches Small-Business Hub in Gemini')).toBe('unconfirmed');
+    expect(kind('https://www.investing.com/news/stock-market-news/meta-bans-tiktok', 'Meta Bans TikTok Ads on Facebook and Instagram')).toBe('unconfirmed');
+    expect(kind('not a link')).toBe('unconfirmed');
+    // A stored row as the report and the screen show it: an unconfirmed one at low, naming its host.
+    expect(withSource({ url: 'https://join.dualincomenetwork.com/x', title: 'Google Launches Small-Business Hub in Gemini', summary: '', confidence: 'high' as const })).toMatchObject({ source_kind: 'unconfirmed', source_note: 'unconfirmed source (join.dualincomenetwork.com)', confidence: 'low' });
+    expect(withSource({ url: 'https://www.axios.com/x', title: 't', summary: '', confidence: 'high' as const })).toMatchObject({ source_kind: 'publication', source_note: 'a known publication', confidence: 'high' });
+  });
+
+  it('the email names who published each learning’s page', () => {
+    const row = (over: Partial<LearningRow>): LearningRow => ({ id: 'l1', topic: 'social-media-marketing', title: 'Facebook gives users control of their feed', summary: 'A feed control.', why_it_matters: null, action: null, url: 'https://techcrunch.com/2026/10/25/facebook-feed-controls', source: 'TechCrunch', published_at: '2026-10-25', confidence: 'high', status: 'new', consultation_id: null, found_at: NOW.toISOString(), ...over });
+    const report = buildReport({ now: NOW, base: 'https://example.test', approvals: [], developer: [], resolved: [], watching: [], lessons: [], unread: [], learned: [row({}), row({ id: 'l2', title: 'Meta bans TikTok ads', url: 'https://www.investing.com/news/meta-bans-tiktok', source: 'Reuters' })] });
+    expect(report.html).toContain('TechCrunch</a> · a known publication · confidence high');
+    expect(report.html).toContain('Reuters</a> · unconfirmed source (investing.com) · confidence low');
+    expect(report.html).toContain('marked unconfirmed, at low confidence');
+    expect(report.text).toContain('Source: https://www.investing.com/news/meta-bans-tiktok · unconfirmed source (investing.com) · confidence low');
+  });
+
+  // Titles the live passes stored by 2026-10-30: the repeats they kept, and different stories that share words.
+  it('tells one story told twice from two different stories', () => {
+    const same = (a: string, b: string) => sameStory(titleWords(a), titleWords(b));
+    expect([...titleWords("Meta's Election Ad Freeze Restricts New Political Ads")]).toEqual(['meta', 'election', 'ad', 'freeze', 'restrict', 'political']);
+    expect(same("Meta Introduces 'Ads Super Burst' for High-Impact Advertising", "Meta Announces 'Ads Super Burst' for High-Impact Advertising")).toBe(true);
+    expect(same('Sprinklr Launches Marketing AI Agents Beta to Help Enterprise Marketers Move from Insight to Action', 'Sprinklr Launches Marketing AI Agents Beta')).toBe(true);
+    expect(same('Google Enhances AI Overviews with Prominent Source Links', 'Google Adds More Links to AI Mode and AI Overviews')).toBe(true);
+    expect(same('Google Launches Small-Business Hub in Gemini', 'Google Introduces New Gemini Tools for Small Business Owners')).toBe(true);
+    expect(same('B12 AI Website Builder Enhances Small Business Online Presence', 'B12 AI Website Builder Enhances Small Business Web Presence')).toBe(true);
+    expect(same('Removal of Q&A Section in Google Business Profiles', 'Google Business Profile Enhances Review Policies')).toBe(false);
+    expect(same('Sprinklr Launches Marketing AI Agents Beta', 'AI Agents in Marketing 2026: What an AI Agent Is and How It Works')).toBe(false);
+    expect(same('Indivision AI Offers Autonomous AI Agents for Performance Marketing', 'Sprinklr Launches Marketing AI Agents Beta')).toBe(false);
+    // Too few words to judge: never the same story.
+    expect(same('Finding a', 'Finding b')).toBe(false);
+  });
+
+  it('drops a story already held, keeps the first page that confirms an unconfirmed one, and remembers a dropped page', () => {
+    const gemini = { title: 'Google Launches Small-Business Hub in Gemini', url: 'https://join.dualincomenetwork.com/new-ai-tools-october-2026' };
+    const burst = { title: "Meta Introduces 'Ads Super Burst' for High-Impact Advertising", url: 'https://www.honestfred.com/social-marketing/meta-ads-super-burst' };
+    const { kept, verdicts } = checkLearnings({ learnings: [
+      learning({ title: 'Google Introduces New Gemini Tools for Small Business Owners', url: 'https://blog.google/products/gemini-app/new-tools-small-business-owners', summary: 'Google added business tools to the Gemini app.' }),
+      learning({ title: 'Google Rolls Out New Gemini Tools for Small Business Owners', url: 'https://www.techradar.com/pro/gemini-small-business-tools' }),
+      learning({ title: "Meta Announces 'Ads Super Burst' for High-Impact Advertising", url: 'https://www.1clickreport.com/blog/meta-ads-three-new-updates-october-2026' }),
+      learning({ title: 'Meta Introduces Ads Super Burst and First Impression Ads', url: 'https://www.1clickreport.com/blog/meta-ads-three-new-updates-october-2026' }),
+    ] }, 'social-engineering', [gemini, burst]);
+    expect(kept.map((k) => [k.title, k.confidence])).toEqual([['Google Introduces New Gemini Tools for Small Business Owners', 'high']]);
+    expect(kept[0].summary).toBe('Confirms "Google Launches Small-Business Hub in Gemini", reported earlier by an unconfirmed source. Google added business tools to the Gemini app.');
+    expect(verdicts.map((v) => v.reason)).toEqual([
+      'Google Introduces New Gemini Tools for Small Business Owners: kept as confirming "Google Launches Small-Business Hub in Gemini", which came from an unconfirmed source.',
+      // Once confirmed, the story is held from a source the agent can vouch for: another page is a repeat.
+      'Google Rolls Out New Gemini Tools for Small Business Owners: same story as "Google Launches Small-Business Hub in Gemini".',
+      `Meta Announces 'Ads Super Burst' for High-Impact Advertising: same story as "Meta Introduces 'Ads Super Burst' for High-Impact Advertising".`,
+      // The same page under another title is known by its link now.
+      'Meta Introduces Ads Super Burst and First Impression Ads: already known.',
+    ]);
+  });
+
+  it('checks every topic against what any topic holds and what the others keep in the same pass', async () => {
+    db.current = fakeSupabase({ groundswell_agent_learnings: [{ id: 'held-1', topic: 'ai-agent-marketing', title: 'Meta Acquires AI Data Platform Sundial', summary: 'Meta bought Sundial.', why_it_matters: null, action: null, url: 'https://www.axios.com/2026/10/23/meta-ai-data-platform-sundial', source: 'Axios', published_at: '2026-10-23', confidence: 'high', status: 'new', consultation_id: null, found_at: '2026-10-26T08:00:00Z' }] });
+    const linksStudy = learning({ title: 'Google Adds More Links to AI Overviews', url: 'https://searchengineland.com/google-ai-overviews-more-links-1' });
+    const consult = vi.fn().mockImplementation(async (_system: string, question: string) => {
+      const topic = JSON.parse(question).topic as string;
+      if (topic === 'Social media marketing') return answered([learning({ title: 'Meta buys Sundial, an AI data platform', url: 'https://www.axios.com/2026/10/23/meta-ai-data-platform-sundial' })]);
+      if (topic === 'Marketing and advertising' || topic === 'SEO and AI search') return answered([linksStudy]);
+      return answered([]);
+    });
+    const report = await researchTopics(fake(), { now: NOW, deadline: Infinity, consult });
+    expect(consult).toHaveBeenCalledTimes(6);
+    const stored = await readLearnings(fake());
+    expect(stored.filter((l) => l.url === linksStudy.url)).toHaveLength(1);
+    expect(stored.filter((l) => l.url.includes('sundial'))).toHaveLength(1);
+    expect(report.learned.map((l) => l.title)).toEqual(['Google Adds More Links to AI Overviews']);
+    expect(Object.values(report.dropped).flat().sort()).toEqual(['Google Adds More Links to AI Overviews: already known.', 'Meta buys Sundial, an AI data platform: already known.']);
   });
 
   it('a pass reports the new learnings, with their links, and sends because of them', async () => {
@@ -583,6 +757,16 @@ describe('the report', () => {
 });
 
 describe('the route', () => {
+  it('lists each learning with who published its page, capping one stored before that check', async () => {
+    db.current!.tables.groundswell_agent_learnings = [{ id: 'l1', topic: 'ai-agent-marketing', title: 'Google Launches Small-Business Hub in Gemini', summary: 'Google has introduced a business area in Gemini.', why_it_matters: null, action: null, url: 'https://join.dualincomenetwork.com/new-ai-tools-october-2026', source: 'Dual Income Network', published_at: '2026-10-23', confidence: 'high', status: 'new', consultation_id: null, found_at: '2026-10-28T00:00:02Z' }];
+    const list = makeRes();
+    await handler(staff(), asRes(list));
+    expect(list.statusCode).toBe(200);
+    expect((list.body as { learnings: unknown[] }).learnings).toEqual([expect.objectContaining({ title: 'Google Launches Small-Business Hub in Gemini', confidence: 'low', source_kind: 'unconfirmed', source_note: 'unconfirmed source (join.dualincomenetwork.com)' })]);
+    // The table keeps what was stored.
+    expect(db.current!.tables.groundswell_agent_learnings[0].confidence).toBe('high');
+  });
+
   it('refuses without the admin key, lists for staff, and starts a pass after answering', async () => {
     const anon = makeRes();
     await handler({ method: 'GET', headers: {}, query: {} }, asRes(anon));
@@ -673,5 +857,39 @@ describe('the route', () => {
     const res = makeRes();
     await handler(staff(), asRes(res));
     expect(res.statusCode).toBe(503);
+  });
+});
+
+describe('competitors nobody verified', () => {
+  const CUSTOMER = '1a765bc6-883a-4209-a5d5-d0bcc4261f37';
+  const unverified = () => {
+    const rows = failedRun();
+    rows.marketing_audits[1] = { ...rows.marketing_audits[1], business_name: 'APK9 Academy LLC', customer_id: CUSTOMER };
+    rows.marketing_audit_steps.push({ audit_id: AUDIT_2, step: 'competitors', position: 1, status: 'done', attempts: 1, error: null, finished_at: hoursAgo(26), output: { competitors: [{ name: 'Mezes Greek Taverna: Greek Restaurant Pembroke Pines', website: 'https://www.mezestaverna.com' }, { name: 'Pembroke Pines', website: 'https://www.brioitalian.com' }], profile: null, business: null, picks: [], note: '6 competitors were entered, so none were added.' } } as (typeof rows.marketing_audit_steps)[number]);
+    return { ...rows, groundswell_customers: [{ id: CUSTOMER, partner_id: null, business_name: 'APK9 Academy LLC', city: 'Pembroke Pines', website: 'https://linktr.ee/alphaprimek9', instagram: 'apk9academy', facebook: null, competitors: [], notes: null }] };
+  };
+
+  it('is reported for a delivered audit whose competitors were entered while no category was verified', async () => {
+    db.current = fakeSupabase(unverified());
+    const runs = await runsCollector.collect({ db: fake(), now: NOW, deadline: Infinity });
+    const seen = runs.find((o) => o.kind === 'competitors_unverified')!;
+    expect(seen).toMatchObject({ fingerprint: `runs:competitors_unverified:${AUDIT_2}`, severity: 'warning', subject: { audit_id: AUDIT_2, business: 'APK9 Academy LLC', customer_id: CUSTOMER } });
+    expect(seen.title).toBe('APK9 Academy LLC: its competitors were never verified as the same kind of business');
+    expect(seen.detail).toContain('Mezes Greek Taverna');
+    expect(unverifiedCompetitors({ audit_id: AUDIT_2, finished_at: null, output: { competitors: [{ name: 'A', website: null }], profile: { category: 'Dog trainer', source: 'social' } } })).toBeNull();
+    expect(unverifiedCompetitors({ audit_id: AUDIT_2, finished_at: null, output: { competitors: [], profile: null } })).toBeNull();
+  });
+
+  it('is resolved by a fresh audit queued with the competitor list cleared, which the engine then verifies', async () => {
+    db.current = fakeSupabase(unverified());
+    const issue = { id: 'i9', fingerprint: `runs:competitors_unverified:${AUDIT_2}`, source: 'runs', kind: 'competitors_unverified', severity: 'warning', title: 't', detail: 'd', subject: { audit_id: AUDIT_2, business: 'APK9 Academy LLC', phase: 'audit', customer_id: CUSTOMER }, evidence: {}, status: 'approved', first_seen: hoursAgo(1), last_seen: hoursAgo(1), occurrences: 1, recurrences: 0, proposal: null, proposed_at: null, approval_token_hash: null, approval_expires_at: null, decided_by: null, decided_at: null, resolved_at: null, outcome: null, reported_at: null, muted_until: null, created_at: hoursAgo(1), updated_at: hoursAgo(1) } as IssueRow;
+    expect(applicableResolvers(issue).map((r) => r.key)).toEqual(['rerun_competitors']);
+    const resolver = resolverByKey('rerun_competitors')!;
+    expect(resolver.describe(issue).change).toContain('competitor list cleared');
+    const result = await resolver.apply(fake(), issue);
+    expect(result).toMatchObject({ ok: true, wakeWorker: true });
+    const queued = db.current!.tables.marketing_audits.find((r) => r.status === 'queued');
+    expect(queued).toMatchObject({ customer_id: CUSTOMER, competitors: [], phase: 'audit', website: 'https://linktr.ee/alphaprimek9' });
+    expect(await resolver.verify(fake(), issue)).toBe('pending');
   });
 });

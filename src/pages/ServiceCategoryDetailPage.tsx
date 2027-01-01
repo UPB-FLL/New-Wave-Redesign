@@ -2,7 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 interface ServiceCategory {
   title: string;
@@ -94,7 +94,7 @@ export default function ServiceCategoryDetailPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-semibold text-[var(--nw-deep-current)]"
             style={{ background: 'var(--nw-signal-cyan)' }}
           >
-            Back to services <ArrowRight size={14} />
+            Back to services
           </Link>
         </div>
         <Footer />
@@ -131,12 +131,12 @@ export default function ServiceCategoryDetailPage() {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-[var(--nw-deep-current)] transition-colors"
               style={{ background: 'var(--nw-signal-cyan)' }}
             >
-              Schedule Consultation <ArrowRight size={16} />
+              Schedule Consultation
             </Link>
             {service.seo_link && (
               <Link
                 to={service.seo_link}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-all duration-200"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold transition-colors duration-200"
                 style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1px solid rgba(255,255,255,0.3)' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = 'rgba(255,255,255,0.15)';
@@ -177,7 +177,7 @@ export default function ServiceCategoryDetailPage() {
               {service.highlights.map((highlight, i) => (
                 <div
                   key={i}
-                  className="p-5 rounded-xl flex gap-4 transition-all duration-200 hover:shadow-lg"
+                  className="p-5 rounded-xl flex gap-4 transition-shadow duration-200 hover:shadow-lg"
                   style={{ background: 'rgba(57, 204, 204, 0.08)', border: '1px solid rgba(57, 204, 204, 0.2)' }}
                 >
                   <div
@@ -298,7 +298,7 @@ export default function ServiceCategoryDetailPage() {
                 e.currentTarget.style.color = 'var(--nw-deep-current)';
               }}
             >
-              Schedule Your Consultation <ArrowRight size={18} />
+              Schedule Your Consultation
             </Link>
           </div>
         </section>

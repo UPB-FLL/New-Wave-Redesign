@@ -36,9 +36,12 @@ describe('original home-page sections', () => {
     const cyberCard = screen.getByTestId('cybersecurity-bento-card');
     expect(cyberCard).toHaveClass('md:col-span-2', 'lg:col-span-2', 'lg:row-span-2');
     expect(within(cyberCard).getByText('Your Business')).toBeInTheDocument();
-    expect(within(cyberCard).getByText('New Wave SOC')).toBeInTheDocument();
-    expect(within(cyberCard).getByText('Managed EDR & Antivirus')).toBeInTheDocument();
-    expect(within(cyberCard).getByText('24/7')).toBeInTheDocument();
+    expect(within(cyberCard).getByText('Seawall SOC')).toBeInTheDocument();
+    // EDR and the 24/7 SOC are the optional Seawall package, priced per endpoint, never "on every endpoint".
+    expect(within(cyberCard).getByText('Seawall EDR + 24/7 SOC (optional)')).toBeInTheDocument();
+    expect(within(cyberCard).getByText('Optional')).toBeInTheDocument();
+    expect(cyberCard).toHaveTextContent('$40 per endpoint per month');
+    expect(cyberCard).not.toHaveTextContent(/every endpoint/i);
     expect(cyberCard).not.toHaveTextContent(/500\+|99\.9%/);
     expect(within(cyberCard).getByTestId('cybersecurity-beam')).toHaveAttribute('data-motion', 'animated');
 

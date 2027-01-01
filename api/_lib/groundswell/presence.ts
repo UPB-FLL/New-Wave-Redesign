@@ -43,12 +43,14 @@ export function presenceInput(ctx: StepContext): PresenceInput {
       ? {
           business: reviews.business && { rating: reviews.business.rating, reviews: reviews.business.reviews, claimed: reviews.business.claimed, url: reviews.business.url },
           error: reviews.business_error,
+          unread: reviews.business_unread === true,
           competitors: reviews.competitors.filter((c) => c.listing).map((c) => ({ name: c.name, rating: c.listing!.rating, reviews: c.listing!.reviews })),
           newest_review_at: reviews.reviews[0]?.posted_at ?? null,
         }
       : null,
     reddit: community
       ? {
+          unread: community.business.unread === true,
           mentions: community.business.mentions.map((m) => ({ subreddit: m.subreddit, title: m.title, url: m.url })),
           communities: community.business.communities,
           questions: community.category.questions.map((q) => ({ subreddit: q.subreddit, title: q.title, url: q.url })),

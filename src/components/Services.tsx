@@ -1,11 +1,11 @@
-import { Shield, Headphones, Wrench, Monitor, Cloud, Network, Briefcase, Stethoscope, Crown, Signal, Laptop, Lock, Mail, Eye, GraduationCap, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Shield, Headphones, Wrench, Monitor, Cloud, Network, Briefcase, Stethoscope, Crown, Signal, Laptop, Lock, Mail, Eye, GraduationCap, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useContent } from '../lib/useContent';
-import { FadeIn } from './ui/fade-in';
-import { FADE_UP, DURATION, EASE, STAGGER_CONTAINER, revealInitial } from '../lib/animation';
 import { cmsHeadline } from './brand/cmsHeadline';
 import { SectionHeading } from './brand/SectionHeading';
+import { bandGround, bandHairline, isDarkBand, type BandTone } from './brand/bandTone';
+import { SEAWALL_RATE, seawallPrice, usd } from '../lib/publishedRates';
 
 const iconMap: Record<string, React.ElementType> = {
   Cybersecurity: Shield,
@@ -42,17 +42,18 @@ const defaultCards = [
   { title: 'Network Infrastructure', description: 'Reliable, high-performance networks engineered for uptime and business continuity.', highlights: ['Network design & installation', 'WiFi solutions & optimization', 'VPN & remote access'], accent: '#62BE68' },
 ];
 
+// Managed EDR and the 24/7 SOC are an optional package, Seawall, not part of
+// every plan (owner, 2026-12-21); its price comes from publishedRates.ts.
 const cyberFeatures = [
-  { icon: Lock, label: 'Managed EDR & Antivirus', detail: 'Every endpoint monitored, isolated, and remediated in real time' },
+  { icon: Lock, label: 'Seawall EDR + 24/7 SOC (optional)', detail: `Managed detection, isolation and response, ${seawallPrice()}` },
   { icon: Mail, label: 'Email & Phishing Defense', detail: 'Advanced filtering that stops threats before the inbox' },
   { icon: Eye, label: 'Dark Web Monitoring', detail: 'Instant alerts when company credentials surface online' },
   { icon: GraduationCap, label: 'Security Awareness Training', detail: 'Ongoing phishing simulations that turn your team into defenders' },
 ];
 
 const cyberStats = [
-  { value: '24/7', label: 'SOC monitoring' },
-  { value: 'EDR', label: 'on every endpoint' },
-  { value: 'Huntress', label: 'partner' },
+  { value: 'Optional', label: 'EDR + 24/7 SOC' },
+  { value: usd(SEAWALL_RATE.dollars), label: 'per endpoint / month' },
 ];
 
 function BeamConnection() {
@@ -70,9 +71,9 @@ function BeamConnection() {
           className="w-11 h-11 rounded-xl flex items-center justify-center"
           style={{ background: 'rgba(57,204,204,0.2)', border: '1px solid rgba(57,204,204,0.4)' }}
         >
-          <Laptop size={18} style={{ color: '#31C6CF' }} />
+          <Laptop size={18} style={{ color: '#31C6CF' }} aria-hidden="true" />
         </div>
-        <span className="text-[10px] font-medium text-center" style={{ color: 'rgba(224,242,241,0.6)' }}>
+        <span className="text-xs font-medium text-center" style={{ color: 'rgba(224,242,241,0.6)' }}>
           Your Business
         </span>
       </div>
@@ -123,28 +124,41 @@ function BeamConnection() {
         </svg>
       </div>
 
-      {/* New Wave SOC node */}
+      {/* Seawall SOC node */}
       <div className="flex flex-col items-center gap-1.5 shrink-0">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center"
           style={{ background: 'rgba(94,188,103,0.2)', border: '1px solid rgba(94,188,103,0.4)' }}
         >
-          <Shield size={18} style={{ color: '#62BE68' }} />
+          <Shield size={18} style={{ color: '#62BE68' }} aria-hidden="true" />
         </div>
-        <span className="text-[10px] font-medium text-center" style={{ color: 'rgba(224,242,241,0.6)' }}>
-          New Wave SOC
+        <span className="text-xs font-medium text-center" style={{ color: 'rgba(224,242,241,0.6)' }}>
+          Seawall SOC
         </span>
       </div>
     </div>
   );
 }
 
+const CARD_TINT = 'rgba(26, 47, 63, 0.8)';
+
+/**
+ * A service card's ground. The tint is see-through: over a dark band it reads
+ * as a panel, over a light band it washed out to grey and its text fell under
+ * 4.5:1 (/services, 2026-12-31). On a light band it is laid over Current Navy,
+ * so the card is the homepage's card whatever it sits on.
+ */
+const serviceCardGround = (tone: BandTone): string =>
+  isDarkBand(tone) ? CARD_TINT : `linear-gradient(${CARD_TINT}, ${CARD_TINT}), var(--nw-current-navy)`;
+
 function ServiceCardInner({
   service,
   large = false,
+  tone,
 }: {
   service: typeof defaultCards[0];
   large?: boolean;
+  tone: BandTone;
 }) {
   const Icon = iconMap[service.title] || Shield;
   const slug = slugMap[service.title] || service.title.toLowerCase();
@@ -153,8 +167,8 @@ function ServiceCardInner({
   return (
     <Link
       to={`/service-category/${slug}`}
-      className="group rounded-2xl p-4 sm:p-5 transition-all duration-300 hover:-translate-y-1 no-underline flex flex-col h-full"
-      style={{ background: 'rgba(26, 47, 63, 0.8)', border: `1px solid ${service.accent}40`, boxShadow: `0 2px 12px ${service.accent}10` }}
+      className="group rounded-2xl p-4 sm:p-5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 no-underline flex flex-col h-full"
+      style={{ background: serviceCardGround(tone), border: `1px solid ${service.accent}40`, boxShadow: `0 2px 12px ${service.accent}10` }}
       onMouseEnter={(e) => {
         (e.currentTarget as HTMLElement).style.boxShadow = `0 12px 40px ${service.accent}30`;
         (e.currentTarget as HTMLElement).style.borderColor = `${service.accent}80`;
@@ -165,7 +179,7 @@ function ServiceCardInner({
       }}
     >
       <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: `${service.accent}25` }}>
-        <Icon size={20} style={{ color: service.accent }} />
+        <Icon size={20} style={{ color: service.accent }} aria-hidden="true" />
       </div>
       <h3 className={`font-bold mb-2 ${large ? 'text-xl sm:text-2xl' : 'text-lg'}`} style={{ color: 'var(--nw-mist-gray)' }}>
         {service.title}
@@ -195,7 +209,7 @@ function ServiceCardInner({
                 style={{ background: `${service.accent}0D`, border: `1px solid ${service.accent}20` }}
               >
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ background: `${service.accent}20` }}>
-                  <FeatureIcon size={14} style={{ color: service.accent }} />
+                  <FeatureIcon size={14} style={{ color: service.accent }} aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold leading-snug" style={{ color: 'var(--nw-mist-gray)' }}>{label}</p>
@@ -205,7 +219,7 @@ function ServiceCardInner({
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-2 mt-4">
+          <div className="grid grid-cols-2 gap-2 mt-4">
             {cyberStats.map(({ value, label }) => (
               <div
                 key={label}
@@ -213,14 +227,13 @@ function ServiceCardInner({
                 style={{ background: 'rgba(94,188,103,0.08)', border: '1px solid rgba(94,188,103,0.25)' }}
               >
                 <p className="text-lg sm:text-xl font-bold" style={{ color: '#62BE68' }}>{value}</p>
-                <p className="text-[10px] sm:text-xs" style={{ color: 'rgba(224,242,241,0.6)' }}>{label}</p>
+                <p className="text-xs" style={{ color: 'rgba(224,242,241,0.6)' }}>{label}</p>
               </div>
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5 mt-auto pt-4 text-sm font-semibold" style={{ color: service.accent }}>
+          <div className="nw-link mt-auto pt-4 text-sm font-semibold" style={{ color: service.accent }}>
             Explore cybersecurity services
-            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
           </div>
         </div>
       )}
@@ -251,115 +264,66 @@ const INDUSTRIES = [
 export default function Services({
   variant = 'home',
   showOtherSpecialties = false,
-}: { variant?: 'home' | 'page'; showOtherSpecialties?: boolean } = {}) {
+  tone = 'white',
+}: { variant?: 'home' | 'page'; showOtherSpecialties?: boolean; tone?: BandTone } = {}) {
   const c = useContent('services');
-  const reduced = useReducedMotion();
+  // On a dark ground (the homepage, 2026-12-26) the navy cards read as panels;
+  // on white they read as grey, which is what the owner asked to change there.
+  const headingTone = isDarkBand(tone) ? 'dark' : 'light';
 
   let cards = defaultCards;
   try { if (c.cards) cards = JSON.parse(c.cards); } catch { /* use default */ }
 
-  const [cyberCard, ...restCards] = cards;
-
   return (
-    <section id="services" className="relative scroll-mt-20 border-t bg-white py-16 sm:py-20" style={{ borderColor: 'var(--nw-mist-gray)', zIndex: 10 }}>
+    <section
+      id="services"
+      className={`relative scroll-mt-20 border-t py-16 sm:py-20 ${tone === 'white' ? 'bg-white' : bandGround(tone)}`}
+      style={{ borderColor: bandHairline(tone), zIndex: 10 }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <FadeIn>
-          {variant === 'home' ? (
-            <SectionHeading
-              className="mb-10"
-              title={cmsHeadline(c, SERVICES_DEFAULT_TITLE)}
-              description={c.subheadline || SERVICES_DEFAULT_DESCRIPTION}
-            />
-          ) : (
-            <SectionHeading className="mb-10" title="Core services" />
-          )}
-        </FadeIn>
-
-        {/* BentoGrid layout */}
-        {reduced ? (
-          <div data-testid="service-bento-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-            {cards.map((service, i) => (
-              <div
-                key={service.title}
-                data-testid={i === 0 ? 'cybersecurity-bento-card' : 'supporting-service-card'}
-                className={i === 0 ? 'md:col-span-2 lg:col-span-2 lg:row-span-2' : undefined}
-              >
-                <ServiceCardInner service={service} large={i === 0} />
-              </div>
-            ))}
-          </div>
+        {variant === 'home' ? (
+          <SectionHeading
+            className="mb-10"
+            tone={headingTone}
+            title={cmsHeadline(c, SERVICES_DEFAULT_TITLE)}
+            description={c.subheadline || SERVICES_DEFAULT_DESCRIPTION}
+          />
         ) : (
-          <motion.div
-            data-testid="service-bento-grid"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
-            initial={revealInitial('hidden')}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-80px' }}
-            variants={STAGGER_CONTAINER}
-          >
-            {/* Cybersecurity — large bento cell (col-span-2, row-span-2) */}
-            <motion.div
-              data-testid="cybersecurity-bento-card"
-              className="md:col-span-2 lg:col-span-2 lg:row-span-2"
-              variants={{
-                hidden: FADE_UP.hidden,
-                visible: { ...FADE_UP.visible, transition: { duration: DURATION.base, ease: EASE.out } },
-              }}
-            >
-              <ServiceCardInner service={cyberCard} large />
-            </motion.div>
-
-            {/* Rest of cards — staggered */}
-            {restCards.map((service) => (
-              <motion.div
-                key={service.title}
-                data-testid="supporting-service-card"
-                variants={{
-                  hidden: FADE_UP.hidden,
-                  visible: { ...FADE_UP.visible, transition: { duration: DURATION.base, ease: EASE.out } },
-                }}
-              >
-                <ServiceCardInner service={service} />
-              </motion.div>
-            ))}
-          </motion.div>
+          <SectionHeading className="mb-10" tone={headingTone} title="Core services" />
         )}
 
-        {/* Industry solutions */}
-        <div className="mt-16 border-t pt-12" style={{ borderColor: 'var(--nw-mist-gray)' }}>
-          <FadeIn>
-            <SectionHeading
-              className="mb-8"
-              title="Industry solutions"
-              description="Tailored technology for specialized industries with unique challenges and compliance requirements."
-            />
-          </FadeIn>
+        {/* BentoGrid layout: cybersecurity is the large cell (col-span-2, row-span-2). */}
+        <div data-testid="service-bento-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {cards.map((service, i) => (
+            <div
+              key={service.title}
+              data-testid={i === 0 ? 'cybersecurity-bento-card' : 'supporting-service-card'}
+              className={i === 0 ? 'md:col-span-2 lg:col-span-2 lg:row-span-2' : undefined}
+            >
+              <ServiceCardInner service={service} large={i === 0} tone={tone} />
+            </div>
+          ))}
+        </div>
 
-          <motion.div
-            data-testid="industry-service-grid"
-            className="grid grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2"
-            initial={revealInitial('hidden')}
-            whileInView="visible"
-            viewport={{ once: true, margin: '-60px' }}
-            variants={STAGGER_CONTAINER}
-          >
+        {/* Industry solutions */}
+        <div className="mt-16 border-t pt-12" style={{ borderColor: bandHairline(tone) }}>
+          <SectionHeading
+            className="mb-8"
+            tone={headingTone}
+            title="Industry solutions"
+            description="Tailored technology for specialized industries with unique challenges and compliance requirements."
+          />
+
+          <div data-testid="industry-service-grid" className="grid grid-cols-1 items-stretch gap-3 sm:gap-4 md:grid-cols-2">
             {INDUSTRIES.map((service) => {
               const Icon = iconMap[service.title] || Shield;
               const slug = slugMap[service.title] || service.title.toLowerCase();
               return (
-                <motion.div
-                  key={service.title}
-                  data-testid="industry-service-card"
-                  className="h-full"
-                  variants={{
-                    hidden: FADE_UP.hidden,
-                    visible: { ...FADE_UP.visible, transition: { duration: DURATION.base, ease: EASE.out } },
-                  }}
-                >
+                <div key={service.title} data-testid="industry-service-card" className="h-full">
                   <Link
                     to={`/service-category/${slug}`}
-                    className="group flex h-full items-start gap-4 rounded-2xl p-5 no-underline transition-all duration-300 hover:-translate-y-1 sm:p-6"
-                    style={{ background: 'rgba(26, 47, 63, 0.8)', border: `1px solid ${service.accent}40`, boxShadow: `0 2px 12px ${service.accent}10` }}
+                    className="group flex h-full items-start gap-4 rounded-2xl p-5 no-underline transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 sm:p-6"
+                    style={{ background: serviceCardGround(tone), border: `1px solid ${service.accent}40`, boxShadow: `0 2px 12px ${service.accent}10` }}
                     onMouseEnter={(e) => {
                       (e.currentTarget as HTMLElement).style.boxShadow = `0 12px 40px ${service.accent}30`;
                       (e.currentTarget as HTMLElement).style.borderColor = `${service.accent}80`;
@@ -370,18 +334,17 @@ export default function Services({
                     }}
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: `${service.accent}25` }}>
-                      <Icon size={20} style={{ color: service.accent }} />
+                      <Icon size={20} style={{ color: service.accent }} aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="mb-2 text-lg font-bold" style={{ color: 'var(--nw-mist-gray)' }}>{service.title}</h3>
                       <p className="text-sm leading-relaxed" style={{ color: 'rgba(224,242,241,0.9)' }}>{service.description}</p>
                     </div>
-                    <ArrowRight size={18} className="mt-1 shrink-0 transition-transform duration-300 group-hover:translate-x-1" style={{ color: service.accent }} aria-hidden="true" />
                   </Link>
-                </motion.div>
+                </div>
               );
             })}
-          </motion.div>
+          </div>
 
           {showOtherSpecialties && (
             <div data-testid="other-specialties" className="mt-10">

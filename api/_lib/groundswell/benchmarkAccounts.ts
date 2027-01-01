@@ -1,5 +1,6 @@
 import { GROUNDSWELL_CONFIG } from '../../../packages/groundswell/groundswell.config.js';
 import { domainOf } from './currents/search.js';
+import { ownWebsite } from './currents/serp.js';
 import { UA, type SiteScan } from './currents/site.js';
 import { facebookPageUrl, type InstagramSnapshot } from './currents/social.js';
 import type { StepContext } from './types.js';
@@ -30,20 +31,25 @@ const facebookUrl = (site: SiteScan | null) => {
   return page ? `https://www.facebook.com/${page.replace(/^\/+/, '')}` : null;
 };
 
-export function benchAccounts(ctx: StepContext): BenchAccount[] {
+/**
+ * The business and its competitors as accounts: the benchmark's two by default (`benchmark.accounts` less one);
+ * `rivals` widens it, as the ad-library step does to read every verified competitor's advertising.
+ */
+export function benchAccounts(ctx: StepContext, rivalCount = GROUNDSWELL_CONFIG.benchmark.accounts - 1): BenchAccount[] {
   const site = ctx.outputs.site as SiteOut | undefined;
   const social = ctx.outputs.social as SocialOut | undefined;
   const own = site?.business ?? null;
   const business: BenchAccount = {
     name: ctx.audit.business_name,
-    website: own?.final_url ?? ctx.audit.website,
-    domain: domainOf(own?.final_url ?? ctx.audit.website),
+    // A link-in-bio page is nobody's website: the ad libraries and Ahrefs would describe the link service.
+    website: ownWebsite(own?.final_url ?? ctx.audit.website),
+    domain: domainOf(ownWebsite(own?.final_url ?? ctx.audit.website)),
     instagram: social?.business?.handle ?? ctx.audit.instagram ?? own?.social.instagram[0] ?? null,
     facebook: facebookPageUrl(ctx.audit.facebook) ?? facebookUrl(own),
     site: own,
     ig: social?.business ?? null,
   };
-  const rivals = ctx.audit.competitors.slice(0, GROUNDSWELL_CONFIG.benchmark.accounts - 1).map((c, i): BenchAccount => {
+  const rivals = ctx.audit.competitors.slice(0, rivalCount).map((c, i): BenchAccount => {
     const scan = site?.competitors.find((s) => s.name === c.name)?.site ?? site?.competitors[i]?.site ?? null;
     const ig = social?.competitors.find((s) => s.name === c.name) ?? null;
     return {

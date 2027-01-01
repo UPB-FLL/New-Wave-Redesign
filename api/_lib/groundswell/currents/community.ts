@@ -36,7 +36,8 @@ export interface CommunityOutput {
   source: string;
   fetched_at: string;
   queries: { query: string; kind: 'posts' | 'comments'; purpose: 'business' | 'category' | 'competitor'; found: number; error: string | null }[];
-  business: { mentions: RedditItem[]; communities: { name: string; count: number }[]; topics: string[] };
+  /** `unread`: a search for the business's name failed and none was found, so "no mentions" cannot be said. */
+  business: { mentions: RedditItem[]; communities: { name: string; count: number }[]; topics: string[]; unread?: boolean };
   category: { term: string | null; questions: RedditItem[]; communities: { name: string; count: number }[] };
   competitors: { name: string; mentions: number | null; error: string | null }[];
   /** The communities and recurring words, for the plan, the ads' targeting and the posts. */
@@ -178,6 +179,7 @@ export async function runCommunity(ctx: StepContext): Promise<CommunityOutput> {
     .filter((r) => r.purpose === 'competitor')
     .map((r) => ({ name: r.competitor!, mentions: r.error ? null : r.items.filter((i) => mentions(i, r.competitor!)).filter((i) => !OFF_LIMITS.test(`${i.title ?? ''} ${i.excerpt}`)).length, error: r.error }));
 
+  const unread = !businessMentions.length && results.some((r) => r.purpose === 'business' && r.error);
   const communities = rankCommunities(businessMentions);
   const categoryCommunities = rankCommunities(questions).slice(0, 6);
   const topics = recurringWords(businessMentions, name);
@@ -186,7 +188,7 @@ export async function runCommunity(ctx: StepContext): Promise<CommunityOutput> {
     source: 'Reddit search (posts and comments), via ScrapeCreators through Composio',
     fetched_at: new Date().toISOString(),
     queries: results.map((r) => ({ query: r.query, kind: r.kind, purpose: r.purpose, found: r.items.length, error: r.error })),
-    business: { mentions: businessMentions, communities, topics },
+    business: { mentions: businessMentions, communities, topics, unread },
     category: { term, questions, communities: categoryCommunities },
     competitors,
     tags,

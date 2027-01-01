@@ -4,7 +4,7 @@ import { proposeAll, type ProposeOptions } from './propose.js';
 import { AGENT_FROM, agentBaseUrl, agentEmailAddress, buildReport, type Report } from './report.js';
 import { researchTopics, type ResearchOptions } from './research.js';
 import { resolverByKey } from './resolvers.js';
-import { addLesson, attachConsultationOutcome, foldObservations, issueApprovalToken, lastReport, MUTE_DAYS, readConsultations, readIssues, readLessons, recordReport, saveProposal, summarizeLessons, updateIssue, type FoldReport } from './store.js';
+import { addLesson, attachConsultationOutcome, foldObservations, issueApprovalToken, lastReport, MUTE_DAYS, readConsultations, readIssues, readLessons, readPlaybook, recordReport, saveProposal, summarizeLessons, updateIssue, type FoldReport } from './store.js';
 import type { Collector, Db, IssueRow, Outcome, ResolveResult } from './types.js';
 
 /**
@@ -58,6 +58,8 @@ export interface PassReport {
   counts: { approvals: number; developer: number; resolved: number; watching: number; learned: number };
   /** Topics not researched this pass, and why. */
   research_skipped: Record<string, string>;
+  /** What the research dropped this pass, by topic, each "<title>: <reason>" (the route's "Agent pass" log line carries it). */
+  research_dropped: Record<string, string[]>;
 }
 
 export async function resendSender(message: { to: string; subject: string; html: string; text: string }): Promise<SendResult> {
@@ -112,7 +114,7 @@ export async function runAgentPass(db: Db, opts: PassOptions): Promise<PassRepor
   const lessons = summarizeLessons(await readLessons(db));
   const all = await readIssues(db);
   const unproposed = all.filter((i) => i.status === 'open' && !i.proposal);
-  const proposals = await proposeAll(db, unproposed, lessons, { ...opts, consultations: opts.consultations ?? (unproposed.length ? await readConsultations(db) : []) });
+  const proposals = await proposeAll(db, unproposed, lessons, { ...opts, consultations: opts.consultations ?? (unproposed.length ? await readConsultations(db) : []), playbook: opts.playbook ?? (unproposed.length ? await readPlaybook(db) : []) });
   for (const issue of unproposed) {
     const p = proposals.get(issue.id);
     if (p) {
@@ -145,7 +147,7 @@ export async function runAgentPass(db: Db, opts: PassOptions): Promise<PassRepor
   const something = approvals.length > 0 || developer.length > 0 || watching.length > 0 || resolved.length > 0 || fold.unread.length > 0 || verified.failed.length > 0 || learned.learned.length > 0;
   const quietDue = !previous || now.getTime() - Date.parse(previous.sent_at) >= QUIET_REPORT_MS;
   if (!opts.force && !something && !quietDue) {
-    return { fold, verified, proposed: unproposed.length, sent: false, reason: 'Nothing new since the last report.', subject: null, counts, research_skipped: learned.skipped };
+    return { fold, verified, proposed: unproposed.length, sent: false, reason: 'Nothing new since the last report.', subject: null, counts, research_skipped: learned.skipped, research_dropped: learned.dropped };
   }
 
   const tokens: { issue: IssueRow; token: string }[] = [];
@@ -155,7 +157,7 @@ export async function runAgentPass(db: Db, opts: PassOptions): Promise<PassRepor
   const sent = await (opts.send ?? resendSender)({ to, subject: report.subject, html: report.html, text: report.text });
   await recordReport(db, { sent_at: now.toISOString(), to_email: to, issue_ids: [...approvals, ...developer, ...resolved, ...watching].map((i) => i.id), subject: report.subject, summary: report.summary, email_id: sent.id, status: sent.error ? 'failed' : 'sent' });
   if (sent.error) console.error('Agent report email failed:', sent.error);
-  return { fold, verified, proposed: unproposed.length, sent: !sent.error, reason: sent.error ?? (something ? 'Sent.' : 'Sent the daily all-clear.'), subject: report.subject, counts, research_skipped: learned.skipped };
+  return { fold, verified, proposed: unproposed.length, sent: !sent.error, reason: sent.error ?? (something ? 'Sent.' : 'Sent the daily all-clear.'), subject: report.subject, counts, research_skipped: learned.skipped, research_dropped: learned.dropped };
 }
 
 export type Decision = 'approve' | 'dismiss';

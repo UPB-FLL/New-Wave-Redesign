@@ -297,10 +297,10 @@ describe('/api/blog/generate-post', () => {
     expect((res.body as { words: number }).words).toBeGreaterThanOrEqual(1400);
 
     expect(insert).toMatchObject({
-      title: 'Managed Backup for Fort Lauderdale Small Businesses',
-      slug: 'managed-backup-fort-lauderdale',
+      title: 'Managed Backup for South Florida Small Businesses',
+      slug: 'managed-backup-south-florida',
       category: 'Backup & Disaster Recovery',
-      meta_title: 'Managed Backup in Fort Lauderdale',
+      meta_title: 'Managed Backup in South Florida',
       featured_image: expect.stringContaining('picsum.photos'),
     });
     expect(insert?.content).toMatch(/^## Frequently asked questions$/m);
@@ -341,10 +341,10 @@ describe('/api/blog/generate-post', () => {
   });
 
   it('never reuses a slug (blog_posts.slug is unique)', async () => {
-    db.public.state.result = { data: [{ slug: 'managed-backup-fort-lauderdale', title: 'Older post' }], error: null };
+    db.public.state.result = { data: [{ slug: 'managed-backup-south-florida', title: 'Older post' }], error: null };
     const { res, insert } = await run([goodDraft()]);
     expect(res.statusCode).toBe(200);
-    expect(insert?.slug).toBe('managed-backup-fort-lauderdale-2');
+    expect(insert?.slug).toBe('managed-backup-south-florida-2');
   });
 
   it('ignores an unknown category and uses the week\'s', async () => {

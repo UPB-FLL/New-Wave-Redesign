@@ -62,14 +62,53 @@ on (`runAgentPass` in `agent.ts`):
    date window (7 days) and the newest 30 learnings the agent already holds
    on that topic, so only what is new comes back. `checkLearnings` keeps a
    learning only with a title, a summary and a real link, never one
-   already known by link (tracking parameters stripped) or by title, never
-   one dated before the window (2 days of slack), and an undated one only
-   when its link is a page, not a homepage (the first live pass kept a March
-   paper and a vendor's homepage); up to 5 per topic. Kept learnings go in `groundswell_agent_learnings`; the ask is
-   logged with purpose `research`. Topics: `DEFAULT_TOPICS` (AI agent
-   marketing, social media marketing) or `GROUNDSWELL_AGENT_TOPICS`
-   (`key=what to look for; key=…`, up to six). Without either key the
-   research is skipped and the report says so.
+   already known by link (tracking parameters stripped) or by title, under
+   any topic (2026-10-30: one pass reads every learning found in the last
+   `HELD_DAYS`, 30, and the topics share it, so what one topic keeps is
+   known to the others in the same pass), never one telling a story
+   already held (`sameStory`: at least 80% of the shorter title's words, four
+   or more, in the other, after `titleWords` drops filler and announcing
+   verbs; replayed over the 74 learnings stored by then, the checks drop 8,
+   every one a repeat, such as one launch from two sites or a headline and
+   its shortened form, join no two different stories, and still let 2
+   repeats through whose headlines share fewer words; a page dropped so is
+   then known by its link too), except the first page from the company's own site or a
+   known publication confirming a story held only from unconfirmed
+   sources, which is kept with "Confirms "<earlier title>"…" at the start
+   of its summary (owner's call, 2026-10-30), never
+   one without a publication date (an undated page is a landing, event or
+   product page: the first live passes kept a vendor's homepage and two
+   conference pages), and never one dated before the window (2 days of
+   slack; the same passes kept a March paper); up to 5 per topic. Who
+   published each page is read from its link (`learningSources.ts`,
+   owner's ask, 2026-10-28): the company's own site (`COMPANY_SITES`: the
+   platforms' newsrooms, blogs and business pages, never the open part of a
+   platform anyone posts on, and only when the learning names that
+   company), a known publication (`PUBLICATIONS`: news, tech, marketing
+   trade and research, outside their sponsored pages), or anyone else,
+   which is kept (owner's call) as an unconfirmed source at low confidence
+   whatever the advisor said; the advisor is told to link the primary
+   source. Kept learnings go in `groundswell_agent_learnings`; the ask is
+   logged with purpose `research` and a verdict for every learning the
+   answer held, keyed `learning-1`, `learning-2`, … in the answer's order:
+   kept (with a note when it is an unconfirmed source), or dropped with the
+   reason ("<title>: already known."). The pass's `research_dropped` (in
+   the route's "Agent pass" log line) lists the drops by topic, and an
+   answer without a `learnings` list is logged as an error, not as nothing
+   new. Topics: `DEFAULT_TOPICS` or
+   `GROUNDSWELL_AGENT_TOPICS` (`key=what to look for; key=…`, up to six).
+   The six defaults (owner's ask, 2026-10-28: trends that help GroundSwell's
+   customers) are AI agent marketing, social media marketing, marketing and
+   advertising, SEO and AI search, metadata and structured data, and the
+   Social Engineering division's own field (brand, websites, integrations
+   and data; the brief says the name is a brand, not security testing).
+   `researchOrder` puts the least recently researched topics first (from the
+   research asks in the consultation log) and up to `RESEARCH_CONCURRENCY`
+   (3) run at once, so when a pass runs out of time it is a different topic
+   that waits each time; a topic whose ask throws is skipped alone, with the
+   reason. The prompt asks for what the agency or the small businesses it
+   serves could act on. Without either key the research is skipped and the
+   report says so.
 6. **Report** by email (Resend, from `GroundSwell agent <support@newwaveitfl.com>`,
    to `GROUNDSWELL_AGENT_EMAIL`, default josh@newwaveitfl.com) whenever
    anything is open or was resolved since the last report, and once a day
@@ -79,8 +118,9 @@ on (`runAgentPass` in `agent.ts`):
    **Approve** and a **Dismiss for a week** link each), needs a developer
    (the brief), resolved since the last report (held / did not hold / not
    checked yet), watching, **what the agent learned** (by topic: title,
-   summary, why it matters, what to do, the source link, confidence; each
-   learning reported once), research not done, sources not read. New
+   summary, why it matters, what to do, the source link with who published
+   it, confidence; each learning reported once), research not done,
+   sources not read. New
    learnings count as something to say. Each report is recorded in
    `groundswell_agent_reports`.
 
@@ -149,11 +189,61 @@ Three records, all the agent's own:
 - The issues table itself: occurrences, recurrences, the last outcome, so a
   proposal is always made against what happened to that issue before.
 
+## Daily training (2026-10-27)
+
+The 4-hour pass already records a lesson whenever it checks a resolution.
+The daily training turns those into the order the agent proposes in, and
+logs what it trained on and how. Code: `api/_lib/groundswell/agent/train.ts`;
+migration `20261106120000`; dashboard `/groundswell/admin/agent/dashboard`.
+
+pg_cron (`groundswell-agent-training`, `17 4 * * *`: 04:17 UTC, after the
+04:00 pass) posts `{"action":"train"}` with the admin key; the route opens the
+run's log row, answers 202 with its id and window, and trains after the
+response ("Train now" on the dashboard does the same; a second start while
+one is running answers 409). Each run, one row in
+`groundswell_agent_training_runs`:
+
+1. **check**: `verifyResolutions` on every applied resolution not yet checked
+   (the pass's own step 1), so the day's fixes have their verdict.
+2. **gather**: the window is from where the last finished run stopped (the
+   first time, the last 24 hours; never more than 7 days). It lists every fix
+   in it (approved and applied, cleared on its own, dismissed, with whether
+   it held) and every lesson recorded in it, in `trained_on`.
+3. **recount**: `summarizeLessons` over every lesson held (up to 2,000).
+4. **playbook**: per (source, kind) in `groundswell_agent_playbook`: each
+   resolver's held / did not hold, `preferred` (best first by
+   (held + 1) / (tries + 2), so one never tried sits at 0.5), `ruled_out`
+   (failed `RULED_OUT_AFTER` times, never held). `diffPlaybook` names every
+   change against the last playbook (`new_kind`, `first_choice`, `ruled_out`,
+   `restored`, `counts`) in `changes`; only rows that changed are written.
+
+Every step is logged with what it did in words and how long it took (`steps`),
+with `counts`, a `summary`, and on failure the `error` and the steps reached.
+A run with nothing new is logged too.
+
+What it changes: `allowedResolvers` offers the allowed resolutions in the
+playbook's order (stable registry order without an entry, so nothing moves
+before the migration), so the rule proposes the training's first choice, and
+the advisor's question carries `playbook` for the kinds asked about. Ruling
+out stays live from the lessons between trainings. No model is called: the
+training is the agent's own count of what held. (Considered: a Claude call
+that writes guidance per kind; left out, as each ask already carries the
+lessons and the record of its own earlier advice.)
+
+The dashboard: open issues, the held rate over 30 days, learnings in 7 days,
+both jobs with their schedule and last run, a 14-day chart of fixes checked
+(held / did not hold, with a table view), the training log (summary, window,
+how it trained step by step, what changed, what it trained on), and the
+playbook. `GET /api/groundswell/agent?view=dashboard`.
+
 ## Setup
 
 - Apply migrations `20261104120000` (the four tables, indexes, the cron
   job; the Vault secret `blog_admin_api_key` is the one the other jobs use)
-  and `20261105120000` (the learnings table, the consultations' `purpose`).
+  and `20261105120000` (the learnings table, the consultations' `purpose`),
+  and `20261106120000` (the training log, the playbook, the daily job).
+  Rollback for the last: `SELECT cron.unschedule('groundswell-agent-training');`
+  then drop the two tables.
 - Vercel: `ANTHROPIC_API_KEY` (the advisor; new), `RESEND_API_KEY` (already
   set for the alerts), optional `GROUNDSWELL_AGENT_MODEL` (default
   `claude-opus-5-5`), `GROUNDSWELL_AGENT_EFFORT` (default `high`),
@@ -167,9 +257,15 @@ Three records, all the agent's own:
 ## Research
 
 The staff screen's "What the agent learned" lists the newest 40 learnings
-with their links; the consultations list shows research asks with how many
-learnings each kept and how many web searches it ran. Each pass costs one
-Claude call per topic with up to 8 searches.
+with their links and who published each page (a row stored before that
+check is shown capped as it would be now; the table keeps what was
+stored); the consultations list shows research asks with how many
+learnings each kept, how many it dropped and why, and how many web
+searches it ran. Each pass costs one Claude call per topic with up to 8
+searches: six calls a pass with the default topics, 36 a day (12 before
+2026-10-28). A site missing from `COMPANY_SITES` or `PUBLICATIONS` reads as
+unconfirmed, which costs a label, never a learning: add one there when it
+earns it.
 
 ## Tests
 

@@ -1,6 +1,7 @@
 import { AlertTriangle, Bug, CheckCircle, Lock, Mail, ShieldOff, Wifi, Zap, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useDetailSlugs } from '../../lib/useDetailSlugs';
+import { Ledger, LedgerRow } from '../brand/Ledger';
 import { SectionHeading } from '../brand/SectionHeading';
 
 type Threat = {
@@ -11,7 +12,7 @@ type Threat = {
   description: string;
 };
 
-// No figures on these cards (detection rates, volumes, timings): the owner's
+// No figures on these rows (detection rates, volumes, timings): the owner's
 // rule is that the site states none it cannot back up.
 const threats: Threat[] = [
   { icon: Bug, name: 'Ransomware', slug: 'ransomware', severity: 'Critical', description: 'Behavior analysis can identify encryption attempts and isolate affected endpoints quickly.' },
@@ -25,7 +26,7 @@ const threats: Threat[] = [
 ];
 
 export default function ThreatProtection() {
-  // /threat/:slug pages come from the CMS; a card links only to one that exists.
+  // /threat/:slug pages come from the CMS; a row links only to one that exists.
   const detailSlugs = useDetailSlugs('threats-detail', 'threats_list');
 
   return (
@@ -35,31 +36,24 @@ export default function ThreatProtection() {
           title="Threats we protect against"
           description="A practical view of common risks facing businesses and the safeguards that help address them."
         />
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {threats.map((threat) => {
-            const Icon = threat.icon;
-            const cardStyle = { background: 'var(--nw-pure-white)', borderColor: 'var(--nw-mist-gray)' };
-            const body = (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="nw-icon-signal h-9 w-9"><Icon size={17} aria-hidden="true" /></span>
-                  <span className="nw-meta text-xs text-[var(--nw-slate)]">{threat.severity} risk</span>
-                </div>
-                <h3 className="mt-5 font-bold text-[var(--nw-current-navy)]">{threat.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--nw-slate)]">{threat.description}</p>
-              </>
-            );
-            return detailSlugs.has(threat.slug) ? (
-              <Link key={threat.name} to={`/threat/${threat.slug}`} className="group flex h-full flex-col rounded-lg border p-5 no-underline transition-colors hover:border-[var(--nw-tide-blue)] hover:bg-[var(--nw-pure-white)]" style={cardStyle}>
-                {body}
-              </Link>
-            ) : (
-              <div key={threat.name} className="flex h-full flex-col rounded-lg border p-5" style={cardStyle}>
-                {body}
-              </div>
-            );
-          })}
-        </div>
+        <Ledger columns={2} className="mt-10">
+          {threats.map((threat) => (
+            <LedgerRow
+              key={threat.name}
+              layout="stacked"
+              icon={threat.icon}
+              title={
+                detailSlugs.has(threat.slug) ? (
+                  <Link to={`/threat/${threat.slug}`} className="transition-colors hover:text-[var(--nw-tide-blue)]">{threat.name}</Link>
+                ) : (
+                  threat.name
+                )
+              }
+              meta={`${threat.severity} risk`}
+              description={threat.description}
+            />
+          ))}
+        </Ledger>
       </div>
     </section>
   );

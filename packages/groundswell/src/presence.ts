@@ -38,10 +38,14 @@ export interface PresenceInput {
   yelp: {
     business: { rating: number | null; reviews: number | null; claimed: boolean | null; url: string | null } | null;
     error: string | null;
+    /** Yelp could not be asked about the business: nothing is said about its listing. */
+    unread?: boolean;
     competitors: { name: string; rating: number | null; reviews: number | null }[];
     newest_review_at: string | null;
   } | null;
   reddit: {
+    /** The search for the business's name failed: nothing is said about how often it comes up. */
+    unread?: boolean;
     mentions: { subreddit: string | null; title: string | null; url: string | null }[];
     communities: { name: string; count: number }[];
     questions: { subreddit: string | null; title: string | null; url: string | null }[];
@@ -81,6 +85,7 @@ function reviewActions(i: PresenceInput): PresenceAction[] {
   const listing = y.business;
   const rivals = y.competitors.filter((c) => c.reviews !== null || c.rating !== null);
   const rivalLine = rivals.map((c) => `${c.name}: ${fmtRating(c.rating, c.reviews)}`);
+  if (!listing && y.unread) return out;
   if (!listing) {
     out.push({ area: 'reviews', priority: 'high', action: 'Create or claim the business’s Yelp listing, with the same name, phone, address and hours as the Google listing.', reason: 'No Yelp listing matched the business, so people searching Yelp, and the AI answers that read it, do not find it.', evidence: [y.error ?? 'No Yelp listing matched.', ...rivalLine], links: [] });
     return out;
@@ -121,7 +126,7 @@ function redditActions(i: PresenceInput): PresenceAction[] {
       evidence: [`${r.mentions.length} Reddit post${r.mentions.length === 1 ? '' : 's'} or comment${r.mentions.length === 1 ? '' : 's'} name the business; communities: ${r.communities.slice(0, 4).map((c) => `r/${c.name} (${c.count})`).join(', ')}.`],
       links: r.mentions.slice(0, 3).map((m) => m.url).filter((u): u is string => Boolean(u)),
     });
-  } else {
+  } else if (!r.unread) {
     const where = r.category_communities[0];
     out.push({ area: 'reddit', priority: 'low', action: where ? `Introduce the business in r/${where.name} the way its rules allow (most local communities welcome events and openings, not ads).` : 'Find the city’s own subreddit and introduce the business the way its rules allow (events and openings, not ads).', reason: 'No Reddit post or comment found names the business.', evidence: ['Reddit search found no mention of the business.'], links: [] });
   }
@@ -135,7 +140,7 @@ function redditActions(i: PresenceInput): PresenceAction[] {
       links: r.questions.slice(0, 3).map((q) => q.url).filter((u): u is string => Boolean(u)),
     });
   }
-  const louder = r.competitors.filter((c) => c.mentions !== null && c.mentions > r.mentions.length);
+  const louder = r.unread ? [] : r.competitors.filter((c) => c.mentions !== null && c.mentions > r.mentions.length);
   if (louder.length) {
     out.push({ area: 'reddit', priority: 'low', action: 'Give regulars a reason to mention the business (a release, an event, a collaboration) rather than asking for mentions.', reason: 'Competitors come up more often on Reddit.', evidence: [`${i.business}: ${r.mentions.length}; ${louder.map((c) => `${c.name}: ${c.mentions}`).join('; ')} (posts found in one page of search each).`], links: [] });
   }

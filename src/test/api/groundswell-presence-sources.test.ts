@@ -375,4 +375,28 @@ describe('the reads in the facts, the plan step, the audit and the workspace', (
       'Google’s AI Mode answers could not be read for this audit.',
     ]);
   });
+
+  it('a read that failed is never told as a finding, and what the provider answered stays off every page', async () => {
+    mocks.executeTool.mockReset();
+    mocks.executeTool.mockImplementation(async (slug: string, args: Record<string, unknown>) => {
+      if (slug === 'YELP_SEARCH_BUSINESSES' && args.term === 'Gulf Stream Brewing') return { data: yelpSearch('Gulf Stream Brewing', 4.6, 208) };
+      if (slug === 'SCRAPECREATORS_SEARCH_REDDIT' && args.query === '"Gulf Stream Brewing"') return { data: { items: [post({ title: 'Gulf Stream Brewing trivia' })] } };
+      throw new Error(`${slug} failed (504): upstream ca_secret123 timed out`);
+    });
+    const read = { maps: outputs.maps, reviews: await runReviews(ctxFor({ maps: { business: { phone: '(954) 555-0142' } } })), community: await runCommunity(ctxFor({})) };
+    expect(read.reviews).toMatchObject({ business: null, business_unread: true, business_error: 'Yelp could not be read this time.', detail: expect.stringMatching(/504/) });
+    expect(read.community.business).toMatchObject({ mentions: [], unread: true });
+
+    const plan = await runPresence(ctxFor(read));
+    expect(plan.actions.map((a) => a.action).join(' ')).not.toMatch(/Create or claim|Introduce the business|reason to mention/);
+    const html = presenceSection(buildFacts(audit, read), plan);
+    expect(html).toContain('Reddit could not be searched for the business’s name this time.');
+    expect(html).not.toMatch(/No Reddit post or comment found|Not found|No Yelp listing/);
+    const panels = panelsFor({ ...read, presence: plan });
+    expect(panels.find((x) => x.key === 'community')?.rows?.[0].value).toBe('Not read');
+    const prompt = factsForPrompt(buildFacts(audit, read));
+    expect(prompt.yelp).toMatchObject({ not_found: null, not_read: expect.any(String) });
+    expect(prompt.reddit).toMatchObject({ mentions_found: null, not_read: expect.any(String) });
+    for (const shown of [html, JSON.stringify(panels), JSON.stringify(prompt)]) expect(shown).not.toMatch(/ca_secret123|504|failed \(/);
+  });
 });

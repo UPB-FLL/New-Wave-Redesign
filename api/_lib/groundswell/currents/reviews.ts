@@ -48,11 +48,16 @@ export interface ReviewsOutput {
   business: YelpListing | null;
   /** How the business's listing was found: by phone, by name, or not at all. */
   matched_by: 'phone' | 'name' | null;
+  /** Why there is no listing, in plain words (a partner reads it); what the provider answered is in `detail`. */
   business_error: string | null;
+  /** True when Yelp could not be asked about the business: not the same as having no listing. */
+  business_unread?: boolean;
+  /** The provider's own words on a failed read, for staff only (never printed, never in a panel). */
+  detail?: string | null;
   reviews: YelpReview[];
   /** Yelp's summarised themes; null when its plan did not answer. */
   highlights: string[] | null;
-  competitors: { name: string; listing: YelpListing | null; error: string | null }[];
+  competitors: { name: string; listing: YelpListing | null; error: string | null; unread?: boolean; detail?: string }[];
   note: string | null;
 }
 
@@ -151,6 +156,8 @@ export function e164(phone: string | null | undefined): string | null {
 }
 
 const YELP_TIMEOUT_MS = 30_000;
+/** What a failed read says to anyone but staff. */
+export const YELP_NOT_READ = 'Yelp could not be read this time.';
 
 export async function runReviews(ctx: StepContext): Promise<ReviewsOutput> {
   const { audit } = ctx;
@@ -163,6 +170,7 @@ export async function runReviews(ctx: StepContext): Promise<ReviewsOutput> {
   let business: YelpListing | null = null;
   let matchedBy: ReviewsOutput['matched_by'] = null;
   let businessError: string | null = null;
+  let detail: string | null = null;
   try {
     if (phone) {
       business = toYelpListing(businesses(await executeTool('YELP_SEARCH_BY_PHONE', { phone }, budget()))[0]);
@@ -175,7 +183,8 @@ export async function runReviews(ctx: StepContext): Promise<ReviewsOutput> {
     if (!business) businessError = phone || city ? 'Yelp has no listing that matches the business’s phone or name.' : 'There is no phone number or city to look the business up on Yelp.';
   } catch (err) {
     if (err instanceof PermanentStepError) throw err;
-    businessError = `Yelp could not be read: ${message(err).slice(0, 200)}`;
+    businessError = YELP_NOT_READ;
+    detail = message(err).slice(0, 200);
   }
 
   let reviews: YelpReview[] = [];
@@ -199,18 +208,20 @@ export async function runReviews(ctx: StepContext): Promise<ReviewsOutput> {
         return { name: c.name, listing, error: listing ? null : 'No Yelp listing matches this name in the city.' };
       } catch (err) {
         if (err instanceof PermanentStepError) throw err;
-        return { name: c.name, listing: null, error: message(err).slice(0, 200) };
+        return { name: c.name, listing: null, error: YELP_NOT_READ, unread: true, detail: message(err).slice(0, 200) };
       }
     })
   );
 
-  if (!business && competitors.every((c) => !c.listing)) throw new Error(businessError ?? 'Yelp answered with no listing for the business or its competitors.');
+  if (!business && competitors.every((c) => !c.listing)) throw new Error(detail ? `Yelp could not be read: ${detail}` : businessError ?? 'Yelp answered with no listing for the business or its competitors.');
   return {
     source: 'Yelp listings (Yelp Fusion, through Composio)',
     fetched_at: new Date().toISOString(),
     business,
     matched_by: matchedBy,
     business_error: businessError,
+    business_unread: detail !== null,
+    detail,
     reviews,
     highlights: highlights && highlights.length ? highlights : null,
     competitors,

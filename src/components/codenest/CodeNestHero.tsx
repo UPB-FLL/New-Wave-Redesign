@@ -1,4 +1,4 @@
-import { ArrowRight, Briefcase, Code2, GraduationCap, Users, type LucideIcon } from 'lucide-react';
+import { Briefcase, Code2, GraduationCap, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { IT_PAGE_META } from '../../lib/routeMeta';
 import { PageHeader } from '../brand/PageHeader';
@@ -20,7 +20,7 @@ export default function CodeNestHero() {
         description="Build in-demand coding skills through project-based courses, real-world mentorship, and a career-ready curriculum shaped by working engineers."
         actions={
           <>
-            <Link to="/contact" className="btn-primary">Explore CodeNest <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/contact" className="btn-primary">Explore CodeNest</Link>
             <a href="#program" className="btn-ghost-dark">View the program</a>
           </>
         }

@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
   usePageMeta(IT_PAGE_META['/privacy-policy']);
 
   return (
-    <LegalPageLayout title="Privacy Policy" effectiveDate="October 15, 2026" breadcrumbs={IT_PAGE_META['/privacy-policy'].breadcrumbs}>
+    <LegalPageLayout title="Privacy Policy" effectiveDate="December 23, 2026" breadcrumbs={IT_PAGE_META['/privacy-policy'].breadcrumbs}>
       <section className={SECTION_CLASS} aria-labelledby="scope">
         <h2 id="scope" className={HEADING_CLASS}>Scope</h2>
         <p>
@@ -52,8 +52,8 @@ export default function PrivacyPolicyPage() {
             submissions to the United States.
           </li>
           <li>
-            <strong>Authorized vendor records,</strong> including service and ticket information from{' '}
-            <span>Super<span>Ops</span></span> and records from vendors a customer authorizes us to access.
+            <strong>Authorized vendor records,</strong> including service and ticket information from our
+            support ticketing system and records from vendors a customer authorizes us to access.
           </li>
         </ul>
       </section>
@@ -86,14 +86,15 @@ export default function PrivacyPolicyPage() {
         <p>We may disclose information as reasonably necessary to:</p>
         <ul className={LIST_CLASS}>
           <li>
-            service providers that support our operations, including Supabase, Resend, SuperOps,
-            Twilio, and Vercel, subject to their services, terms, and data practices;
+            service providers that support our operations, such as our website hosting and database,
+            email delivery, support ticketing, and text-messaging providers, subject to their services,
+            terms, and data practices;
           </li>
           <li>
             providers whose content your browser loads directly when you visit the website, which
-            receive your IP address and browser details with each request: Pexels and its
-            content-delivery provider Cloudflare (the homepage video and images) and Google (Google
-            Fonts). Our{' '}
+            receive your IP address and browser details with each request: Pexels (images on the blog
+            and some other pages, delivered through its content-delivery network) and Google (Google Fonts).
+            Our{' '}
             <Link className={LINK_CLASS} to="/cookie-policy">Cookie Policy</Link> lists each one;
           </li>
           <li>vendors and systems a customer authorizes or directs us to use;</li>
@@ -143,7 +144,7 @@ export default function PrivacyPolicyPage() {
           technology we found on the live website and what each one does. In summary: the website sets
           no cookies of its own and uses browser storage only to cache page content and hold a support
           session you start; Vercel Analytics measures page views without cookies or a persistent
-          identifier; and the homepage video is loaded from Pexels, whose content-delivery provider
+          identifier; and images on the blog and some other pages are loaded from Pexels, whose content-delivery provider
           sets two bot-protection cookies. We do not use a chat widget.{' '}
           {ANALYTICS_ACTIVE
             ? `Google Analytics${ADS_ACTIVE ? ' and Google Ads conversion tracking' : ''} set first-party cookies, except in browsers that send a Global Privacy Control or Do Not Track signal.`

@@ -93,7 +93,7 @@ export interface Estimates {
 type SiteOut = { business: SiteScan | null; competitors: { name: string; site: SiteScan | null }[] };
 type MapsOut = { business: MapsPlace | null; nearby: MapsListing[]; note: string | null; source: string; fetched_at: string };
 type SearchOut = { business: AhrefsSnapshot | null; competitors: (AhrefsSnapshot & { name: string })[]; source: string; fetched_at: string; serp?: { queries: GoogleSerp[]; note?: string | null } };
-type KeywordsOut = { ideas: KeywordIdea[]; seeds?: string[]; source?: string; fetched_at?: string; skipped?: string; error?: string | null; demand_status?: 'measured' | 'unavailable'; note?: string | null };
+type KeywordsOut = { ideas: KeywordIdea[]; seeds?: string[]; source?: string; fetched_at?: string; skipped?: string; error?: string | null; demand_status?: 'measured' | 'unavailable'; note?: string | null; geography?: { label: string; constants: string[]; error: string | null } };
 type SocialOut = SocialOutput;
 type AdsOut = { business: AdsEvidence; competitors: AdsEvidence[]; source: string; fetched_at: string };
 
@@ -189,6 +189,8 @@ const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 /** Output existence is not evidence of a successful read. Keep absence, failure and a scoped no-match distinct. */
 export function evidenceCoverage(f: Facts): EvidenceRecord[] {
   const site = f.site?.business;
+  // A link-in-bio page is nobody's website: not a failed read, and nothing of the business's own to check.
+  const linkPage = Boolean(site?.link_page);
   const siteOk = Boolean(site && !site.error && site.status && site.status >= 200 && site.status < 400);
   const ig = f.social?.business;
   const fb = f.social?.facebook;
@@ -204,26 +206,43 @@ export function evidenceCoverage(f: Facts): EvidenceRecord[] {
     source: source || label, captured_at: at ?? null, scope, limitation,
   });
   return [
-    entry('website', 'Website', Boolean(site), siteOk, site?.final_url ?? site?.url, site?.fetched_at, 'Initial HTTP response from the supplied website.', 'JavaScript, indexing, complete conversion paths and live account measurement are outside this check.'),
+    entry('website', 'Website', Boolean(site), siteOk, site?.final_url ?? site?.url, site?.fetched_at, linkPage ? 'The address given is a link-in-bio page, not a website of the business\'s own; only its headings, links and phones were read.' : 'Initial HTTP response from the supplied website.', linkPage ? 'A link-in-bio page cannot rank, carry tags or measure anything; the business has no website to check.' : 'JavaScript, indexing, complete conversion paths and live account measurement are outside this check.', linkPage),
     entry('maps', 'Google listing', Boolean(f.maps), Boolean(f.maps?.business), f.maps?.source, f.maps?.fetched_at, 'Business-name and location lookup; available rating and review fields only.', f.maps?.business ? 'A listing does not establish search-pack rank or account performance.' : 'A missing listing is not evidence of no customer demand.', Boolean(f.maps && !f.maps.business && /not found/i.test(f.maps.note ?? ''))),
     entry('search', 'Search visibility', Boolean(f.search), searchOk || serpOk, f.search?.source, f.search?.fetched_at, serpOk ? 'Query-specific search results and any available US Ahrefs estimates.' : 'US Ahrefs domain and organic-keyword estimates.', 'A sampled result is specific to its query, location and capture time; estimated traffic is not account analytics.'),
     entry('keywords', 'Keyword demand', Boolean(f.keywords), Boolean(demandOk), f.keywords?.source, f.keywords?.fetched_at, 'Measured searches and bid estimates only for the geography and terms returned.', demandOk ? 'Close variants can overlap; keyword totals are not unique buyers or guaranteed clicks.' : 'Demand could not be verified. Suggestions or an empty response do not establish zero demand; no spend or return should be inferred.'),
     entry('instagram', 'Instagram', Boolean(ig), Boolean(ig?.exists && [ig.followers, ig.posts, ig.posts_last_30_days].some(finite)), f.social?.source, f.social?.fetched_at, ig?.handle ? `Profile @${ig.handle}; available public counts and sampled posts.` : 'No verified business profile was read.', finite(ig?.posts_last_30_days) ? 'Sampled recent activity does not measure reach, leads or conversions.' : 'Recent posting activity was not verified. Missing or restricted profile data does not establish inactivity or the absence of an account.'),
     entry('facebook', 'Facebook', Boolean(fb), Boolean(fb?.exists && (fb.page_id || [fb.followers, fb.likes, fb.rating].some(finite))), f.social?.source, f.social?.fetched_at, fb?.url ? `Public Page ${fb.url}; available fields and sampled posts.` : 'No verified business Page was read.', 'Sampled posts do not measure reach, leads or the complete publishing history.'),
-    entry('ad_tags', 'Website ad signals', Boolean(f.ads || site), siteOk && f.ads?.business.website_checked !== false, f.ads?.source ?? 'Website initial HTML', f.ads?.fetched_at ?? site?.fetched_at, 'Tracking tags in fetched HTML and any available Ahrefs paid pages.', 'A tag does not prove active advertising; a missing tag or paid page does not prove no campaigns are running.'),
+    entry('ad_tags', 'Website ad signals', Boolean(f.ads || site), siteOk && f.ads?.business.website_checked !== false, f.ads?.source ?? 'Website initial HTML', f.ads?.fetched_at ?? site?.fetched_at, linkPage ? 'No website of the business\'s own to carry tags or paid pages.' : 'Tracking tags in fetched HTML and any available Ahrefs paid pages.', 'A tag does not prove active advertising; a missing tag or paid page does not prove no campaigns are running.', linkPage),
     entry('ads_library', 'Public ad libraries', Boolean(lib), libOk, f.ad_library?.source, f.ad_library?.fetched_at, 'Matched advertiser or Page records in the returned libraries.', 'Library records do not reveal spend, conversions or all placements; unknown status is not evidence of no advertising.'),
   ];
+}
+
+/**
+ * A finding the delivery gate counts (verify.ts): not a hypothesis, from a
+ * source the run checked (`checked`, from `evidenceCoverage`; the client's
+ * accounts when one answered with data), with evidence, an action, an
+ * implication and a measure of substance, and a title that is not a slogan.
+ */
+export function isSubstantiveFinding(finding: ReportFinding, checked: Set<string>, linkedData = false): boolean {
+  return (
+    finding.basis !== 'hypothesis' &&
+    (finding.source === 'client_accounts' ? linkedData : checked.has(finding.source)) &&
+    finding.evidence.length >= 40 && finding.action.length >= 40 && finding.implication.length >= 30 && finding.measure.length >= 30 &&
+    !/^(?:boost .*presence|improve seo|post more|increase engagement)[.!]?$/i.test(finding.title.trim())
+  );
 }
 
 /** A small technical audit can proceed with explicit gaps; a largely failed research run needs a person before delivery. */
 export function criticalEvidenceProblems(f: Facts, planned: readonly string[] = []): string[] {
   const coverage = new Map(evidenceCoverage(f).map(s => [s.key, s]));
   const problems: string[] = [];
-  if (f.business.website && coverage.get('website')?.status !== 'checked') problems.push('The supplied website could not be read successfully; confirm its identity and content before delivery.');
+  // A link-in-bio page is not a website that failed to read: there is none to read, and the reports say so.
+  const ownSite = Boolean(f.business.website) && !f.site?.business?.link_page;
+  if (ownSite && coverage.get('website')?.status !== 'checked') problems.push('The supplied website could not be read successfully; confirm its identity and content before delivery.');
   const failed = (key: EvidenceKey, step: string) => coverage.get(key)?.status === 'unavailable' || (planned.includes(step) && coverage.get(key)?.status === 'not_checked');
   const families: string[] = [];
   if (failed('maps', 'maps')) families.push('Google listing');
-  if (f.business.website && failed('search', 'search')) families.push('search visibility');
+  if (ownSite && failed('search', 'search')) families.push('search visibility');
   const hasProfile = Boolean(f.business.instagram || f.business.facebook || f.site?.business?.social.instagram.length || f.site?.business?.social.facebook.length || f.social?.business || f.social?.facebook);
   if (hasProfile && failed('instagram', 'social') && coverage.get('facebook')?.status !== 'checked') families.push('social profiles');
   if (failed('ads_library', 'ads_library')) families.push('public ad libraries');
@@ -269,7 +288,8 @@ export function presenceForPrompt(f: Pick<Facts, 'reviews' | 'community' | 'ai_a
     yelp: y
       ? {
           business: y.business && { rating: y.business.rating, reviews: y.business.reviews, price: y.business.price, categories: y.business.categories, claimed: y.business.claimed },
-          not_found: y.business ? null : y.business_error,
+          not_found: y.business || y.business_unread ? null : y.business_error,
+          ...(y.business_unread ? { not_read: 'Yelp could not be read for the business: nothing is known about its listing.' } : {}),
           newest_reviews: y.reviews.map((x) => ({ rating: x.rating, date: x.posted_at?.slice(0, 10) ?? null, excerpt: x.text })),
           highlights: y.highlights,
           competitors: y.competitors.map((c) => ({ name: c.name, rating: c.listing?.rating ?? null, reviews: c.listing?.reviews ?? null })),
@@ -277,7 +297,8 @@ export function presenceForPrompt(f: Pick<Facts, 'reviews' | 'community' | 'ai_a
       : null,
     reddit: r
       ? {
-          mentions_found: r.business.mentions.length,
+          mentions_found: r.business.unread ? null : r.business.mentions.length,
+          ...(r.business.unread ? { not_read: 'The search for the business’s name failed: nothing is known about its mentions.' } : {}),
           mentions: r.business.mentions.slice(0, 8).map((m) => ({ community: m.subreddit, title: m.title, excerpt: m.excerpt.slice(0, 160), date: m.posted_at?.slice(0, 10) ?? null })),
           communities: r.business.communities.slice(0, 6),
           recurring_words: r.business.topics,
@@ -585,6 +606,7 @@ export function roiInputsFrom(f: Facts, est: Estimates): RoiPlan | null {
 
 const SYSTEM = `You write detailed, decision-ready marketing audits for the business and the preparing agency.
 You receive JSON of data gathered from public sources (website scan, Google Maps, Ahrefs, Google Ads Keyword Planner, Instagram and the Facebook Page, ad tags).
+- instagram.tiktok, when present, lists TikTok accounts. Only those with confirmed true are the business's (its site, its Instagram bio or the account's bio link ties them to it); never call an account with confirmed false the business's. A TikTok account that links to the website sends it traffic: weigh it in the social area, and say when site.tracking.tiktok_pixel is false.
 - instagram.business.note, when present, says why the Instagram profile could not be read (it is shown only to signed-in adults): say that in the social area, never that the business is inactive on Instagram, and use instagram.facebook for the social figures instead.
 Write in plain words for a busy owner. Rules:
 - Use ONLY facts in the data. Every number you write must appear in the data. Do not invent statistics, studies, percentages, or prices.
@@ -599,6 +621,7 @@ Write in plain words for a busy owner. Rules:
 - yelp, reddit and ai_answers, when present: yelp is the Yelp listing (its rating, count, whether it is claimed, three newest review excerpts, the competitors' ratings); reddit is the posts and comments found that name the business, its communities and the category questions asked locally (politics and boycott threads are left out before you see them); ai_answers is what Google's AI Mode answered for each question, whether it named the business, in what place, what it led with and the sources it cited. Use them in the Google profile and social areas; quote a review only as a short excerpt with "a Yelp reviewer"; never name a Reddit user; not being named in an AI answer is a finding about that answer at that time, not a ranking.
 - website.business.technical_seo contains verified observations and fixes from the initial HTTP response only. Prioritize its high-severity findings in the website area. JavaScript was not rendered: an empty app shell, missing raw-body heading or small raw-body word count does not prove that Google cannot index the page or that it ranks poorly. Preserve the stated verification steps; do not invent SEO scores, traffic effects, or ranking gains. noindex may be intentional on private pages.
 - When client_accounts is present, it is data from the business's own accounts (Google Analytics, Search Console, Google Ads, Instagram, Meta Ads). It outranks the public estimates: prefer it in every area it covers, say which figures come from the business's own accounts, and do not list those accounts under cant_see.
+- business.notes are the preparer's notes on the business. Prices, an average sale or a close rate they give are the business's own figures: the estimates use them, never a category average in their place.
 - Use they/them for people. Do not name people.
 - Recommend concrete fixes in priority order.
 - Each finding must connect a named observation to a business implication, an implementable action, its dependency and a way to verify the result. Distinguish measured loss from a plausible risk; do not claim lost sales from public data alone. Use actual service names, page paths, relevant search intent and competing businesses when the evidence supplies them. Avoid generic headlines such as "Boost Online Presence" and canned actions such as "post more" or "improve SEO".
@@ -615,10 +638,10 @@ Return JSON only with this shape:
  "findings": [{"area": "google"|"social"|"website"|"ads"|"competitors"|"keywords", "priority": "high"|"medium"|"low", "title": string, "evidence": string (specific observation with date/scope where available), "source": "website"|"maps"|"search"|"keywords"|"instagram"|"facebook"|"ad_tags"|"ads_library"|"client_accounts", "basis": "observed"|"derived"|"hypothesis", "implication": string, "action": string, "measure": string (acceptance check, not invented forecast), "effort": string (label estimate and assumptions), "dependency": string}],
  "assumptions": string[] (material gaps, dependencies and estimates that could change the decision),
  "estimates": {"category": string (the business category in 1-3 words),
-   "ticket": [low, typical, high] average job or order value in USD for this category,
-   "close": [low, typical, high] share of leads that become paying jobs (0-1),
+   "ticket": [low, typical, high] the business's average job or order value in USD: from its own figures when business.notes or its own website_pages give prices or an average sale (weighted to what it mainly sells), otherwise this category's,
+   "close": [low, typical, high] share of leads that become paying jobs (0-1): from business.notes when they give a close rate, otherwise this category's,
    "gross_margin": number (0-1),
-   "basis": string (one sentence: what the estimates rest on; say they are estimates),
+   "basis": string (one sentence: what the estimates rest on; name the figures taken from the notes or the business's own prices, and say the rest are estimates),
    "has_current_marketer": boolean or null (true only if the notes say they pay a marketer),
    "is_nwse_client": boolean or null (true only if the notes say they are already a New Wave: Social Engineering client or customer)}}
 Write 4-8 substantive findings when the evidence supports them. Fewer supported findings are better than invented completeness. Area summaries should explain the observation and its implication in 2-4 sentences. Keep each list item under 70 words, with at most 4 per list. The 90-day plan must name deliverables, dependencies and verification; use prose, without decorative step numbering.`;

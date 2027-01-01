@@ -53,14 +53,21 @@ describe('shared New Wave IT surfaces', () => {
     expect(screen.getByLabelText('Phone (optional)')).toBeInTheDocument();
   });
 
-  it('keeps the supplemental floating menu out of the mobile content flow', () => {
+  // 2026-12-31: from 1024px to about 1390px the buttons sat on top of the copy's
+  // left edge (the page's column starts at 32px there). They show from 1440px,
+  // where the gutter beside the 1280px column is free.
+  it('shows the supplemental floating menu only where it has a free gutter, never over the copy', () => {
     render(
       <MemoryRouter>
         <FloatingNav />
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('button', { name: 'Open navigation menu' }).parentElement).toHaveClass('hidden', 'lg:flex');
+    const wrapper = screen.getByRole('button', { name: 'Open navigation menu' }).parentElement;
+    expect(wrapper).toHaveClass('hidden', 'min-[1440px]:flex');
+    // Its buttons are named; their icons are decoration.
+    for (const icon of wrapper?.querySelectorAll('svg') ?? []) expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(wrapper?.className).not.toMatch(/(^|\s)(sm|md|lg|xl):flex(\s|$)/);
   });
 
   it('opens a short, unscrolled floating menu with only the essential destinations', () => {

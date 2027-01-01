@@ -14,7 +14,7 @@ export default function ContactPage() {
       '@type': 'ContactPage',
       'name': 'Contact New Wave IT',
       'url': 'https://www.newwaveitfl.com/contact',
-      'description': 'Contact page for New Wave IT — Fort Lauderdale managed IT services, cybersecurity, and cloud solutions.',
+      'description': 'Contact page for New Wave IT — South Florida managed IT services, cybersecurity, and cloud solutions.',
       'mainEntity': { '@id': 'https://www.newwaveitfl.com/#business' },
     },
   });

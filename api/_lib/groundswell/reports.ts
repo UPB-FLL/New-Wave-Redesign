@@ -13,6 +13,7 @@ import { hasPlans, PLATFORM_LABELS, type SocialPost } from '../../../packages/gr
 import type { Brand } from './brand.js';
 import { framePage, HOUSE, houseCss, logoImg, NEW_WAVE_PREPARER, numberPages, pageFoot, pageHead, preparedBy, siteLabel, type Frame, type Preparer } from './reportFrame.js';
 import { gapsFromMissing } from './gaps.js';
+import { fillAreas } from './observations.js';
 import { AREAS, evidenceCoverage, scrubUnsupportedClaims, type AreaKey, type Facts, type ReportFinding, type runModel } from './model.js';
 import type { GaData, GoogleAdsData, GscData, InstagramData, LinkedOutput, MetaAdsData } from './currents/linked.js';
 import { ASSISTANT_LABELS } from './currents/aiSearch.js';
@@ -32,8 +33,10 @@ import type { RoiScenarioResult } from './roi.js';
  * Every link must point at the GroundSwell portal (`portalLink` throws otherwise);
  * a partner's white-label reports carry no links at all, so they never name New Wave's site.
  *
- * Elements marked data-trim may be removed, last first, until their
- * data-fit box stops overflowing (render.ts), so long text never spills.
+ * Elements marked data-trim may be removed until their data-fit box stops
+ * overflowing (render.ts), so long text never spills: a bare data-trim
+ * goes first, last in the document first; data-trim="1", "2", … survive
+ * longer; a list emptied this way takes its heading with it.
  */
 
 export type ModelOutput = Awaited<ReturnType<typeof runModel>>;
@@ -156,8 +159,16 @@ ul{padding-left:1.1em}
 .base{background:${b.tint}}`;
 }
 
-export const listHtml = (items: string[], trim = true) =>
-  items.length ? `<ul>${items.map((i) => `<li${trim ? ' data-trim' : ''}>${esc(i)}</li>`).join('')}</ul>` : '';
+/**
+ * A list; with `trim`, each item may be removed to fit its box (render.ts),
+ * the lowest `keep` number first (`keep(index)`; 0 when not given).
+ */
+export const listHtml = (items: string[], trim = true, keep?: (index: number) => number) =>
+  items.length ? `<ul>${items.map((i, n) => `<li${trim ? trimAttr(keep?.(n) ?? 0) : ''}>${esc(i)}</li>`).join('')}</ul>` : '';
+const trimAttr = (keep: number) => (keep > 0 ? ` data-trim="${keep}"` : ' data-trim');
+/** On a slide, the first item of each column survives the others; the first fix survives them all. */
+const KEEP_FIRST = (n: number) => (n === 0 ? 1 : 0);
+const KEEP_FIX = (n: number) => (n === 0 ? 2 : 0);
 
 interface Kpi {
   value: string;
@@ -191,7 +202,8 @@ const kpiHtml = (items: Kpi[]) =>
 /** Legacy and manually released reports use the same evidence rules as newly modeled reports. */
 function safeReportData(d: ReportData): ReportData {
   const hasDemand = evidenceCoverage(d.facts).some(s => s.key === 'keywords' && s.status === 'checked');
-  return { ...d, model: { ...d.model, writeup: scrubUnsupportedClaims(d.model.writeup, d.facts).writeup,
+  const scrubbed = scrubUnsupportedClaims(d.model.writeup, d.facts).writeup;
+  return { ...d, model: { ...d.model, writeup: { ...scrubbed, areas: fillAreas(scrubbed.areas, d.facts) },
     ...(!hasDemand ? { roi: null, roi_sources: [], core_keywords: [], roi_note: 'Keyword demand and bids could not be verified for this run, so ad spend and return were not modeled. This does not establish low or zero demand.' } : {}),
   }, ...(!hasDemand ? { adplan: null, adcopy: null } : {}) };
 }
@@ -257,6 +269,41 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const hasPlan = (p: AdplanOutput | null): p is AdplanOutput => Boolean(p && p.ranked.length);
 
+/** The changes with a modeled return; one without (no published figure) is never printed as a row of its own. */
+export const modeledChanges = (p: AdplanOutput) => p.ranked.filter((c) => c.scenarios);
+/** Whether any change pays back in the medium case; without one, "What pays back first" says nothing and is left out. */
+export const paysBack = (p: AdplanOutput) => p.comparison.included.length > 0;
+/** The ad plan's rows worth running that carry a modeled return (the deck's ad plan slide). */
+const deckPlanRows = (p: AdplanOutput) => p.plan.rows.filter((r) => r.recommendation !== 'skip' && r.roi_tier !== 'not modeled');
+
+/**
+ * What the reports leave out because the data returned nothing to print
+ * (owner's rule, 2026-11-17: omit it, and mark it on the audit for review):
+ * a change with no modeled return, "What pays back first" when nothing pays
+ * back, and the deck's ad plan slide when no row is worth running. Listed in
+ * the full audit's "Sources and limits" under "For review later".
+ */
+export function reviewLater(p: AdplanOutput | null): string[] {
+  if (!p) return [];
+  const out: string[] = [];
+  const modeled = modeledChanges(p);
+  if (!paysBack(p)) {
+    const best = modeled[0];
+    out.push(
+      `What pays back first: no change pays back in the medium case on the data read this time${best?.scenarios ? ` (the best, “${best.title}”, nets ${money(best.scenarios.medium.net_year)} over 12 months after team time)` : ''}, so the ranking is left out of the audit, the slides and the summary. Review it once the business’s own figures (average sale, close rate) or its linked accounts are in.`
+    );
+  }
+  for (const c of p.ranked.filter((x) => !x.scenarios)) {
+    // The planner's reason ends "…, so it is ranked by its cost", which no longer holds once the change is left out.
+    const why = (unmodeledReason(c) ?? 'No published figure measures what it returns').replace(/,? so it is ranked by its cost\.?$/i, '').replace(/\.$/, '');
+    out.push(`${c.title}: its return was not modeled (${why[0].toLowerCase()}${why.slice(1)}), so it is left out of the ranking. Review it once the change is live and measured.`);
+  }
+  if (!deckPlanRows(p).length) {
+    out.push('The ad plan: no row is worth funding or testing at the rates read this time, so the slides leave it out; every row, its reason and its break-even sale are in the ad plan section. Review it once the business’s own figures or a linked ad account are in.');
+  }
+  return out;
+}
+
 /** One sentence: what the plan adds and returns, or that nothing pays back. */
 export function planLine(p: AdplanOutput): string {
   const c = p.comparison;
@@ -284,18 +331,26 @@ function todayTable(p: AdplanOutput) {
 }
 
 function rankedTable(p: AdplanOutput, limit: number) {
-  const rows = p.ranked.slice(0, limit).map((c) => {
+  const rows = modeledChanges(p).slice(0, limit).map((c, i) => {
     const note = unmodeledReason(c) ?? c.evidence;
-    return `<tr><td>${c.rank}</td><td>${esc(c.title)}${note ? `<div class="note">${esc(note)}</div>` : ''}</td><td>${esc(AREA_LABELS[c.area] ?? c.area)}</td><td>${num(c.hours)}</td><td>${esc(netRange(c))}</td><td>${esc(backPerDollar(c))}</td></tr>`;
+    return `<tr><td>${i + 1}</td><td>${esc(c.title)}${note ? `<div class="note">${esc(note)}</div>` : ''}</td><td>${esc(AREA_LABELS[c.area] ?? c.area)}</td><td>${num(c.hours)}</td><td>${esc(netRange(c))}</td><td>${esc(backPerDollar(c))}</td></tr>`;
   });
   return `<table class="ranked"><thead><tr><th>#</th><th>Change</th><th>Area</th><th>Team hours, first year</th><th>12-month net after team time, low to high</th><th>Back per $1, medium case</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+/** The average sale a row's medium case needs, beside the one the plan used; empty when its return is not modeled or the plan predates the figure. */
+export function breakEvenNote(r: PlanRow, p: AdplanOutput): string {
+  const sale = r.break_even_sale;
+  if (typeof sale !== 'number' || !Number.isFinite(sale) || r.roi_tier === 'not modeled') return '';
+  const used = p.angles.find((a) => a.id === r.angle_id)?.value?.per_customer[1];
+  return `Breaks even at an average sale of ${money(sale)}${typeof used === 'number' ? `; this plan uses ${money(used)}` : ''}.`;
 }
 
 function planRowsTable(p: AdplanOutput) {
   const rows = p.plan.rows.map((r) => {
     const m = r.scenarios.medium;
     const net = r.roi_tier === 'not modeled' ? NOT_MODELED : `${money(r.scenarios.low.year_net)} to ${money(r.scenarios.high.year_net)}`;
-    return `<tr><td>${esc(r.angle)}<div class="note">${esc(r.reason)}</div></td><td>${esc(r.platform_label)}</td><td>$${m.cpc.toFixed(2)}</td><td>${num(m.clicks)}</td><td>${money(m.spend)}</td><td>${esc(net)}</td><td>${CALLS[r.recommendation]}</td></tr>`;
+    return `<tr><td>${esc(r.angle)}<div class="note">${esc([r.reason, breakEvenNote(r, p)].filter(Boolean).join(' '))}</div></td><td>${esc(r.platform_label)}</td><td>$${m.cpc.toFixed(2)}</td><td>${num(m.clicks)}</td><td>${money(m.spend)}</td><td>${esc(net)}</td><td>${CALLS[r.recommendation]}</td></tr>`;
   });
   return `<table class="ranked"><thead><tr><th>Angle</th><th>Platform</th><th>Cost per click</th><th>Clicks a month</th><th>Ad spend a month</th><th>12-month net before team time, low to high</th><th>Call</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
@@ -303,7 +358,7 @@ function planRowsTable(p: AdplanOutput) {
 const unique = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 function returnSection(p: AdplanOutput, m: ModelOutput) {
-  return `<p>Every change the audit found is costed in team time and spend, modeled on published figures where they exist, and ranked by what it returns in the medium case. A change with no published figure is still listed, after the modeled ones, cheapest first.</p>
+  return `<p>Every change the audit found is costed in team time and spend, modeled on published figures where they exist, and ranked by what it returns in the medium case. A change with no published figure is not ranked here; it is listed under “For review later” in the sources.</p>
 ${todayTable(p)}<p class="muted">${esc(p.baseline.ad_spend_basis)}</p>
 <h3>Every change, ranked</h3>${rankedTable(p, 15)}
 <p>${esc(feeLine(m))} ${esc(TEAM_TIME)}</p>
@@ -341,11 +396,13 @@ function adPlanSection(p: AdplanOutput) {
     .map((r) => `${r.angle} on ${r.platform_label}: pull back if a lead costs more than ${money(r.stop_loss_cost_per_lead)} after 60 days.`);
   const rules = unique(p.plan.rows.flatMap((r) => r.conditions.map((c) => `${r.platform_label}: ${c}`)));
   const unmodeled = unique(p.plan.unmodeled.map((u) => `${GROUNDSWELL_CONFIG.platforms[u.platform]?.label ?? u.platform}: ${u.reason}`));
-  const small = p.plan.too_small.map((t) => `${t.angle}: about ${num(t.demand)} searches a month, too few for a search campaign of its own.`);
+  const small = p.plan.too_small.map((t) => `${t.angle}: about ${num(t.demand)} searches a month, too few for a search campaign of its own (the setup file asks for ${num(GROUNDSWELL_CONFIG.min_angle_searches)}).`);
   const angles = p.angles.map((a) => `${a.name}: ${a.why}`);
+  const rivalAds = Object.entries(p.plan.rival_ads ?? {}).filter(([, names]) => names?.length).map(([platform, names]) => `${GROUNDSWELL_CONFIG.platforms[platform as keyof typeof GROUNDSWELL_CONFIG.platforms]?.label ?? platform}: ${names!.join(', ')} (on record in the public ad libraries or Ahrefs paid pages; spend is not public).`);
   return `<p>An angle is a reason to choose the business that people actually search for. Each one is modeled on every ad platform its industry allows (profile: ${esc(p.industry.label)}), in a low, medium and high case; cost per click, clicks and spend are the medium case. A row's net is ad profit less ad spend, before team time; the ranking counts the team's time as well.</p>
 <h3>Angles</h3>${listHtml(angles, false)}
 ${planRowsTable(p)}
+${rivalAds.length ? `<h3>Competitors advertising</h3>${listHtml(rivalAds, false)}` : ''}
 ${stops.length ? `<h3>Stop-loss</h3>${listHtml(stops, false)}` : ''}
 ${rules.length ? `<h3>Platform rules</h3>${listHtml(rules, false)}` : ''}
 ${unmodeled.length || small.length ? `<h3>Not modeled</h3>${listHtml([...unmodeled, ...small], false)}` : ''}
@@ -398,7 +455,15 @@ function areaTables(key: AreaKey, f: Facts): string {
           p.engagement ? `${num(p.engagement.avg_reactions, 1)} / ${num(p.engagement.avg_comments, 1)}` : "–",
         ]);
       const fb = pages.length ? table(['Facebook Page', 'Followers', 'Likes', 'Rating (reviews)', 'Newest post', 'Posts read', 'Avg. reactions / comments'], pages) : '';
-      return ig + note + fb;
+      // TikTok: only the accounts tied to the business (by its site, its Instagram bio or a bio link to its site).
+      const tiktok = (f.social?.tiktok?.accounts ?? []).filter((a) => a.confirmed && !a.error);
+      const tt = tiktok.length
+        ? table(
+            ['TikTok', 'Followers', 'Likes', 'Videos', 'Posts, last 30 days', 'Median plays (recent)', 'Bio link'],
+            tiktok.map((a) => [`@${a.handle}`, num(a.followers), num(a.likes), num(a.videos), num(a.recent?.posts_last_30_days ?? null), num(a.recent?.median_plays ?? null), a.bio_link ?? 'None'])
+          )
+        : '';
+      return ig + note + fb + tt;
     }
     case 'website': {
       const s = f.site?.business;
@@ -525,12 +590,18 @@ function socialPlanSection(p: PlansOutput): string {
   return `${s.summary ? `<p class="summary">${esc(s.summary)}</p>` : ''}${platforms}${pillars}${week}`;
 }
 
+/** The two columns every area carries, in the client's words. */
+export const WORKING_TITLE = 'Working in your favor';
+export const COSTING_TITLE = 'Holding you back';
+export const NO_WORKING = 'Nothing in the data read for this area stands out yet; the evidence limits say what was not read.';
+export const NO_COSTING = 'Nothing measurable is holding this area back in the data read; the evidence limits say what was not read.';
+
 function areaWriteup(m: ModelOutput, key: AreaKey, trim: boolean) {
   const a = m.writeup.areas[key];
   return `${a.summary ? `<p class="summary">${esc(a.summary)}</p>` : ''}
 <div class="cols">
-  <div><h3>Observed strengths</h3>${listHtml(a.working, trim) || '<p class="muted">No additional supported strength was established by the available evidence.</p>'}</div>
-  <div><h3>Constraints and opportunities</h3>${listHtml(a.costing, trim) || '<p class="muted">No quantified loss was established; see the evidence limits.</p>'}</div>
+  <div><h3>${WORKING_TITLE}</h3>${listHtml(a.working, trim) || `<p class="muted">${NO_WORKING}</p>`}</div>
+  <div><h3>${COSTING_TITLE}</h3>${listHtml(a.costing, trim) || `<p class="muted">${NO_COSTING}</p>`}</div>
 </div>
 ${a.fixes.length ? `<h3>Fixes, in order</h3>${listHtml(a.fixes, trim)}` : ''}`;
 }
@@ -671,13 +742,13 @@ export function presenceSection(f: Facts, plan: PresenceOutput | null | undefine
   const rating = (x: { rating: number | null; reviews: number | null } | null | undefined) => (x ? `${x.rating ?? '–'}★ · ${num(x.reviews)}` : 'Not found');
   const parts: string[] = [];
   if (y || f.maps?.business) {
-    const rows = [[f.business.name, f.maps?.business ? rating(f.maps.business) : NOT_CHECKED, y ? rating(y.business) : NOT_CHECKED, y?.business ? (y.business.claimed === null ? '–' : y.business.claimed ? 'Yes' : 'No') : '–']];
-    for (const c of y?.competitors ?? []) rows.push([c.name, '–', rating(c.listing), c.listing ? (c.listing.claimed === null ? '–' : c.listing.claimed ? 'Yes' : 'No') : '–']);
+    const rows = [[f.business.name, f.maps?.business ? rating(f.maps.business) : NOT_CHECKED, y && !y.business_unread ? rating(y.business) : NOT_CHECKED, y?.business ? (y.business.claimed === null ? '–' : y.business.claimed ? 'Yes' : 'No') : '–']];
+    for (const c of y?.competitors ?? []) rows.push([c.name, '–', c.unread ? NOT_CHECKED : rating(c.listing), c.listing ? (c.listing.claimed === null ? '–' : c.listing.claimed ? 'Yes' : 'No') : '–']);
     parts.push(`<h3>Reviews</h3>${table(['Business', 'Google', 'Yelp', 'Yelp claimed'], rows)}${y?.reviews.length ? `<p class="muted">Newest Yelp excerpts:</p>${listHtml(y.reviews.map((x) => `${x.rating ?? '–'}★ (${x.posted_at?.slice(0, 10) ?? ''}): “${x.text}”`), false)}` : ''}`);
   }
   if (r) {
     parts.push(
-      `<h3>Reddit</h3><p>${r.business.mentions.length ? `${r.business.mentions.length} post${r.business.mentions.length === 1 ? '' : 's'} and comment${r.business.mentions.length === 1 ? '' : 's'} found name the business, in ${r.business.communities.map((c) => `r/${esc(c.name)}`).join(', ')}.` : 'No Reddit post or comment found names the business.'}</p>` +
+      `<h3>Reddit</h3><p>${r.business.mentions.length ? `${r.business.mentions.length} post${r.business.mentions.length === 1 ? '' : 's'} and comment${r.business.mentions.length === 1 ? '' : 's'} found name the business, in ${r.business.communities.map((c) => `r/${esc(c.name)}`).join(', ')}.` : r.business.unread ? 'Reddit could not be searched for the business’s name this time.' : 'No Reddit post or comment found names the business.'}</p>` +
         table(['Community', 'Post', 'Score', 'Date'], r.business.mentions.slice(0, 6).map((m) => [m.subreddit ? `r/${m.subreddit}` : '–', m.title ?? m.excerpt.slice(0, 90), num(m.score), m.posted_at?.slice(0, 10) ?? '–'])) +
         (r.category.questions.length ? `<p class="muted">Questions asked about the category${r.category.term ? ` (${esc(r.category.term)})` : ''}:</p>${listHtml(r.category.questions.slice(0, 5).map((q) => `${q.subreddit ? `r/${q.subreddit}: ` : ''}${q.title ?? ''}`), false)}` : '') +
         (r.tags.length ? `<p class="note">Tags: ${esc(r.tags.join(', '))}</p>` : '')
@@ -731,7 +802,7 @@ export function buildAuditHtml(d: ReportData): string {
         [0, 4].filter((i) => socialPlan.social_plan.week.length > i).map((i) => section('Ready to paste', i ? 'The first week of posts, continued' : 'The first week of posts', socialPlan.social_plan.week.slice(i, i + 4).map(postHtml).join(''))).join('')
       : '');
   const returnSections = p
-    ? section(`${next()} · Return`, 'What pays back first', returnSection(p, m)) +
+    ? (paysBack(p) ? section(`${next()} · Return`, 'What pays back first', returnSection(p, m)) : '') +
       section(`${next()} · Ad plan`, 'The ad plan', adPlanSection(p)) +
       (copy ? section(`${next()} · Ad copy`, 'Ad copy, ready to paste', adCopySection(copy)) : '')
     : section(
@@ -762,6 +833,7 @@ export function buildAuditHtml(d: ReportData): string {
     ...(linked?.services.filter((s) => s.ok).map((s) => `${s.source} (${linked.fetched_at.slice(0, 10)})`) ?? []),
   ].filter((s): s is string => Boolean(s));
   const missing = [...(d.gaps ?? gapsFromMissing(f.missing)), ...(linked?.services.filter((s) => !s.ok).map((s) => s.problem ?? `${s.label} could not be read this time.`) ?? [])];
+  const review = reviewLater(p);
   const dataLine = linkedLine(f);
 
   return numberPages(ownWording(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(f.business.name)} - Full Marketing Audit</title><style>
@@ -776,7 +848,7 @@ ${houseCss(b)}
 ${dataLine ? `<p class="muted">${esc(dataLine)}</p>` : ''}
 ${kpiHtml(kpis(f, m, p))}
 ${evidenceLimits(f, true)}
-<div class="callout-dark"><div class="kicker">The return we modeled</div><p>${esc(returnLine)}</p></div>
+${p && !paysBack(p) ? '' : `<div class="callout-dark"><div class="kicker">The return we modeled</div><p>${esc(returnLine)}</p></div>`}
 </div>${pageFoot(frame)}</section>
 ${priorityPages.join('')}
 ${areas}
@@ -792,7 +864,7 @@ ${m.writeup.assumptions?.length ? section('Planning basis', 'Assumptions that ch
 ${section(
   `${next()} · Sources`,
   'Sources and limits',
-  `<h3>Data used</h3>${listHtml(sources, false)}${missing.length ? `<h3>Not available this time</h3>${listHtml(missing, false)}` : ''}${m.writeup.cant_see.length ? `<h3>Needs owner access</h3>${listHtml(m.writeup.cant_see, false)}` : ''}<p class="muted">Ratings, followers and rankings change daily; figures are as of the dates above.</p>`
+  `<h3>Data used</h3>${listHtml(sources, false)}${missing.length ? `<h3>Not available this time</h3>${listHtml(missing, false)}` : ''}${review.length ? `<h3>For review later</h3>${listHtml(review, false)}` : ''}${m.writeup.cant_see.length ? `<h3>Needs owner access</h3>${listHtml(m.writeup.cant_see, false)}` : ''}<p class="muted">Ratings, followers and rankings change daily; figures are as of the dates above.</p>`
 )}
 </body></html>`, who));
 }
@@ -802,12 +874,12 @@ ${section(
 
 /** The ad plan slide: the rows worth running, medium case. */
 function deckPlanBody(p: AdplanOutput) {
-  const live = p.plan.rows.filter((r) => r.recommendation !== 'skip').slice(0, 6);
+  const live = deckPlanRows(p).slice(0, 6);
   if (!live.length) return `<p>No ad row is worth funding or testing. The full audit lists every row and why.</p>`;
   return `<table><thead><tr><th>Angle</th><th>Platform</th><th>Ad spend a month</th><th>12-month net before team time</th><th>Call</th></tr></thead><tbody>${live
     .map(
       (r) =>
-        `<tr><td>${esc(r.angle)}</td><td>${esc(r.platform_label)}</td><td>${money(r.scenarios.medium.spend)}</td><td>${r.roi_tier === 'not modeled' ? NOT_MODELED : money(r.scenarios.medium.year_net)}</td><td>${CALLS[r.recommendation]}</td></tr>`
+        `<tr><td>${esc(r.angle)}</td><td>${esc(r.platform_label)}</td><td>${money(r.scenarios.medium.spend)}</td><td>${money(r.scenarios.medium.year_net)}</td><td>${CALLS[r.recommendation]}</td></tr>`
     )
     .join('')}</tbody></table><p class="muted" style="margin-top:24px" data-trim>Skipped rows, platform rules, stop-losses and sources are in the full audit.</p>`;
 }
@@ -864,11 +936,15 @@ export function buildDeckHtml(d: ReportData, links: { audit: string }): string {
       k,
       i + 3,
       AREA_TITLES[k],
-      `${a.summary ? `<p class="lead">${esc(a.summary)}</p>` : ''}<div class="cols"><div><h3>Observed strengths</h3>${listHtml(a.working.slice(0, 3)) || '<p class="muted">No additional supported strength established.</p>'}</div><div><h3>Constraints and opportunities</h3>${listHtml(a.costing.slice(0, 3)) || '<p class="muted">No quantified loss established.</p>'}</div></div>${a.fixes.length ? `<h3>Recommended action</h3>${listHtml(a.fixes.slice(0, 2))}` : ''}`
+      `${a.summary ? `<p class="lead">${esc(a.summary)}</p>` : ''}<div class="cols"><div><h3>${WORKING_TITLE}</h3>${listHtml(a.working.slice(0, 3), true, KEEP_FIRST) || `<p class="muted">${NO_WORKING}</p>`}</div><div><h3>${COSTING_TITLE}</h3>${listHtml(a.costing.slice(0, 3), true, KEEP_FIRST) || `<p class="muted">${NO_COSTING}</p>`}</div></div>${a.fixes.length ? `<h3>Recommended action</h3>${listHtml(a.fixes.slice(0, 2), true, KEEP_FIX)}` : ''}`
     );
   }).join('');
 
   const plan = m.writeup.plan;
+  // A slide whose data printed nothing is left out (the full audit lists it under "For review later"), and the slides after it move up.
+  const showRoi = !p || paysBack(p);
+  const showAdPlan = Boolean(p && deckPlanRows(p).length);
+  const afterReturn = 10 + (showRoi ? 1 : 0) + (showAdPlan ? 1 : 0);
   const roiRows = scenarioRows(m)
     .map(({ key, label, r }) => `<tr${key === 'base' ? ' class="base"' : ''}><td>${label}</td><td>${money(r.steady_month.spend)}</td><td>${num(r.steady_month.leads)}</td><td>${money(r.year.net)}</td></tr>`)
     .join('');
@@ -916,16 +992,17 @@ ${areaSlides}
 ${slide('plan', 9, 'The 90-day plan', `<div class="cols" style="grid-template-columns:1fr 1fr 1fr"><div><h3>Weeks 1–2</h3>${listHtml(plan.weeks_1_2.slice(0, 3))}</div><div><h3>Weeks 3–6</h3>${listHtml(plan.weeks_3_6.slice(0, 3))}</div><div><h3>Weeks 7–12</h3>${listHtml(plan.weeks_7_12.slice(0, 3))}</div></div>`)}
 ${
   p
-    ? slide(
-        'roi',
-        10,
-        'What pays back first',
-        `<table><thead><tr><th>Change</th><th>12-month net after team time, medium case</th><th>Back per $1</th></tr></thead><tbody>${p.ranked
-          .slice(0, 5)
-          .map((c) => `<tr><td>${esc(c.title)}</td><td>${c.scenarios ? money(c.scenarios.medium.net_year) : NOT_MODELED}</td><td>${esc(backPerDollar(c))}</td></tr>`)
-          .join('')}</tbody></table><p style="margin-top:30px" data-trim>${esc(planLine(p))}</p><p class="muted" data-trim>${esc(feeLine(m))}</p>`
-      ) +
-      slide(AD_PLAN_SLIDE_ID, 11, 'The ad plan', deckPlanBody(p))
+    ? (showRoi
+        ? slide(
+            'roi',
+            10,
+            'What pays back first',
+            `<table><thead><tr><th>Change</th><th>12-month net after team time, medium case</th><th>Back per $1</th></tr></thead><tbody>${modeledChanges(p)
+              .slice(0, 5)
+              .map((c) => `<tr><td>${esc(c.title)}</td><td>${money(c.scenarios!.medium.net_year)}</td><td>${esc(backPerDollar(c))}</td></tr>`)
+              .join('')}</tbody></table><p style="margin-top:30px" data-trim>${esc(planLine(p))}</p><p class="muted" data-trim>${esc(feeLine(m))}</p>`
+          )
+        : '') + (showAdPlan ? slide(AD_PLAN_SLIDE_ID, showRoi ? 11 : 10, 'The ad plan', deckPlanBody(p)) : '')
     : slide(
         'roi',
         10,
@@ -935,11 +1012,11 @@ ${
           : `<p>${esc(m.roi_note ?? 'No return was modeled.')}</p>`
       )
 }
-${bench ? benchmarkSlides(bench, slide, p ? 12 : 11) : ''}
-${week ? slide(CONTENT_SLIDE_ID, (p ? 12 : 11) + (bench ? BENCHMARK_SLIDE_IDS.length : 0), 'The first week of posts', contentWeekBody(week)) : ''}
+${bench ? benchmarkSlides(bench, slide, afterReturn) : ''}
+${week ? slide(CONTENT_SLIDE_ID, afterReturn + (bench ? BENCHMARK_SLIDE_IDS.length : 0), 'The first week of posts', contentWeekBody(week)) : ''}
 ${slide(
   'next',
-  (p ? 12 : 11) + (bench ? BENCHMARK_SLIDE_IDS.length : 0) + (week ? 1 : 0),
+  afterReturn + (bench ? BENCHMARK_SLIDE_IDS.length : 0) + (week ? 1 : 0),
   'Next steps',
   `${listHtml(m.writeup.next_steps)}<p class="cta" style="margin-top:50px">${d.preparer ? 'Full audit (PDF) in your portal' : `<a href="${esc(auditLink)}">Full audit (PDF)</a>`}</p>`
 )}
@@ -956,6 +1033,7 @@ function summaryPlan(p: AdplanOutput, m: ModelOutput) {
   const line = p.comparison.included.length
     ? `With the plan: ${money(w.added_monthly_spend.medium)} a month in added ad spend and ${num(w.team_hours)} team hours, ${money(w.net_year.low)} to ${money(w.net_year.high)} over 12 months.`
     : planLine(p);
+  if (!paysBack(p)) return '';
   return `<h3>What pays back first</h3>
 ${top.length ? `<table><thead><tr><th>Change</th><th>12-month net after team time, medium case</th><th>Back per $1</th></tr></thead><tbody>${top.map((c) => `<tr><td>${esc(c.title)}</td><td>${money(c.scenarios!.medium.net_year)}</td><td>${esc(backPerDollar(c))}</td></tr>`).join('')}</tbody></table>` : ''}
 <p class="muted" data-trim>${esc(line)} ${esc(feeLine(m))}</p>`;

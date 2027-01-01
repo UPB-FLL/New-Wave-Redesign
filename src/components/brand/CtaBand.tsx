@@ -1,4 +1,4 @@
-import { ArrowRight, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useContent } from '../../lib/useContent';
 import { CurrentField } from './CurrentField';
@@ -27,7 +27,6 @@ export function CtaBand({ title, description, actionLabel = 'Request an assessme
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
           <Link to={actionTo} className="btn-primary">
             {actionLabel}
-            <ArrowRight size={17} aria-hidden="true" />
           </Link>
           <a href={`tel:${phone.replace(/\D/g, '')}`} className="btn-ghost-dark">
             <Phone size={16} aria-hidden="true" />

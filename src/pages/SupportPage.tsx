@@ -31,7 +31,7 @@ const channels: Array<{
   {
     id: 'portal',
     label: 'Customer login',
-    blurb: 'Sign in to see your live SuperOps tickets and their status.',
+    blurb: 'Sign in to see your live support tickets and their status.',
     icon: LogIn,
     accent: 'var(--nw-tide-blue)',
   },
@@ -106,7 +106,7 @@ export default function SupportPage() {
                         }}
                       >
                         <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-md" style={{ background: 'var(--nw-pure-white)', color: active ? option.accent : 'var(--nw-slate)' }}>
-                          <Icon size={18} />
+                          <Icon size={18} aria-hidden="true" />
                         </span>
                         <span className="mb-1 block font-semibold text-brand-navy">{option.label}</span>
                         <span className="block text-xs leading-relaxed text-[var(--nw-slate)]">{option.blurb}</span>
