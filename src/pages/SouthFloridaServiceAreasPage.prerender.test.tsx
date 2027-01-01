@@ -31,6 +31,10 @@ describe('the South Florida page', () => {
   it('links the six services and states the published rates', () => {
     for (const slug of ['managed-it-services', 'live-it-support', 'cybersecurity', 'cloud-solutions', 'network-infrastructure', 'it-repair-upgrades']) {
       expect(main).toContain(`href="/service-category/${slug}"`);
+      // Owner, 2027-01-01: the underline takes the link's own colour (navy here), not Signal Cyan (2.08:1 on a light band).
+      const link = main.match(new RegExp(`<a[^>]*href="/service-category/${slug}"[^>]*>`))?.[0] ?? '';
+      expect(link).toMatch(/class="nw-link text-\[var\(--nw-current-navy\)\]/);
+      expect(link).not.toContain('signal-cyan');
     }
     for (const key of ['computer', 'user', 'server', 'location'] as const) expect(text).toContain(usd(PUBLISHED_RATES[key].dollars));
   });

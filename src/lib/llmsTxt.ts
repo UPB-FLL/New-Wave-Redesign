@@ -489,6 +489,8 @@ function isDropped(element: HtmlElement): boolean {
   if (DROPPED_TAGS.has(element.tag)) return true;
   // The hidden attribute, not a class of that name: a class may hide an element at one screen width only.
   if (element.attrs['aria-hidden'] === 'true' || element.attrs.hidden !== undefined) return true;
+  // A repeated call to action (data-nosnippet, which also keeps it out of a search result's snippet) is not the page's copy.
+  if (element.attrs['data-nosnippet'] !== undefined) return true;
   // A header without a heading is the site's bar, not a page's opening.
   return element.tag === 'header' && !hasHeading(element);
 }

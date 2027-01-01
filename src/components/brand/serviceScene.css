@@ -1,0 +1,182 @@
+/*
+ * The moving picture in a service page's header (ServiceScene), in the
+ * homepage hero picture's colours. Every animation runs only under
+ * data-motion="on" (set after hydration, never with reduced motion) and only
+ * while the picture is on screen (data-visible="yes"); the reduced-motion
+ * query stops them again as a second guard. State changes ease out
+ * (cubic-bezier(0.23, 1, 0.32, 1)); only transform, opacity and SVG paint move.
+ */
+
+.nw-service-scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid rgba(232, 239, 241, 0.14);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(16, 30, 45, 0.94) 0%, rgba(9, 19, 29, 0.9) 100%);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, 0.75);
+  padding: 20px;
+  color: #f7fafb;
+}
+
+@media (min-width: 640px) {
+  .nw-service-scene {
+    grid-template-columns: minmax(0, 284fr) minmax(0, 210fr);
+    column-gap: 6px;
+    padding: 24px;
+  }
+}
+
+.nw-service-diagram {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .nw-service-diagram { max-width: none; }
+}
+
+/* The rect's fill is the dot pattern (an attribute), so only the dot is coloured here. */
+.nw-service-dots { opacity: 0.16; }
+#nw-service-dots circle { fill: #e8eff1; }
+
+/* Currents from the service to each part. */
+.nw-service-link {
+  fill: none;
+  stroke: #317b92;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3 6;
+  opacity: 0.75;
+  transition: stroke 300ms cubic-bezier(0.23, 1, 0.32, 1), opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.nw-service-link[data-active] {
+  stroke: #31c6cf;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.nw-service-packets circle { fill: #317b92; opacity: 0.8; }
+.nw-service-packets[data-active] circle { fill: #31c6cf; opacity: 1; }
+.nw-service-packets[data-active] circle + circle { fill: #62be68; }
+
+/* The service itself, with a ping going out. */
+.nw-service-hub-disc {
+  fill: #101e2d;
+  stroke: #31c6cf;
+  stroke-width: 1.6;
+}
+
+.nw-service-hub-icon { color: #31c6cf; }
+
+.nw-service-ping {
+  fill: none;
+  stroke: #31c6cf;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nw-service-scene[data-motion='on'][data-visible='yes'] .nw-service-ping {
+  animation: nw-service-ping 3.6s ease-out infinite;
+}
+
+.nw-service-scene[data-motion='on'][data-visible='yes'] .nw-service-ping-late {
+  animation-delay: 1.8s;
+}
+
+@keyframes nw-service-ping {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* The three parts. */
+.nw-service-node-disc {
+  fill: #101e2d;
+  stroke: #317b92;
+  stroke-width: 1.6;
+  transition: fill 300ms cubic-bezier(0.23, 1, 0.32, 1), stroke 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.nw-service-node[data-active] .nw-service-node-disc {
+  fill: rgba(49, 198, 207, 0.16);
+  stroke: #31c6cf;
+}
+
+.nw-service-node-icon {
+  color: #e8eff1;
+  transition: color 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.nw-service-node[data-active] .nw-service-node-icon { color: #31c6cf; }
+
+/* A ring leaves a part once, as the light reaches it. */
+.nw-service-halo {
+  fill: none;
+  stroke: #62be68;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.nw-service-scene[data-motion='on'][data-visible='yes'] .nw-service-node[data-active] .nw-service-halo {
+  animation: nw-service-halo 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes nw-service-halo {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+
+/* The parts' names, one per row beside its node. Phones show the drawing alone. */
+.nw-service-parts {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .nw-service-parts {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.nw-service-parts li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.nw-service-parts span {
+  border-left: 2px solid rgba(49, 123, 146, 0.55);
+  padding: 2px 0 2px 12px;
+  font-family: var(--nw-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(232, 239, 241, 0.8);
+  transition: color 300ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.nw-service-parts li[data-active] span {
+  border-left-color: #31c6cf;
+  color: #f7fafb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-service-scene *,
+  .nw-service-scene *::before,
+  .nw-service-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
