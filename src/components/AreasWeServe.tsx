@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { Section } from './brand/Section';
@@ -22,9 +21,9 @@ const MORE_LINKS = [
   { label: 'the New Wave IT blog', href: '/blog' },
 ] as const;
 
-const LIGHT_LINK = 'font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]';
+const LIGHT_LINK = 'nw-link font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]';
 /** On the homepage's dark band: Signal Cyan (8:1 on Current Navy), lighter on hover. */
-const DARK_LINK = 'font-semibold text-[var(--nw-signal-cyan)] transition-colors hover:text-[var(--nw-cloud-white)]';
+const DARK_LINK = 'nw-link font-semibold text-[var(--nw-signal-cyan)] transition-colors hover:text-[var(--nw-cloud-white)]';
 
 type AreasWeServeProps = {
   tone?: BandTone;
@@ -51,9 +50,8 @@ export default function AreasWeServe({ tone = 'white', currentPath }: AreasWeSer
       <ul className="mt-8 grid max-w-5xl gap-x-10 md:grid-cols-2">
         {AREA_LINKS.map((link) => (
           <li key={link.href} className="border-t py-4" style={{ borderColor: bandHairline(tone) }}>
-            <Link to={link.href} className={`inline-flex items-center gap-1.5 text-base ${linkClass}`}>
+            <Link to={link.href} className={`text-base ${linkClass}`}>
               {link.label}
-              <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </li>
         ))}

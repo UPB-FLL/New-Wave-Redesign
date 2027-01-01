@@ -138,6 +138,10 @@ describe('PricingPage', () => {
     expect(within(seawall).getByRole('cell', { name: 'Endpoint (computer or server)' })).toBeInTheDocument();
     for (const item of SEAWALL_INCLUDES) expect(within(seawall).getByText(item)).toBeInTheDocument();
     expect(within(seawall).getByRole('link', { name: 'See every Seawall feature' })).toHaveAttribute('href', '/service-category/cybersecurity/seawall');
+    // No arrow follows the link (owner, 2027-01-01, "Option A"); the underline marks it.
+    const seawallLink = within(seawall).getByRole('link', { name: 'See every Seawall feature' });
+    expect(seawallLink).toHaveClass('nw-link');
+    expect(seawallLink.querySelector('svg')).toBeNull();
     // The questions follow the builder and come before the contact form; eight with the rates on the page.
     const faqTitle = screen.getByRole('heading', { name: 'Pricing questions' });
     expect(builder.compareDocumentPosition(faqTitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

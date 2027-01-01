@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, Cloud, Headphones, Mail, MapPin, Monitor, Network, Phone, ShieldCheck, Siren, Wrench, type LucideIcon } from 'lucide-react';
+import { Clock, Cloud, Headphones, Mail, MapPin, Monitor, Network, Phone, ShieldCheck, Siren, Wrench, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckList } from '../components/brand/CheckList';
@@ -187,14 +187,13 @@ const jsonLd = servicePageJsonLd({
   faqs,
 });
 
-const linkClass = 'font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]';
+const linkClass = 'nw-link font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]';
 const hairline = { borderColor: 'var(--nw-mist-gray)' };
 
-function ArrowLink({ to, children }: { to: string; children: string }) {
+function TextLink({ to, children }: { to: string; children: string }) {
   return (
-    <Link to={to} className={`inline-flex items-center gap-1.5 text-base ${linkClass}`}>
+    <Link to={to} className={`text-base ${linkClass}`}>
       {children}
-      <ArrowRight size={15} className="shrink-0" aria-hidden="true" />
     </Link>
   );
 }
@@ -227,7 +226,6 @@ export default function SouthFloridaServiceAreasPage() {
           <>
             <Link to="/contact" className="btn-primary">
               Get a free IT assessment
-              <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <a href={phoneHref} className="btn-ghost-dark">
               <Phone size={16} aria-hidden="true" />
@@ -273,7 +271,7 @@ export default function SouthFloridaServiceAreasPage() {
                   <p className="mt-2 text-base leading-relaxed text-[var(--nw-slate)]">Including {listed(county.cities)}.</p>
                   <ul className="mt-3 flex flex-col gap-x-8 gap-y-2 sm:flex-row sm:flex-wrap">
                     {county.links.map((link) => (
-                      <li key={link.href}><ArrowLink to={link.href}>{link.label}</ArrowLink></li>
+                      <li key={link.href}><TextLink to={link.href}>{link.label}</TextLink></li>
                     ))}
                   </ul>
                 </div>
@@ -298,7 +296,7 @@ export default function SouthFloridaServiceAreasPage() {
               />
             ))}
           </Ledger>
-          <p className="mt-8"><ArrowLink to="/services">See all IT services</ArrowLink></p>
+          <p className="mt-8"><TextLink to="/services">See all IT services</TextLink></p>
         </Section>
 
         <Section id="why-new-wave-it" tone="white">
@@ -320,7 +318,7 @@ export default function SouthFloridaServiceAreasPage() {
                 title="What do managed IT services cost in South Florida?"
                 description="New Wave IT charges per unit, per month, from a published price list. These are the main rates; your quote depends on how many of each you have."
               />
-              <p className="mt-6"><ArrowLink to="/pricing">See the full price list and build a quote</ArrowLink></p>
+              <p className="mt-6"><TextLink to="/pricing">See the full price list and build a quote</TextLink></p>
             </div>
             <dl className="self-start rounded-lg border px-6" style={{ background: 'var(--nw-pure-white)', ...hairline }}>
               {rates.map(({ key, label }) => (

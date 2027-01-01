@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckList } from '../components/brand/CheckList';
 import { CtaBand } from '../components/brand/CtaBand';
@@ -63,7 +62,7 @@ export default function ServiceDetailPage() {
         <PageHeader
           title="Service not found"
           description="This service detail page is not available."
-          actions={<Link to="/services" className="btn-primary">Back to services <ArrowRight size={14} /></Link>}
+          actions={<Link to="/services" className="btn-primary">Back to services</Link>}
         />
         <Footer />
       </div>
@@ -79,7 +78,7 @@ export default function ServiceDetailPage() {
         description={service.description}
         actions={
           <>
-            <Link to="/contact" className="btn-primary">Request an assessment <ArrowRight size={14} /></Link>
+            <Link to="/contact" className="btn-primary">Request an assessment</Link>
             <Link to="/pricing" className="btn-ghost-dark">See pricing</Link>
           </>
         }

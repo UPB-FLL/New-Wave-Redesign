@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   Briefcase,
   ChevronDown,
   Cloud,
@@ -196,7 +195,6 @@ export default function Navbar() {
                           Our growth division, powered by GroundSwell: data, integrations, and smart advertising
                         </span>
                       </span>
-                      <ArrowRight size={15} className="shrink-0 text-brand-tide-blue" />
                     </Link>
                     ) : null}
                     <Link
@@ -206,9 +204,8 @@ export default function Navbar() {
                       style={{ borderColor: 'var(--nw-mist-gray)' }}
                     >
                       <span style={{ color: 'var(--nw-slate)' }}>Not sure where to start?</span>
-                      <span className="flex items-center gap-1.5 font-semibold text-brand-tide-blue">
+                      <span className="nw-link font-semibold text-brand-tide-blue">
                         View all services
-                        <ArrowRight size={15} />
                       </span>
                     </Link>
                   </div>
@@ -292,10 +289,9 @@ export default function Navbar() {
                   <Link
                     to="/services"
                     onClick={closeMobileNavigation}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-brand-tide-blue"
+                    className="nw-link text-sm font-semibold text-brand-tide-blue"
                   >
                     View all services
-                    <ArrowRight size={15} />
                   </Link>
 {DIVISION_PUBLISHED ? (
                   <Link

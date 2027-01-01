@@ -1,4 +1,4 @@
-import { ArrowRight, Award, CheckCircle2, Clock, Cloud, Lightbulb, Users, type LucideIcon } from 'lucide-react';
+import { Award, CheckCircle2, Clock, Cloud, Lightbulb, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
 import { CheckList } from './brand/CheckList';
@@ -119,7 +119,6 @@ export default function WhyUs({ variant = 'home', tone = 'white' }: { variant?: 
             {variant === 'home' ? (
               <Link to="/contact" className="btn-primary mt-8">
                 {content.cta_label || WHYUS_DEFAULT_CTA}
-                <ArrowRight size={17} aria-hidden="true" />
               </Link>
             ) : null}
           </div>

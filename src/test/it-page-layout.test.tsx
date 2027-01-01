@@ -122,6 +122,9 @@ describe('New Wave IT page layout', () => {
 
     expectStandardLayout(container);
     if (!KEEPS_BOXES.includes(routePath)) expect(boxedCardGroups(container), 'groups of boxed cards').toEqual([]);
+    // Owner, 2027-01-01 ("Option A"): no arrow follows link or button text.
+    const arrows = [...container.querySelectorAll('a svg[class*="lucide-arrow"], button svg[class*="lucide-arrow"]')];
+    expect(arrows.map((arrow) => arrow.closest('a, button')?.textContent?.trim().slice(0, 40)), 'arrows after link or button text').toEqual([]);
     const trail = container.querySelector('nav[aria-label="Breadcrumb"]');
     expect(trail, 'breadcrumb').not.toBeNull();
     const crumbs = route.meta.breadcrumbs ?? [];

@@ -20,6 +20,18 @@ describe('RelatedLinks', () => {
     expect(container.querySelector('li')?.textContent).toContain('Endpoint protection, monitoring, and email filtering.');
   });
 
+  // Owner, 2027-01-01 ("Option A"): no arrow follows a link; the underline marks it.
+  it('underlines each link and puts no arrow after it', () => {
+    const { container } = render(<MemoryRouter><RelatedLinks links={links} /></MemoryRouter>);
+    const anchors = [...container.querySelectorAll('li a')];
+
+    expect(anchors).toHaveLength(2);
+    for (const anchor of anchors) {
+      expect(anchor).toHaveClass('nw-link', 'text-[var(--nw-tide-blue)]');
+      expect(anchor.querySelector('svg')).toBeNull();
+    }
+  });
+
   it('takes a title, and renders nothing without links', () => {
     const titled = render(<MemoryRouter><RelatedLinks title="Other areas we serve" links={links} tone="base" /></MemoryRouter>);
     expect(titled.container.querySelector('h2')?.textContent).toBe('Other areas we serve');

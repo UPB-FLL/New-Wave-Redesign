@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Services, { SERVICES_DEFAULT_DESCRIPTION, SERVICES_DEFAULT_TITLE } from '../components/Services';
@@ -25,7 +24,6 @@ export default function ServicesPage() {
           <>
             <Link to="/contact" className="btn-primary">
               Request an assessment
-              <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <Link to="/pricing" className="btn-ghost-dark">See pricing</Link>
           </>

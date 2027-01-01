@@ -1,4 +1,4 @@
-import { ArrowRight, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../lib/useContent';
@@ -109,7 +109,6 @@ export default function Hero() {
             <div className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row">
               <button type="button" onClick={() => navigate('/contact')} className="btn-primary">
                 {content.cta_primary || 'Request an assessment'}
-                <ArrowRight size={16} aria-hidden="true" />
               </button>
               {/* With a phone in the CMS the second button calls it (its label reads "Call Us Now"). */}
               {content.phone ? (

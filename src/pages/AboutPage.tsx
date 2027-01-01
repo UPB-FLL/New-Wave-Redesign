@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import About, { ABOUT_DEFAULT_INTRO, ABOUT_DEFAULT_TITLE } from '../components/About';
@@ -23,7 +22,6 @@ export default function AboutPage() {
         actions={
           <Link to="/contact" className="btn-primary">
             Request an assessment
-            <ArrowRight size={17} aria-hidden="true" />
           </Link>
         }
       />

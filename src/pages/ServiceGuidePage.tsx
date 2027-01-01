@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowRight, AlertCircle, TrendingUp, Shield, Users, Zap, BarChart3, ChevronDown } from 'lucide-react';
+import { AlertCircle, TrendingUp, Shield, Users, Zap, BarChart3, ChevronDown } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { CheckList } from '../components/brand/CheckList';
@@ -473,7 +473,7 @@ export default function ServiceGuidePage() {
         <PageHeader
           title="Guide not found"
           description="This service guide is not available."
-          actions={<Link to="/services" className="btn-primary">Back to services <ArrowRight size={16} aria-hidden="true" /></Link>}
+          actions={<Link to="/services" className="btn-primary">Back to services</Link>}
         />
         <Footer />
       </div>
@@ -490,7 +490,6 @@ export default function ServiceGuidePage() {
         actions={
           <Link to="/contact" className="btn-primary">
             Request an assessment
-            <ArrowRight size={17} aria-hidden="true" />
           </Link>
         }
       />

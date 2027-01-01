@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { PageHeader } from '../components/brand/PageHeader';
 import { Section } from '../components/brand/Section';
@@ -45,7 +44,6 @@ export default function NotFoundPage() {
               <li key={link.to}>
                 <Link to={link.to} className="flex items-center justify-between rounded-lg border px-4 py-3 text-[var(--nw-current-navy)] no-underline transition-colors hover:border-[var(--nw-tide-blue)]" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
                   {link.label}
-                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </li>
             ))}

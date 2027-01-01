@@ -1,4 +1,4 @@
-import { ArrowRight, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Crumb } from '../../lib/pageMeta';
 import { SERVICE_GUIDE_SUMMARIES } from '../../lib/serviceGuides';
@@ -106,7 +106,6 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
           <>
             <Link to="/contact" className="btn-primary">
               {actionLabel}
-              <ArrowRight size={17} aria-hidden="true" />
             </Link>
             {readNextLink(data.seoLink) ? (
               <Link to={data.seoLink} className="btn-ghost-dark">{data.guideLabel || 'Read the guide'}</Link>
@@ -135,9 +134,8 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
               <CheckList items={data.highlights} dense className="mt-5" />
               {/* The local pages' breadcrumb skips Services, so this is their way back to the full list. */}
               <div className="mt-6 border-t pt-4" style={{ borderColor: 'var(--nw-mist-gray)' }}>
-                <Link to="/services" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
+                <Link to="/services" className="nw-link text-sm font-semibold text-[var(--nw-tide-blue)] transition-colors hover:text-[var(--nw-current-navy)]">
                   See all IT services
-                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </aside>

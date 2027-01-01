@@ -196,6 +196,16 @@
 }
 
 @layer components {
+  /* A text link. No arrow follows it (owner, 2027-01-01: "Option A"), so the
+     underline is what marks it. It takes the link's own colour: Tide Blue on a
+     light band (4.8:1 on white; a Signal Cyan line there is 2.08:1) and Signal
+     Cyan on a dark one (8.1:1 on Current Navy). */
+  .nw-link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
   /* Ledger: rows under hairlines, in place of a grid of boxed cards. The line
      is Current Navy at 14%, so it shows on white and on Cloud White alike. */
   .nw-ledger {

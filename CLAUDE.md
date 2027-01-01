@@ -2,6 +2,50 @@
 
 ## Recent Changes
 
+### No arrow after link or button text ("Option A") (2027-01-01)
+
+Owner's asks: "Yes give mockups" (the design audit's second style item: an
+arrow after link and button text, 186 of them on 30 pages, up to 16 on one),
+then "Option A" from the mockups (A: no arrows, text links underlined; B: a
+lone "see all" link keeps its arrow). Buttons are plain now and a text link
+is underlined. Nothing on the division side changed (its 21 built pages are
+byte-identical).
+
+- **Removed**: every `ArrowRight` after a label in `src/components` and
+  `src/pages` (36 in 24 files): the primary buttons (page headers, `CtaBand`,
+  the hero, Why Us, the cybersecurity hero and closing band, the detail
+  pages, `/codenest`), the text links (`RelatedLinks`, `AreasWeServe`, "See
+  all IT services", the Seawall link on `/pricing`, "Read guide" on `/blog`,
+  the South Florida page's links), the homepage service cards' link line and
+  industry cards, the 404 page's tiles, and the Services menu (the division
+  row, "View all services", and the phone sheet). `CybersecurityServices`'
+  linked row loses its `ArrowUpRight`.
+- **Kept**: the hero picture's three rows (`HeroScene.tsx`, `ArrowUpRight`),
+  the only arrows left on the site; the breadcrumb's chevron, which sits
+  between links, not after one.
+- **`.nw-link`** (`index.css`): underline, 2px, 4px offset, in the link's own
+  colour: Tide Blue on a light band (4.8:1 on white) and Signal Cyan on a
+  dark one (8.1:1 on Current Navy). The mockup drew the line Signal Cyan on
+  white, which measures 2.08:1, so it was not used there. A text link that
+  lost its arrow carries it, and so do the links that share those styles
+  (`AreasWeServe`'s "Also see" sentence; the South Florida page's directions,
+  phone and email). The page's `ArrowLink` is `TextLink`.
+- **Measured** (48 pages, a browser at 390 and 1280px, against a build of
+  main): arrows in links and buttons 186 to 3 (the hero picture), pages with
+  any 30 to 1; no desktop page changed height (`/` and `/services` are 23px
+  shorter on a phone); visible text, every link's target, every heading,
+  head and JSON-LD, `llms.txt`, `llms-full.txt` and the sitemap the same.
+- **Not changed** (parked): the South Florida page's six service links keep
+  their Signal Cyan underline under navy text (2.08:1, older than this
+  change).
+- **Tests**: `design-floor.test.ts` (no `ArrowRight` in the source,
+  `ArrowUpRight` only in the hero picture, no typed arrow; the underline's
+  rule and its contrast on each ground; where `nw-link` is used);
+  `it-page-layout.test.tsx` fails any IT route with an arrow icon inside a
+  link or button; `RelatedLinks.test.tsx`; the new `BlogPage.test.tsx`; the
+  Seawall link in `PricingPage.test.tsx`; the pin in
+  `ServiceCategoryPage.prerender.test.tsx`.
+
 ### Card grids are ledger rows ("Option a") (2027-01-01)
 
 Owner's asks: "Mock up the card grids" (the design audit's first style item:

@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { seawallPrice } from '../../lib/publishedRates';
 import { Link } from 'react-router-dom';
 import { IT_PAGE_META } from '../../lib/routeMeta';
@@ -16,7 +15,6 @@ export default function CybersecurityHero() {
         <>
           <Link to="/contact" className="btn-primary">
             Get a security assessment
-            <ArrowRight size={17} aria-hidden="true" />
           </Link>
           <a href="#services" className="btn-ghost-dark">Explore solutions</a>
         </>
