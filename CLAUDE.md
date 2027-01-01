@@ -35,16 +35,23 @@ byte-identical).
   any 30 to 1; no desktop page changed height (`/` and `/services` are 23px
   shorter on a phone); visible text, every link's target, every heading,
   head and JSON-LD, `llms.txt`, `llms-full.txt` and the sitemap the same.
-- **Not changed** (parked): the South Florida page's six service links keep
-  their Signal Cyan underline under navy text (2.08:1, older than this
-  change).
+- **The South Florida page's six service links** (owner, same day: "Yes"):
+  their underline was Signal Cyan under navy text (1.98:1 on Cloud White);
+  they carry `nw-link` now, so the line is navy like the text (16.1:1) and
+  turns Tide Blue with it on hover. Only that page's HTML changed (six
+  class attributes).
+- **Not changed** (parked): the policy and legal pages' in-text links keep a
+  Signal Cyan line under Tide Blue text (`LEGAL_LINK_CLASS` and four
+  `LINK_CLASS` copies). `design-floor.test.ts` lists those five files and
+  fails on a cyan underline anywhere else.
 - **Tests**: `design-floor.test.ts` (no `ArrowRight` in the source,
   `ArrowUpRight` only in the hero picture, no typed arrow; the underline's
   rule and its contrast on each ground; where `nw-link` is used);
   `it-page-layout.test.tsx` fails any IT route with an arrow icon inside a
   link or button; `RelatedLinks.test.tsx`; the new `BlogPage.test.tsx`; the
   Seawall link in `PricingPage.test.tsx`; the pin in
-  `ServiceCategoryPage.prerender.test.tsx`.
+  `ServiceCategoryPage.prerender.test.tsx`; the six links in
+  `SouthFloridaServiceAreasPage.prerender.test.tsx`.
 
 ### Card grids are ledger rows ("Option a") (2027-01-01)
 

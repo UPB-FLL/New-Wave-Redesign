@@ -291,7 +291,7 @@ export default function SouthFloridaServiceAreasPage() {
                 key={href}
                 as="li"
                 icon={icon}
-                title={<Link to={href} className="text-[var(--nw-current-navy)] underline decoration-[var(--nw-signal-cyan)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--nw-tide-blue)]">{title}</Link>}
+                title={<Link to={href} className="nw-link text-[var(--nw-current-navy)] transition-colors hover:text-[var(--nw-tide-blue)]">{title}</Link>}
                 description={description}
               />
             ))}

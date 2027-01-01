@@ -131,8 +131,22 @@ describe('the design floor on the New Wave IT pages', () => {
       'src/components/Services.tsx': 1,
       'src/components/Navbar.tsx': 2,
       'src/pages/BlogPage.tsx': 1,
-      'src/pages/SouthFloridaServiceAreasPage.tsx': 1,
+      'src/pages/SouthFloridaServiceAreasPage.tsx': 2,
     };
     for (const [file, count] of Object.entries(uses)) expect(read(file).match(/\bnw-link\b/g)?.length, file).toBe(count);
+  });
+
+  // Owner, 2027-01-01: "Yes" to bringing the South Florida page's six service links
+  // in line. A Signal Cyan line on a light band is 2.08:1, so no underline is given
+  // that colour. The policy and legal pages' in-text links still are (left as found).
+  it('draws no new underline in Signal Cyan', () => {
+    const files = [...new Set(offenders(/decoration-\[var\(--nw-signal-cyan\)\]|decoration-brand-signal-cyan/).map((hit) => hit.split(':')[0]))].sort();
+    expect(files).toEqual([
+      'src/components/legal/LegalDocument.tsx',
+      'src/pages/CookiePolicyPage.tsx',
+      'src/pages/LegalMasterServicesAgreementPage.tsx',
+      'src/pages/PrivacyPolicyPage.tsx',
+      'src/pages/TermsAndConditionsPage.tsx',
+    ]);
   });
 });
