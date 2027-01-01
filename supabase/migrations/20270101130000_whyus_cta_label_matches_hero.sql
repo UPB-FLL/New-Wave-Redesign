@@ -7,7 +7,7 @@
 -- Guarded on the md5 of the row as snapshotted
 -- (docs/geo/evidence/2027-01-01/site_content-whyus-cta-label.snapshot.json):
 -- a row edited since is left alone. Idempotent; never raises. Exact restore:
--- supabase/rollbacks/20270101120000_restore_whyus_cta_label.sql.
+-- supabase/rollbacks/20270101130000_restore_whyus_cta_label.sql.
 
 update public.site_content
 set value = $t$Get a Free Assessment$t$, updated_at = now()

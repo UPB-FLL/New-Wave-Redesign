@@ -81,7 +81,7 @@ head, JSON-LD, `llms.txt`, `llms-full.txt` or sitemap changed.
   each. The homepage's hero and Why Us buttons are two CMS labels
   (production: "Get a Free Assessment" and "Schedule a Free Assessment");
   owner, same day: "Align homepage buttons": `whyus.cta_label` takes the
-  hero's words (migration `20270101120000`, guarded on the md5 of the
+  hero's words (migration `20270101130000`, guarded on the md5 of the
   snapshot in `docs/geo/evidence/2027-01-01/`, restore in
   `supabase/rollbacks/`; applied by hand just before the merge), and so does
   `WHYUS_DEFAULT_CTA`. It is also `/why-us`'s header button. They stay two

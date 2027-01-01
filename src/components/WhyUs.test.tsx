@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -54,13 +54,13 @@ describe('WhyUs checklist', () => {
 
 // Owner, 2027-01-01: "Align homepage buttons". The homepage's hero button said "Get a Free
 // Assessment" and the Why Us button "Schedule a Free Assessment": two CMS rows. The Why Us row
-// (migration 20270101120000) and the code default take the hero's words.
+// (migration 20270101130000) and the code default take the hero's words.
 describe('WhyUs button label', () => {
   const file = (relative: string) => readFileSync(path.resolve(__dirname, '../..', relative), 'utf8');
   const md5 = (text: string) => createHash('md5').update(text).digest('hex');
   const snapshot = JSON.parse(file('docs/geo/evidence/2027-01-01/site_content-whyus-cta-label.snapshot.json'));
-  const migration = file('supabase/migrations/20270101120000_whyus_cta_label_matches_hero.sql');
-  const restore = file('supabase/rollbacks/20270101120000_restore_whyus_cta_label.sql');
+  const migration = file('supabase/migrations/20270101130000_whyus_cta_label_matches_hero.sql');
+  const restore = file('supabase/rollbacks/20270101130000_restore_whyus_cta_label.sql');
   const written = (sql: string) => sql.match(/\$t\$(.*?)\$t\$/s)?.[1];
   const guard = (sql: string) => sql.match(/md5\(value\) = '([0-9a-f]{32})'/)?.[1];
 
@@ -83,6 +83,14 @@ describe('WhyUs button label', () => {
     expect(snapshot.md5).toBe(md5(snapshot.value));
     expect(guard(migration)).toBe(snapshot.md5);
     expect(snapshot.matches.md5).toBe(md5(snapshot.matches.value));
+  });
+
+  // Another PR's migration took 20270101120000 the same afternoon; Supabase refuses two files with
+  // one version, and the version is the history table's key. This one is 20270101130000.
+  it('shares its version with no other migration file', () => {
+    const versions = readdirSync(path.resolve(__dirname, '../../supabase/migrations')).map((name) => name.split('_')[0]);
+    expect(versions.filter((version) => version === '20270101130000')).toHaveLength(1);
+    expect(versions.filter((version, index) => versions.indexOf(version) !== index)).toEqual([]);
   });
 
   it('has an exact restore: the old label, only over what the migration wrote', () => {
