@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import WhyUs from './WhyUs';
+import WhyUs, { WHYUS_DEFAULT_CTA } from './WhyUs';
 
 vi.mock('../lib/useContent', () => ({ useContent: vi.fn() }));
 const { useContent } = await import('../lib/useContent');
@@ -48,6 +49,52 @@ describe('WhyUs checklist', () => {
     renderWhyUs();
     expect(screen.getByText('Local South Florida team')).toBeInTheDocument();
     expect(screen.getByText('Proactive — we fix issues before you notice them')).toBeInTheDocument();
+  });
+});
+
+// Owner, 2027-01-01: "Align homepage buttons". The homepage's hero button said "Get a Free
+// Assessment" and the Why Us button "Schedule a Free Assessment": two CMS rows. The Why Us row
+// (migration 20270101120000) and the code default take the hero's words.
+describe('WhyUs button label', () => {
+  const file = (relative: string) => readFileSync(path.resolve(__dirname, '../..', relative), 'utf8');
+  const md5 = (text: string) => createHash('md5').update(text).digest('hex');
+  const snapshot = JSON.parse(file('docs/geo/evidence/2027-01-01/site_content-whyus-cta-label.snapshot.json'));
+  const migration = file('supabase/migrations/20270101120000_whyus_cta_label_matches_hero.sql');
+  const restore = file('supabase/rollbacks/20270101120000_restore_whyus_cta_label.sql');
+  const written = (sql: string) => sql.match(/\$t\$(.*?)\$t\$/s)?.[1];
+  const guard = (sql: string) => sql.match(/md5\(value\) = '([0-9a-f]{32})'/)?.[1];
+
+  beforeEach(() => {
+    vi.mocked(useContent).mockReturnValue({});
+  });
+
+  it('says "Get a Free Assessment" by default, on the homepage band', () => {
+    const { container } = renderWhyUs();
+    const buttons = [...container.querySelectorAll('a.btn-primary[href="/contact"]')];
+    expect(buttons.map((button) => button.textContent)).toEqual(['Get a Free Assessment']);
+    expect(WHYUS_DEFAULT_CTA).toBe('Get a Free Assessment');
+  });
+
+  it('writes the hero button\'s words to the CMS row, only over the row as it was read', () => {
+    expect(written(migration)).toBe(snapshot.matches.value);
+    expect(written(migration)).toBe(WHYUS_DEFAULT_CTA);
+    expect(migration).toMatch(/where section = 'whyus' and key = 'cta_label'/);
+    // The guard is the checksum of the row the snapshot holds, so an edit made since is left alone.
+    expect(snapshot.md5).toBe(md5(snapshot.value));
+    expect(guard(migration)).toBe(snapshot.md5);
+    expect(snapshot.matches.md5).toBe(md5(snapshot.matches.value));
+  });
+
+  it('has an exact restore: the old label, only over what the migration wrote', () => {
+    expect(written(restore)).toBe(snapshot.value);
+    expect(restore).toMatch(/where section = 'whyus' and key = 'cta_label'/);
+    expect(guard(restore)).toBe(md5(written(migration) ?? ''));
+  });
+
+  it('shows the CMS row the migration writes', () => {
+    vi.mocked(useContent).mockReturnValue({ cta_label: written(migration) ?? '' });
+    const { container } = renderWhyUs();
+    expect(container.querySelector('a.btn-primary[href="/contact"]')?.textContent).toBe('Get a Free Assessment');
   });
 });
 

@@ -1,0 +1,17 @@
+{
+  "table": "site_content",
+  "section": "whyus",
+  "key": "cta_label",
+  "read_at": "2027-01-01",
+  "updated_at": "2026-04-09 15:21:14.537467+00",
+  "md5": "189a5d14bd176128e474e8da6260a485",
+  "value": "Schedule a Free Assessment",
+  "matches": {
+    "section": "hero",
+    "key": "cta_primary",
+    "read_at": "2027-01-01",
+    "updated_at": "2026-08-15 14:37:44.852+00",
+    "md5": "597e3e7649aadc79ba9ced4143b2bd83",
+    "value": "Get a Free Assessment"
+  }
+}
