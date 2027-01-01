@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
 import Navbar from '../components/Navbar';
 import Contact from '../components/Contact';
@@ -130,11 +131,17 @@ export default function PricingPage() {
         breadcrumbs={IT_PAGE_META['/pricing'].breadcrumbs}
         title={title}
         description={c.subheadline || 'Select the services you need and get an instant estimate. Our team will follow up with a customized proposal.'}
+        actions={
+          <>
+            <a href="#estimate" className="btn-primary">Build your estimate</a>
+            <Link to="/contact" className="btn-ghost-dark">Request an assessment</Link>
+          </>
+        }
       />
       <main>
         <PublishedRates units={units} />
         {units.length > 0 && <SeawallPackage />}
-        <section className="relative z-10 py-16 sm:py-20">
+        <section id="estimate" className="relative z-10 scroll-mt-20 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl">
               <DynamicPricingBuilder />

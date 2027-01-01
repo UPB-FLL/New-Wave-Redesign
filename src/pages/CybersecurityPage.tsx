@@ -6,6 +6,7 @@ import SecurityProcess from '../components/cybersecurity/SecurityProcess';
 import ComplianceFrameworks from '../components/cybersecurity/ComplianceFrameworks';
 import CyberSecurityCTA from '../components/cybersecurity/CyberSecurityCTA';
 import Footer from '../components/Footer';
+import { CtaStrip } from '../components/brand/CtaStrip';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { usePageMeta } from '../lib/usePageMeta';
 
@@ -17,6 +18,7 @@ export default function CybersecurityPage() {
       <CybersecurityHero />
       <CybersecurityServices />
       <ThreatProtection />
+      <CtaStrip actionLabel="Get a security assessment" />
       <SecurityProcess />
       <ComplianceFrameworks />
       <CyberSecurityCTA />

@@ -124,6 +124,11 @@ describe('New Wave IT page layout', () => {
     if (!KEEPS_BOXES.includes(routePath)) expect(boxedCardGroups(container), 'groups of boxed cards').toEqual([]);
     // One moving picture a page at most (the hero's on the homepage, the service picture on a service page).
     expect(container.querySelectorAll('[data-testid="hero-scene"], [data-testid="service-scene"]').length, 'moving pictures').toBeLessThanOrEqual(1);
+    // A call-to-action strip never adds a heading, and is marked so snippets and llms-full.txt leave it out.
+    for (const strip of container.querySelectorAll('[data-testid="cta-strip"]')) {
+      expect(strip.querySelector('h1, h2, h3, h4, h5, h6'), 'heading in a strip').toBeNull();
+      expect(strip.hasAttribute('data-nosnippet'), 'strip marked nosnippet').toBe(true);
+    }
     // Owner, 2027-01-01 ("Option A"): no arrow follows link or button text.
     const arrows = [...container.querySelectorAll('a svg[class*="lucide-arrow"], button svg[class*="lucide-arrow"]')];
     expect(arrows.map((arrow) => arrow.closest('a, button')?.textContent?.trim().slice(0, 40)), 'arrows after link or button text').toEqual([]);
@@ -140,6 +145,51 @@ describe('New Wave IT page layout', () => {
   ])('%s', async (routePath, pattern) => {
     const { container } = await renderRoute(routePath, pattern);
     expectStandardLayout(container);
+  });
+
+  // Owner, 2027-01-01: "a ton of text, and no moving images or true design engineering to draw the
+  // eyes and engage customers with a CTA", then "merge then continue": the pieces of the service
+  // pages go onto the rest. A page opens with one moving picture that names three of its own parts,
+  // and a long page repeats its header's button once, mid-page, in the same words.
+  const GUIDES = ['cloud-solutions', 'cybersecurity', 'it-repair', 'it-support', 'managed-it', 'network-infrastructure'].map((slug) => `/l/${slug}-guide`);
+  const WITH_STRIP = ['/cybersecurity', '/managed-it-services-south-florida', '/service-category/cybersecurity', '/service-category/cybersecurity/seawall', '/managed-it-services-miami', ...GUIDES];
+  const WITH_PICTURE = [...WITH_STRIP, '/services'];
+
+  it.each(WITH_PICTURE.map((routePath) => [routePath]))('%s opens with one picture of three of its own parts', async (routePath) => {
+    const pattern = routePath.startsWith('/l/') ? '/l/:slug' : routePath;
+    const { container } = await renderRoute(routePath, pattern);
+    const scenes = container.querySelectorAll('[data-testid="service-scene"]');
+
+    expect(scenes).toHaveLength(1);
+    expect(scenes[0].closest('header')).not.toBeNull();
+    expect(scenes[0]).toHaveAttribute('aria-hidden', 'true');
+    const labels = [...scenes[0].querySelectorAll('.nw-service-parts li')].map((item) => item.textContent ?? '');
+    expect(labels).toHaveLength(3);
+    // Each name is the page's own: it is a heading or a link somewhere below the header.
+    const named = [...container.querySelectorAll('main h2, main h3, main h4, main a, section h2, section h3')].map((element) => element.textContent?.trim());
+    for (const label of labels) expect(named, `"${label}" on ${routePath}`).toContain(label);
+  });
+
+  it.each(WITH_STRIP.map((routePath) => [routePath]))('%s repeats its header button once, mid-page, in the same words', async (routePath) => {
+    const pattern = routePath.startsWith('/l/') ? '/l/:slug' : routePath;
+    const { container } = await renderRoute(routePath, pattern);
+    const strips = container.querySelectorAll('[data-testid="cta-strip"]');
+
+    expect(strips).toHaveLength(1);
+    const headerButton = container.querySelector('header a.btn-primary');
+    expect(strips[0].querySelector('a.btn-primary')?.textContent?.trim()).toBe(headerButton?.textContent?.trim());
+    expect(strips[0].querySelector('a.btn-primary')).toHaveAttribute('href', headerButton?.getAttribute('href') ?? '');
+    expect(strips[0].querySelector('a[href^="tel:"]')).not.toBeNull();
+  });
+
+  it('gives the pricing page a first step in its header: down to the estimate builder', async () => {
+    const { container } = await renderRoute('/pricing');
+    const button = container.querySelector('header a.btn-primary');
+
+    expect(button?.textContent).toBe('Build your estimate');
+    expect(button).toHaveAttribute('href', '#estimate');
+    expect(container.querySelector('section#estimate')).not.toBeNull();
+    expect(container.querySelector('header a.btn-ghost-dark')).toHaveAttribute('href', '/contact');
   });
 
   it('links a service page to its guide only when the guide exists', async () => {

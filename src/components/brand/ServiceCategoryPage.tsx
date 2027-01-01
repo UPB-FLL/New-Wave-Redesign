@@ -12,7 +12,6 @@ import { CtaStrip } from './CtaStrip';
 import { FaqSection } from './FaqSection';
 import { Ledger, LedgerRow } from './Ledger';
 import { PageHeader } from './PageHeader';
-import { PhoneBar } from './PhoneBar';
 import { RelatedLinks, type RelatedLink } from './RelatedLinks';
 import { Section } from './Section';
 import { SectionHeading } from './SectionHeading';
@@ -177,7 +176,7 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
         ) : null}
 
         {/* A long page repeats its one next step here, before the detail. */}
-        {data.sections?.length || data.faqs?.length ? <CtaStrip text="See how this would work for your business." actionLabel={actionLabel} /> : null}
+        {data.sections?.length || data.faqs?.length ? <CtaStrip actionLabel={actionLabel} /> : null}
 
         {data.sections?.map((section, index) => (
           <Section key={section.title} tone={bandTone(firstSection + index)}>
@@ -242,7 +241,6 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
         />
       </main>
       <Footer />
-      <PhoneBar actionLabel={actionLabel} />
     </div>
   );
 }
