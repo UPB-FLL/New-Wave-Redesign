@@ -1,14 +1,14 @@
 import type { PricingUnit } from '../../lib/pricingUnits';
-import { publishedRateFor, ratesDiffer, ratesSentence, usd } from '../../lib/publishedRates';
+import { publishedRateFor, RATE_UNIT_NOTE, ratesDiffer, usd } from '../../lib/publishedRates';
 import { Section } from '../brand/Section';
 import { SectionHeading } from '../brand/SectionHeading';
 
 /** The question buyers ask, as the section's title. */
 export const RATES_QUESTION = 'How much do managed IT services cost?';
 
-/** Follows the rates sentence. True at any size: it promises a quote from the rates, never a total. */
+/** The line under the question. True at any size: it promises a quote from the rates, never a total. */
 export const RATES_NOTE =
-  'Each figure is a monthly rate for one unit, not a total. A written quote is built from these rates and the number of computers, accounts, servers, and locations you have.';
+  `${RATE_UNIT_NOTE} A written quote is built from these rates and the number of computers, accounts, servers, and locations you have.`;
 
 const TH_CLASS = 'border-b border-[var(--nw-slate)] px-3 py-3 text-left align-top text-sm font-semibold text-[var(--nw-current-navy)]';
 const TD_CLASS = 'border-b border-[var(--nw-mist-gray)] px-3 py-3 align-top';
@@ -21,13 +21,17 @@ function covers(unit: PricingUnit): string {
 }
 
 /**
- * The published price list as plain HTML: the question, a one-paragraph
- * answer, and a table of every active unit. It needs no JavaScript, so the
- * build-time render of /pricing carries the prices. The table is always the
- * rows it is given. The answer states the rates in prose from PUBLISHED_RATES,
- * so it shows only while that constant agrees with the rows; a price changed
- * in the admin leaves the table alone until the constant follows. Renders
- * nothing without rows.
+ * The published price list as plain HTML: the question, one line under it,
+ * and a table of every active unit, which is the answer. It needs no
+ * JavaScript, so the build-time render of /pricing carries the prices. The
+ * table is always the rows it is given. The line shows only while
+ * PUBLISHED_RATES agrees with the rows, as the page's rate questions do; a
+ * price changed in the admin leaves the table alone until the constant
+ * follows. Renders nothing without rows.
+ *
+ * Until 2027-01-01 the line also restated all six rates in one sentence,
+ * directly above the table that lists them (owner: "these all seem too
+ * wordy"). The other pages set the same rates as a list (brand/Brief.tsx).
  */
 export function PublishedRates({ units }: { units: readonly PricingUnit[] }) {
   if (!units.length) return null;
@@ -35,7 +39,7 @@ export function PublishedRates({ units }: { units: readonly PricingUnit[] }) {
 
   return (
     <Section>
-      <SectionHeading title={RATES_QUESTION} description={agrees ? `${ratesSentence()} ${RATES_NOTE}` : undefined} />
+      <SectionHeading title={RATES_QUESTION} description={agrees ? RATES_NOTE : undefined} />
       <div className="mt-8 max-w-3xl overflow-x-auto">
         <table className="w-full border-collapse text-base leading-relaxed text-[var(--nw-slate)]">
           <caption className="mb-3 text-left text-sm text-[var(--nw-slate)]">

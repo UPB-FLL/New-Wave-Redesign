@@ -1,6 +1,8 @@
-import { Cloud, DollarSign, Headphones, Monitor, Network, Shield, Wrench } from 'lucide-react';
+import { Cloud, Headphones, Monitor, Network, Shield, Wrench } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, usd, type RateKey } from '../lib/publishedRates';
+import { faq } from '../lib/brief';
+import { COMPANY_FACTS, OFFICE_ADDRESS } from '../lib/companyFacts';
+import { PUBLISHED_RATES, usd, type RateKey } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -16,47 +18,52 @@ import { usePageMeta } from '../lib/usePageMeta';
 // (docs/geo/fact-sheet.md), and every price comes from publishedRates.ts.
 const PATH = '/it-support-boca-raton';
 
-const OFFICE_ADDRESS = '710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311';
 const PHONE = '(561) 564-1846';
 const EMAIL = 'support@newwaveitfl.com';
 
 /** "$105 per computer or device": one published rate with its unit. */
 const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
 
-// Shown on the page and handed to the FAQPage node, so the markup states exactly what a visitor reads.
+// Shown on the page and handed to the FAQPage node. Each answer is a Brief: the page shows its
+// parts and the node states the same parts as text (faq()).
 const faqs: FaqItem[] = [
-  {
-    question: 'Where is the New Wave IT office that serves Boca Raton?',
-    answer: `New Wave IT's staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County. Boca Raton businesses are supported from that office by remote support and on-site visits.`,
-  },
-  {
-    question: 'Which parts of Palm Beach County does New Wave IT cover?',
-    answer:
-      'New Wave IT serves Palm Beach County from its office in Fort Lauderdale. In the south of the county, the places it serves include Boca Raton, Delray Beach and Boynton Beach. West Palm Beach, further north, has its own page on this site.',
-  },
-  {
-    question: 'Is IT support in Boca Raton priced per user or per device?',
-    answer: `Both. New Wave IT's published price list has a rate per device, ${rate('computer')}, and a rate per user, ${rate('user')}, each per month. Each figure is the rate for one unit, not a total. A written quote for a Boca Raton business is built from the published rates.`,
-  },
-  {
-    question: 'Does New Wave IT come on site in Boca Raton?',
-    answer:
-      'Yes. New Wave IT makes on-site visits to businesses in Boca Raton from its office in Fort Lauderdale. A visit is for work that needs hands on the equipment. Problems that can be fixed without touching the hardware are handled by remote support.',
-  },
-  {
-    question: 'What is IT support?',
-    answer:
-      "IT support is the service that keeps a business's computers, accounts and network working and helps its staff when something goes wrong. For Boca Raton businesses, New Wave IT provides it through a help desk that handles requests such as password resets, software installation and routine troubleshooting, and escalates network, server and security problems to more senior engineers.",
-  },
-  {
-    question: "What are New Wave IT's hours, and what happens after hours?",
-    answer: `New Wave IT's office is open Monday to Friday, 8am to 6pm, and a 24/7 emergency line covers urgent problems outside those hours. Staff at a Boca Raton business reach the help desk by phone at ${PHONE}, by email at ${EMAIL} or by ticket.`,
-  },
-  {
-    question: 'Is there a long-term contract?',
-    answer:
-      'No long-term contract is required for IT support or managed IT services from New Wave IT. The price is a flat monthly amount built from the published per-unit rates. A Boca Raton business sees that amount in a written quote before onboarding starts.',
-  },
+  faq('Where is the New Wave IT office that serves Boca Raton?', {
+    lead: `At ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County.`,
+    note: 'It is staffed, and supports Boca Raton businesses by remote support and on-site visits.',
+  }),
+  faq('Which parts of Palm Beach County does New Wave IT cover?', {
+    lead: 'New Wave IT serves Palm Beach County from its office in Fort Lauderdale.',
+    facts: [
+      { label: 'South', value: 'Including Boca Raton, Delray Beach and Boynton Beach' },
+      { label: 'Elsewhere', value: 'West Palm Beach, further north, has its own page on this site' },
+    ],
+  }),
+  faq('Is IT support in Boca Raton priced per user or per device?', {
+    lead: `Both. The published price list has ${rate('computer')} and ${rate('user')}, each per month.`,
+    note: 'A written quote is built from the published rates. All six rates are under "How much does IT support cost in Boca Raton?" above.',
+  }),
+  faq('Does New Wave IT come on site in Boca Raton?', {
+    lead: 'Yes. On-site visits to businesses in Boca Raton are made from its office in Fort Lauderdale.',
+    facts: [
+      { label: 'On site', value: 'Work that needs hands on the equipment' },
+      { label: 'Remote', value: 'Problems that can be fixed without touching the hardware' },
+    ],
+  }),
+  faq('What is IT support?', {
+    lead: "IT support keeps a business's computers, accounts and network working and helps staff when something goes wrong. New Wave IT provides it to Boca Raton businesses through a help desk.",
+    facts: [
+      { label: 'Handles', value: 'Requests such as password resets, software installation and routine troubleshooting' },
+      { label: 'Escalates', value: 'Network, server and security problems, to more senior engineers' },
+    ],
+  }),
+  faq("What are New Wave IT's hours, and what happens after hours?", {
+    lead: 'Monday to Friday, 8am to 6pm. A 24/7 emergency line covers urgent problems outside those hours.',
+    note: `Staff reach the help desk by phone at ${PHONE}, by email at ${EMAIL} or by ticket.`,
+  }),
+  faq('Is there a long-term contract?', {
+    lead: 'No long-term contract is required for IT support or managed IT services. The price is a flat monthly amount built from the published per-unit rates.',
+    note: 'That amount is in a written quote before onboarding starts.',
+  }),
 ];
 
 const page: ServiceCategoryPageData = {
@@ -67,14 +74,18 @@ const page: ServiceCategoryPageData = {
   heroDescription:
     'New Wave IT is an IT company that supports businesses in Boca Raton and the south of Palm Beach County. Its help desk, remote support and on-site visits are run from an office in Fort Lauderdale, at published monthly rates.',
   overviewTitle: 'Who provides IT support in Boca Raton?',
-  details:
-    'New Wave IT provides IT support for businesses in Boca Raton, a city in the south of Palm Beach County. ' +
-    'Founded in 2022, it is an IT company and managed service provider (MSP) with a team of 5 to 10 people. ' +
-    `Its staffed office is at ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County, and Boca Raton is served from that office by remote support and on-site visits. ` +
-    'Beyond day-to-day support, New Wave IT provides managed IT services, cybersecurity, cloud solutions including Microsoft 365, network infrastructure, and IT repair and upgrades. ' +
-    `IT support is priced at published monthly rates, such as ${rate('computer')}, and no long-term contract is required.`,
+  details: {
+    lead: 'New Wave IT, an IT company and managed service provider (MSP), provides IT support for businesses in Boca Raton, a city in the south of Palm Beach County.',
+    pointsTitle: 'Beyond day-to-day support, it provides',
+    points: ['Managed IT services', 'Cybersecurity', 'Cloud solutions including Microsoft 365', 'Network infrastructure', 'IT repair and upgrades'],
+    note: `IT support is priced at published monthly rates, such as ${rate('computer')}, and no long-term contract is required.`,
+  },
+  // The company's own facts, once, and the one this page adds: where the office is from Boca Raton.
   overviewBody: [
-    "Support is provided by New Wave IT's certified engineers, and each client has a dedicated account manager. New Wave IT is a Microsoft and Cisco partner.",
+    {
+      facts: COMPANY_FACTS,
+      note: 'The office is in Broward County, the county next to Palm Beach County.',
+    },
   ],
   highlights: [
     'IT support for Boca Raton, Delray Beach and Boynton Beach',
@@ -101,41 +112,57 @@ const page: ServiceCategoryPageData = {
     {
       title: 'What do managed IT services add to IT support?',
       body: [
-        'For a Boca Raton business, managed IT services from New Wave IT add ongoing care of the systems themselves to the help desk that IT support provides. ' +
-          "Under managed IT, New Wave IT monitors the business's computers, servers and network, applies patches, manages backups and recovery planning, supports the users, and provides strategic planning for IT growth. " +
-          'Monitoring and patching are remote work, carried out from Fort Lauderdale. ' +
-          'The difference between the two services is who starts the work: with IT support, a member of staff reports a problem, and with managed IT services, the provider looks for problems before anyone reports one. ' +
-          'New Wave IT provides both to businesses in Boca Raton.',
+        {
+          lead: 'Managed IT services add ongoing care of the systems themselves to the help desk that IT support provides. New Wave IT provides both to businesses in Boca Raton.',
+          pointsTitle: 'Under managed IT, New Wave IT',
+          points: ['Monitors computers, servers and the network', 'Applies patches', 'Manages backups and recovery planning', 'Supports the users', 'Provides strategic planning for IT growth'],
+          facts: [
+            { label: 'IT support', value: 'A member of staff reports a problem' },
+            { label: 'Managed IT', value: 'The provider looks for problems before anyone reports one' },
+          ],
+          note: 'The difference is who starts the work. Monitoring and patching are remote work, carried out from Fort Lauderdale.',
+        },
       ],
     },
     {
       title: 'How much does IT support cost in Boca Raton?',
+      // The six rates as a list, then the price block the local pages share.
       body: [
-        `New Wave IT prices IT support for Boca Raton businesses per unit, per month, from its published price list. ${ratesSentence()} After a free IT assessment, New Wave IT writes a quote built from these rates, and no long-term contract is required. The full price list and a quote builder are on the pricing page.`,
-      ],
-      // The price block the local pages share.
-      cards: [
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.computer.dollars)} per computer`, description: `Per ${PUBLISHED_RATES.computer.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.user.dollars)} per user`, description: `Per ${PUBLISHED_RATES.user.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.server.dollars)} per server`, description: `Per ${PUBLISHED_RATES.server.per}, per month. Network monitoring is ${rate('location')}.` },
+        {
+          lead: 'IT support is priced per unit, per month, from the published price list, with no long-term contract required.',
+          rates: true,
+          note: 'After a free IT assessment, a written quote is built from these rates. The pricing page has the full list and a quote builder.',
+        },
       ],
     },
     {
       title: 'Where New Wave IT works in Palm Beach County',
+      // The address, the office hours and the emergency line are in the overview's company facts;
+      // this keeps what the section adds.
       body: [
-        'New Wave IT serves the south of Palm Beach County, including Boca Raton, Delray Beach and Boynton Beach, from its office in Fort Lauderdale. ' +
-          `The staffed office is at ${OFFICE_ADDRESS}, in Broward County, and is open Monday to Friday from 8am to 6pm. ` +
-          `The phone number is ${PHONE}, the email address is ${EMAIL}, and a 24/7 emergency line covers urgent problems outside office hours. ` +
-          'West Palm Beach and the rest of Palm Beach County have their own page, linked below.',
+        {
+          lead: 'New Wave IT serves the south of Palm Beach County, including Boca Raton, Delray Beach and Boynton Beach, from its office in Fort Lauderdale.',
+          facts: [
+            { label: 'Phone', value: PHONE },
+            { label: 'Email', value: EMAIL },
+          ],
+          note: 'West Palm Beach and the rest of Palm Beach County have their own page, linked below.',
+        },
       ],
     },
     {
       title: 'Industry pages for medical practices and family offices',
       body: [
-        'For a Boca Raton medical practice or family office, New Wave IT has an industry page. ' +
-          'The healthcare page covers support for EHR and EMR systems, telehealth platforms and medical device networking. ' +
-          'The family offices page covers secure document management and the integration of wealth management and accounting systems. ' +
-          'Both are linked below.',
+        {
+          lead: 'A Boca Raton medical practice or family office has its own industry page. Both are linked below.',
+          pointsTitle: 'Each page covers',
+          points: [
+            'Healthcare: support for EHR and EMR systems',
+            'Healthcare: telehealth platforms and medical device networking',
+            'Family offices: secure document management',
+            'Family offices: wealth management and accounting systems integration',
+          ],
+        },
       ],
     },
     {

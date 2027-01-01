@@ -2,7 +2,9 @@ import { Phone, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Crumb } from '../../lib/pageMeta';
 import { SERVICE_GUIDE_SUMMARIES } from '../../lib/serviceGuides';
+import type { Copy } from '../../lib/brief';
 import type { FaqItem } from '../../lib/structuredData';
+import { BriefBlock } from './Brief';
 import { useContent } from '../../lib/useContent';
 import Footer from '../Footer';
 import Navbar from '../Navbar';
@@ -29,8 +31,8 @@ export type ServicePageCard = {
 export type ServicePageSection = {
   title: string;
   description?: string;
-  /** Paragraphs under the heading, before the cards and items. */
-  body?: string[];
+  /** Under the heading, before the cards and items: paragraphs, or a Brief set for scanning. */
+  body?: Copy[];
   cards?: ServicePageCard[];
   items?: string[];
   /** The items are steps taken in order, so they are numbered. */
@@ -42,14 +44,15 @@ export type ServiceCategoryPageData = {
   icon: LucideIcon;
   name: string;
   description: string;
-  details: string;
+  /** The overview: a paragraph, or a Brief (the sentence that answers, then points). */
+  details: Copy;
   highlights: string[];
   /** The page's guide (/l/…), or another page to read next. A guide that does not exist is never linked. */
   seoLink: string;
   /** Replaces the "Overview" title, often with the question the overview answers. */
   overviewTitle?: string;
-  /** More paragraphs in the overview, after `details`. */
-  overviewBody?: string[];
+  /** More of the overview, after `details`. */
+  overviewBody?: Copy[];
   heroTitle?: string;
   heroDescription?: string;
   assessmentLabel?: string;
@@ -136,10 +139,18 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
           <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             <div>
               <SectionHeading title={data.overviewTitle || 'Overview'} />
-              <p className="mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{data.details}</p>
-              {data.overviewBody?.map((paragraph) => (
-                <p key={paragraph} className="mt-4 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{paragraph}</p>
-              ))}
+              {typeof data.details === 'string' ? (
+                <p className="mt-5 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{data.details}</p>
+              ) : (
+                <BriefBlock brief={data.details} className="mt-5" />
+              )}
+              {data.overviewBody?.map((copy, index) =>
+                typeof copy === 'string' ? (
+                  <p key={copy} className="mt-4 text-base leading-relaxed text-[var(--nw-slate)] sm:text-lg">{copy}</p>
+                ) : (
+                  <BriefBlock key={index} brief={copy} className="nw-brief-follow mt-6" />
+                ),
+              )}
             </div>
             {/* The highlights keep to their own height and follow the overview down the page, with the page's next step in them. */}
             <aside className="self-start rounded-lg border p-6 lg:sticky lg:top-28" style={{ background: 'var(--nw-cloud-white)', borderColor: 'var(--nw-mist-gray)' }}>
@@ -180,19 +191,21 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
         {data.sections?.map((section, index) => (
           <Section key={section.title} tone={bandTone(firstSection + index)}>
             <SectionHeading title={section.title} description={section.description} />
-            {section.body?.length && section.cards?.length ? (
+            {section.body?.length && section.cards?.length && !section.body.some((copy) => typeof copy !== 'string' && copy.rates) ? (
               // Paragraphs and their rows side by side from lg, where the paragraphs' other half was empty.
+              // The rate list is the exception: it takes the full width, in two columns, with the rows under it.
               <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
                 <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)] lg:mt-0">
-                  {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  {section.body.map((copy, at) => (typeof copy === 'string' ? <p key={copy}>{copy}</p> : <BriefBlock key={at} brief={copy} narrow />))}
                 </div>
                 <CardGrid cards={section.cards} beside />
               </div>
             ) : (
               <>
                 {section.body?.length ? (
-                  <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">
-                    {section.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                  // Paragraphs keep the reading measure; a Brief sets its own widths.
+                  <div className={`${section.body.every((copy) => typeof copy === 'string') ? 'nw-measure ' : ''}mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]`}>
+                    {section.body.map((copy, at) => (typeof copy === 'string' ? <p key={copy}>{copy}</p> : <BriefBlock key={at} brief={copy} />))}
                   </div>
                 ) : null}
                 {section.cards?.length ? <CardGrid cards={section.cards} /> : null}

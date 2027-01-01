@@ -1,5 +1,7 @@
 import { AlertTriangle, BarChart3, Eye, Lock, Shield, Users } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
+import { faq } from '../lib/brief';
+import { COMPANY_FACTS, COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
 import { seawallPrice } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
@@ -7,45 +9,53 @@ import { usePageMeta } from '../lib/usePageMeta';
 
 const PATH = '/service-category/cybersecurity';
 
-const OFFICE_ADDRESS = '710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311';
 const PHONE = '(561) 564-1846';
 
-// One list for the page and for its FAQPage node, so the markup states exactly what is shown.
+// One list for the page and for its FAQPage node. Each answer is a Brief: the page shows its parts
+// and the node states the same parts as text (faq()).
 // Cybersecurity has no line of its own on the price list, and nothing says which published
 // rate covers it, so the cost answer gives no figure and no unit: the price is a written quote.
 const faqs: FaqItem[] = [
-  {
-    question: 'What does a managed service provider (MSP) do for cybersecurity?',
-    answer:
-      "A managed service provider (MSP) is a company that runs another business's IT for a recurring fee, and security is part of that work. For cybersecurity an MSP typically keeps protection on computers and servers, monitors for threats, responds to incidents, tests for weaknesses and trains employees. New Wave IT is an MSP in South Florida, and cybersecurity is one of the services it provides.",
-  },
-  {
-    question: "What does New Wave IT's cybersecurity service include?",
-    answer:
-      "New Wave IT's cybersecurity service includes threat monitoring, advanced threat detection with behavioral analysis, multi-layer endpoint and network protection, and a zero-trust architecture. It also includes vulnerability assessment and penetration testing, incident response and forensic investigation, employee security awareness training, and regulatory compliance management.",
-  },
-  {
-    question: 'How much do cybersecurity services cost?',
-    answer:
-      "New Wave IT does not publish one price for cybersecurity as a whole: assessments, testing and compliance work are priced in a written quote after a security assessment of the business. " +
-      `Managed endpoint detection and response (EDR) and a 24/7 security operations center (SOC) are an optional package, Seawall, at ${seawallPrice()}. ` +
-      "New Wave IT's published monthly rates are listed on the pricing page.",
-  },
-  {
-    question: 'Which areas does New Wave IT serve, and is cybersecurity work done remotely or on site?',
-    answer:
-      `New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties from its office at ${OFFICE_ADDRESS}, by remote support and on-site visits. ` +
-      'In general, monitoring and endpoint protection run through software installed on each device, so that work is done remotely.',
-  },
-  {
-    question: 'Does New Wave IT help with HIPAA, PCI-DSS or SOC 2 requirements?',
-    answer:
-      "Yes. New Wave IT's cybersecurity service offers support for HIPAA, PCI-DSS, SOC 2 and other requirements through a managed compliance roadmap. An IT provider puts technical controls in place and documents them. It does not certify a business as compliant, and responsibility for meeting each requirement stays with the business.",
-  },
-  {
-    question: "How does a business get started with New Wave IT's cybersecurity service?",
-    answer: `The first step is a security assessment, which identifies vulnerabilities and leads to a practical security roadmap. New Wave IT then provides a written quote, followed by onboarding. To schedule an assessment, use the contact page or call ${PHONE}.`,
-  },
+  faq('What does a managed service provider (MSP) do for cybersecurity?', {
+    lead: "A managed service provider (MSP) runs another business's IT for a recurring fee, security included.",
+    pointsTitle: 'For cybersecurity, an MSP typically',
+    points: ['Keeps protection on computers and servers', 'Monitors for threats', 'Responds to incidents', 'Tests for weaknesses', 'Trains employees'],
+    note: 'New Wave IT is an MSP in South Florida, and cybersecurity is one of its services.',
+  }),
+  faq("What does New Wave IT's cybersecurity service include?", {
+    lead: 'Threat monitoring, advanced threat detection with behavioral analysis, multi-layer endpoint and network protection, and a zero-trust architecture.',
+    pointsTitle: 'Also included',
+    points: ['Vulnerability assessment and penetration testing', 'Incident response and forensic investigation', 'Employee security awareness training', 'Regulatory compliance management'],
+  }),
+  faq('How much do cybersecurity services cost?', {
+    lead: 'New Wave IT does not publish one price for cybersecurity as a whole.',
+    facts: [
+      { label: 'By quote', value: 'Assessments, testing and compliance work, in a written quote after a security assessment' },
+      { label: 'Optional', value: `Seawall, with managed endpoint detection and response (EDR) and a 24/7 security operations center (SOC), at ${seawallPrice()}` },
+    ],
+    note: 'The published monthly rates are on the pricing page.',
+  }),
+  faq('Which areas does New Wave IT serve, and is cybersecurity work done remotely or on site?', {
+    lead: `Businesses in ${COUNTIES_SERVED}, by remote support and on-site visits.`,
+    facts: [
+      { label: 'Office', value: OFFICE_ADDRESS },
+      { label: 'Remote', value: 'In general, monitoring and endpoint protection, which run through software installed on each device' },
+    ],
+  }),
+  faq('Does New Wave IT help with HIPAA, PCI-DSS or SOC 2 requirements?', {
+    lead: 'Yes. The cybersecurity service offers support for HIPAA, PCI-DSS, SOC 2 and other requirements through a managed compliance roadmap.',
+    facts: [
+      { label: 'IT provider', value: 'Puts technical controls in place and documents them, but does not certify a business as compliant' },
+      { label: 'Business', value: 'Keeps responsibility for meeting each requirement' },
+    ],
+  }),
+  faq("How does a business get started with New Wave IT's cybersecurity service?", {
+    lead: 'The first step is a security assessment, which identifies vulnerabilities.',
+    pointsTitle: 'Then',
+    steps: true,
+    points: ['A practical security roadmap', 'A written quote', 'Onboarding'],
+    note: `To schedule an assessment, use the contact page or call ${PHONE}.`,
+  }),
 ];
 
 const service: ServiceCategoryPageData = {
@@ -55,15 +65,25 @@ const service: ServiceCategoryPageData = {
   description: 'Enterprise-grade security solutions to protect your business from evolving cyber threats.',
   heroDescription: 'Protect your organization with around-the-clock monitoring, advanced threat detection, and incident response planning.',
   overviewTitle: 'What cybersecurity services does a small business need from an IT provider?',
-  details:
-    'A small business generally needs its IT provider to cover a short list of security work: protection on its computers and servers, threat monitoring with a plan for responding to incidents, regular testing for weaknesses, a network split into separate zones, security awareness training for employees, and help with the regulations and standards that apply to its data. ' +
-    'New Wave IT, an IT company in South Florida, covers each item on that list in its cybersecurity program. The program provides threat monitoring, advanced detection capabilities and response protocols designed to protect the way an organization works.',
+  details: {
+    lead: 'A small business generally needs its IT provider to cover a short list of security work.',
+    points: [
+      'Protection on computers and servers',
+      'Threat monitoring with an incident response plan',
+      'Regular testing for weaknesses',
+      'A network split into separate zones',
+      'Employee security awareness training',
+      'Help with regulations and standards for its data',
+    ],
+    note: 'New Wave IT, an IT company in South Florida, covers each item in its cybersecurity program, with threat monitoring, advanced detection capabilities and response protocols.',
+  },
+  // The company's facts as rows, then how cybersecurity is priced. The Seawall line keeps the words
+  // SeawallPage.test.tsx looks for ("a client adds them with Seawall, ...").
   overviewBody: [
-    `New Wave IT is a managed IT services provider (MSP) founded in 2022, with a staffed office at ${OFFICE_ADDRESS}. ` +
-      'From that office it provides cybersecurity services to businesses in Broward, Miami-Dade and Palm Beach counties by remote support and on-site visits. ' +
-      `Managed endpoint detection and response and a 24/7 security operations center are optional: a client adds them with Seawall, New Wave IT's managed security platform, at ${seawallPrice()}. ` +
-      'The rest of cybersecurity has no single published price: it is priced in a written quote after a security assessment of the business. ' +
-      'Office hours are Monday to Friday, 8am to 6pm, and New Wave IT keeps a 24/7 emergency line.',
+    {
+      facts: [...COMPANY_FACTS, { label: 'Pricing', value: 'No single published price: a written quote after a security assessment of the business' }],
+      note: `Endpoint detection and response and a 24/7 security operations center are optional: a client adds them with Seawall, New Wave IT's managed security platform, at ${seawallPrice()}.`,
+    },
   ],
   highlights: ['24/7 SOC monitoring with Seawall (optional)', 'Zero-trust architecture', 'Advanced threat detection & behavioral analysis', 'Comprehensive vulnerability assessment & penetration testing', 'Regulatory compliance management', 'Incident response & forensic investigation', 'Employee security awareness training', 'Multi-layer endpoint & network protection'],
   seoLink: '/l/cybersecurity-guide',
@@ -77,12 +97,15 @@ const service: ServiceCategoryPageData = {
   sections: [
     {
       title: 'Attack surface management',
-      // What the term means, above the three cards the section has always had.
+      // What the term means, beside the three cards the section has always had. The cards say what
+      // each of the three is for (security gaps, devices, isolating critical systems and data).
       body: [
-        "An attack surface is every point where an attacker could get into a business's systems: each computer, server, user account, network connection and service that faces the internet. " +
-          'Attack surface management is the ongoing work of finding those points and closing or protecting them. ' +
-          'Under this part of its cybersecurity service, New Wave IT uses regular vulnerability assessments and penetration testing to reveal security gaps, applies layered endpoint protection across devices, and segments the network so that critical systems and sensitive data are isolated. ' +
-          'Segmentation limits how far an intruder can move after getting into one device.',
+        {
+          lead: "An attack surface is every point where an attacker could enter a business's systems. Attack surface management is the ongoing work of finding those points and closing or protecting them.",
+          pointsTitle: 'Those points',
+          points: ['Computers', 'Servers', 'User accounts', 'Network connections', 'Services that face the internet'],
+          note: 'New Wave IT uses regular vulnerability assessments and penetration testing, layered endpoint protection and network segmentation. Segmentation limits how far an intruder can move after getting into one device.',
+        },
       ],
       cards: [
         { icon: AlertTriangle, title: 'Vulnerability Assessment & Penetration Testing', description: 'Regular assessments and real-world testing help reveal security gaps before they become incidents.' },
@@ -94,8 +117,13 @@ const service: ServiceCategoryPageData = {
     {
       title: 'Incident response & forensics',
       body: [
-        'Incident response is the work that follows a detected security incident: containing it, establishing what happened, restoring systems and fixing the weakness that allowed it. ' +
-          "New Wave IT's incident response and forensics work covers each of those stages through containment procedures, digital forensics, and recovery and hardening.",
+        {
+          lead: 'Incident response is the work that follows a detected security incident.',
+          pointsTitle: 'The stages',
+          steps: true,
+          points: ['Contain the incident', 'Establish what happened', 'Restore systems', 'Fix the weakness that allowed it'],
+          note: 'New Wave IT covers each stage through containment procedures, digital forensics, and recovery and hardening.',
+        },
       ],
       cards: [
         { icon: AlertTriangle, title: 'Rapid Response', description: 'Containment procedures are ready to activate quickly to help limit damage and protect sensitive data.' },

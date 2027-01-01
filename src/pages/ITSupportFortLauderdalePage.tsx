@@ -1,6 +1,8 @@
-import { DollarSign, Globe, Headphones, MapPin, Monitor, Shield } from 'lucide-react';
+import { Globe, Headphones, MapPin, Monitor, Shield } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
-import { PUBLISHED_RATES, ratesSentence, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
+import { faq } from '../lib/brief';
+import { COMPANY_FACTS, OFFICE_ADDRESS } from '../lib/companyFacts';
+import { PUBLISHED_RATES, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -15,42 +17,45 @@ const PATH = '/it-support-fort-lauderdale';
 /** "$105 per computer or device": a rate with its unit, as the price list states it. */
 const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
 
-// Rendered by the page and handed to the FAQPage node, so the two cannot differ.
+// The Broward County cities the copy names, in the order it has always named them.
+const BROWARD_CITIES = ['Fort Lauderdale', 'Hollywood', 'Pompano Beach', 'Coral Springs', 'Plantation', 'Pembroke Pines'];
+
+// One list for the page and for its FAQPage node. Each answer is a Brief: the page shows its parts
+// and the node states the same parts as text (faq()), so the two cannot differ.
 const faqs: FaqItem[] = [
-  {
-    question: 'Does New Wave IT have an office in Fort Lauderdale?',
-    answer:
-      "Yes. New Wave IT's office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311, in Broward County. It is a staffed office, open Monday to Friday from 8am to 6pm. Support for Broward, Miami-Dade and Palm Beach counties is run from this office.",
-  },
-  {
-    question: 'Which parts of Broward County does New Wave IT cover?',
-    answer:
-      'New Wave IT covers Broward County from its office in Fort Lauderdale. Cities it serves in the county include Fort Lauderdale, Hollywood, Pompano Beach, Coral Springs, Plantation and Pembroke Pines. Support is delivered remotely and by on-site visit. New Wave IT also serves Miami-Dade and Palm Beach counties from the same office.',
-  },
-  {
-    question: 'Does New Wave IT price per user or per device?',
-    answer: `Both. New Wave IT's published price list has a per-device rate, ${rate('computer')}, and a per-user rate, ${rate('user')}, each per month. It also lists monthly rates of ${rate('server')} and ${rate('location')} for network monitoring. The full price list is on the pricing page.`,
-  },
-  {
-    question: 'Is there a long-term contract?',
-    answer:
-      'No long-term contract is required for IT support from New Wave IT. Pricing is flat and monthly, at published rates per computer, user account, server and location. The first step is a free IT assessment, followed by a written quote built from those rates.',
-  },
-  {
-    question: "What are New Wave IT's office hours in Fort Lauderdale, and what happens after hours?",
-    answer:
-      "New Wave IT's office hours are Monday to Friday, 8am to 6pm. Outside those hours, New Wave IT has a 24/7 emergency line. The help desk is reached by phone at (561) 564-1846, by email at support@newwaveitfl.com or by ticket.",
-  },
-  {
-    question: 'Does New Wave IT come on site in Fort Lauderdale?',
-    answer:
-      'Yes. New Wave IT makes on-site visits in Fort Lauderdale and across Broward County from its Fort Lauderdale office. A technician comes on site when a problem needs hands on the hardware, such as a laptop, desktop or server that has to be repaired or replaced.',
-  },
-  {
-    question: 'How is IT support different from managed IT services?',
-    answer:
-      'IT support is the day-to-day help that staff ask for: a help desk, repairs and on-site visits. Managed IT services add work that happens without a request, such as monitoring, routine maintenance and managed backups, so that problems are found early. New Wave IT provides both, and its managed IT services page for Fort Lauderdale describes the second.',
-  },
+  faq('Does New Wave IT have an office in Fort Lauderdale?', {
+    lead: `Yes. New Wave IT's staffed office is at ${OFFICE_ADDRESS}, in Broward County.`,
+  }),
+  faq('Which parts of Broward County does New Wave IT cover?', {
+    lead: 'New Wave IT covers Broward County from its office in Fort Lauderdale, remotely and by on-site visit.',
+    pointsTitle: 'Cities it serves in the county include',
+    points: BROWARD_CITIES,
+  }),
+  faq('Does New Wave IT price per user or per device?', {
+    lead: `Both. The published price list has ${rate('computer')} and ${rate('user')}, each per month.`,
+    note: 'All six rates are under "How much does IT support cost in Fort Lauderdale?" above.',
+  }),
+  faq('Is there a long-term contract?', {
+    lead: 'No long-term contract is required. Pricing is flat and monthly, at published rates per computer, user account, server and location.',
+    note: 'A free IT assessment comes first, then a written quote built from those rates.',
+  }),
+  faq("What are New Wave IT's office hours in Fort Lauderdale, and what happens after hours?", {
+    lead: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line outside those hours.',
+    pointsTitle: 'Reach the help desk by',
+    points: ['Phone at (561) 564-1846', 'Email at support@newwaveitfl.com', 'Ticket'],
+  }),
+  faq('Does New Wave IT come on site in Fort Lauderdale?', {
+    lead: 'Yes, in Fort Lauderdale and across Broward County, from its Fort Lauderdale office.',
+    note: 'A technician comes when a problem needs hands on the hardware, such as a laptop, desktop or server to repair or replace.',
+  }),
+  faq('How is IT support different from managed IT services?', {
+    lead: 'IT support is the day-to-day help staff ask for. Managed IT services add work that happens without a request.',
+    facts: [
+      { label: 'IT support', value: 'A help desk, repairs and on-site visits' },
+      { label: 'Managed IT', value: 'Adds monitoring, routine maintenance and managed backups, so problems are found early' },
+    ],
+    note: 'New Wave IT provides both.',
+  }),
 ];
 
 const page: ServiceCategoryPageData = {
@@ -61,11 +66,13 @@ const page: ServiceCategoryPageData = {
   heroDescription:
     'New Wave IT is an IT company with a staffed office in Fort Lauderdale. Its help desk serves Broward County businesses by phone, email and ticket, with remote support, on-site visits and published monthly rates.',
   overviewTitle: 'Who provides IT support in Fort Lauderdale?',
-  details:
-    'New Wave IT provides IT support for businesses in Fort Lauderdale from a staffed office at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311. It is an IT company and managed service provider, founded in 2022, with a team of 5 to 10 people. Staff at a client business reach the help desk by phone, by email or by opening a ticket. Problems that can be fixed remotely are handled by remote support, and a technician visits when the hardware itself needs attention. Fort Lauderdale is in Broward County, and New Wave IT also serves businesses in Miami-Dade and Palm Beach counties from the same office.',
-  overviewBody: [
-    "Support is provided by New Wave IT's certified engineers. New Wave IT is a Microsoft and Cisco partner.",
-  ],
+  details: {
+    lead: 'New Wave IT provides IT support for businesses in Fort Lauderdale from a staffed office in the city. It is an IT company and managed service provider.',
+    pointsTitle: "How a client's staff get help",
+    points: ['Help desk by phone, email or ticket', 'Remote support for problems fixable remotely', 'Technician visit when the hardware needs attention'],
+    note: 'Fort Lauderdale is in Broward County.',
+  },
+  overviewBody: [{ facts: COMPANY_FACTS }],
   highlights: [
     'Help desk by phone, email and ticket',
     'Remote support and on-site visits',
@@ -90,30 +97,52 @@ const page: ServiceCategoryPageData = {
     {
       title: 'How a support request is handled',
       body: [
-        "A support request to New Wave IT in Fort Lauderdale starts with a phone call, an email or a ticket from someone on the client's staff, and it is tracked as a ticket until it is resolved. Everyday problems such as password resets, software installation and routine troubleshooting are handled at the first tier. Network issues, server problems and work that needs deeper diagnosis move to a second tier, and critical outages, security incidents and infrastructure changes get senior-level attention. Critical issues are prioritized ahead of routine requests. Each client also has a dedicated account manager.",
+        {
+          lead: "A support request starts with a phone call, an email or a ticket from a client's staff, and is tracked as a ticket until resolved.",
+          facts: [
+            { label: 'First tier', value: 'Everyday problems such as password resets, software installation and routine troubleshooting' },
+            { label: 'Second tier', value: 'Network issues, server problems and work that needs deeper diagnosis' },
+            { label: 'Senior level', value: 'Critical outages, security incidents and infrastructure changes' },
+          ],
+          note: 'Critical issues are prioritized ahead of routine requests.',
+        },
       ],
     },
     {
       title: 'How much does IT support cost in Fort Lauderdale?',
+      // The rates as a list, above the three price cards the local pages share.
       body: [
-        `IT support from New Wave IT in Fort Lauderdale is priced at a flat monthly rate per unit. ${ratesSentence()} After a free IT assessment, New Wave IT writes a quote built from these rates, and no long-term contract is required. The full price list and a quote builder are on the pricing page.`,
-      ],
-      cards: [
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.computer.dollars)} per computer`, description: `Per ${PUBLISHED_RATES.computer.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.user.dollars)} per user`, description: `Per ${PUBLISHED_RATES.user.per}, per month.` },
-        { icon: DollarSign, title: `${usd(PUBLISHED_RATES.server.dollars)} per server`, description: `Per ${PUBLISHED_RATES.server.per}, per month. Network monitoring is ${rate('location')}.` },
+        {
+          lead: 'A flat monthly rate per unit, with no long-term contract required.',
+          rates: true,
+          note: 'A written quote is built from these rates after a free IT assessment. The pricing page has the full price list and a quote builder.',
+        },
       ],
     },
     {
       title: 'Where New Wave IT works in Broward County',
       body: [
-        "New Wave IT's office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311, in Fort Lauderdale's Progresso Village. It is a staffed office, open Monday to Friday from 8am to 6pm. The phone number is (561) 564-1846, and outside office hours there is a 24/7 emergency line. On-site visits from this office are made across Broward County, including Fort Lauderdale, Hollywood, Pompano Beach, Coral Springs, Plantation and Pembroke Pines.",
+        {
+          lead: "On-site visits across Broward County come from New Wave IT's staffed office in Fort Lauderdale's Progresso Village.",
+          pointsTitle: 'Cities visited include',
+          points: BROWARD_CITIES,
+          facts: [
+            { label: 'Office', value: OFFICE_ADDRESS },
+            { label: 'Phone', value: '(561) 564-1846' },
+          ],
+        },
       ],
     },
     {
       title: 'IT support by industry',
       body: [
-        'New Wave IT has industry pages for two kinds of office whose day-to-day support carries extra requirements: healthcare practices, where the work includes secure patient data management and EHR integration, and family offices, where it centers on protecting sensitive financial data. Both are linked below.',
+        {
+          lead: 'Healthcare practices and family offices carry extra day-to-day support requirements. Each has an industry page, linked below.',
+          facts: [
+            { label: 'Healthcare', value: 'Includes secure patient data management and EHR integration' },
+            { label: 'Family offices', value: 'Centers on protecting sensitive financial data' },
+          ],
+        },
       ],
     },
     {

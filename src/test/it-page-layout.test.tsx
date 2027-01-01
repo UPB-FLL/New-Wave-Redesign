@@ -124,6 +124,23 @@ describe('New Wave IT page layout', () => {
     if (!KEEPS_BOXES.includes(routePath)) expect(boxedCardGroups(container), 'groups of boxed cards').toEqual([]);
     // One moving picture a page at most (the hero's on the homepage, the service picture on a service page).
     expect(container.querySelectorAll('[data-testid="hero-scene"], [data-testid="service-scene"]').length, 'moving pictures').toBeLessThanOrEqual(1);
+    // Owner, 2027-01-01: "these all seem too wordy", then "Build option A". On the service and
+    // city pages no paragraph runs to 45 words: a long answer is a Brief (a sentence that answers,
+    // then points, labelled facts or the rate list). The six rates are a list, shown once a page.
+    if (SCANNABLE.has(routePath)) {
+      const paragraphs = [...container.querySelectorAll('main p')].map((paragraph) => paragraph.textContent?.trim() ?? '');
+      expect(paragraphs.filter((text) => text.split(/\s+/).length >= 45), 'paragraphs of 45 words or more').toEqual([]);
+      expect(container.querySelectorAll('main [data-brief]').length, 'briefs').toBeGreaterThanOrEqual(5);
+      expect(container.querySelectorAll('main [data-testid="rate-list"]').length, 'rate lists').toBeLessThanOrEqual(1);
+      // Every answer is set the same way, under its question and in the open.
+      const answers = [...container.querySelectorAll('main .nw-measure > div')].filter((block) => block.querySelector(':scope > h3'));
+      expect(answers.length, 'questions').toBeGreaterThanOrEqual(4);
+      for (const answer of answers) expect(answer.querySelector(':scope > [data-brief]'), answer.querySelector('h3')?.textContent ?? '').not.toBeNull();
+      expect(container.querySelector('main details')).toBeNull();
+      // The rate list is the one place a page states the six rates: no sentence of them, no price cards.
+      expect(container.querySelector('main')?.textContent).not.toMatch(/published monthly rates are \$\d/);
+      expect([...container.querySelectorAll('main h3')].filter((heading) => /^\$\d/.test(heading.textContent ?? ''))).toEqual([]);
+    }
     // Owner, 2027-01-01: "Match the wording". A page has one next step, and every button that takes a
     // reader to the contact page says it in the header button's words: the card beside the overview,
     // the strip, the block beside the questions and the closing band. The homepage is left out: its
@@ -162,7 +179,23 @@ describe('New Wave IT page layout', () => {
   // pages go onto the rest. A page opens with one moving picture that names three of its own parts,
   // and a long page repeats its header's button once, mid-page, in the same words.
   const GUIDES = ['cloud-solutions', 'cybersecurity', 'it-repair', 'it-support', 'managed-it', 'network-infrastructure'].map((slug) => `/l/${slug}-guide`);
-  const WITH_STRIP = ['/cybersecurity', '/managed-it-services-south-florida', '/service-category/cybersecurity', '/service-category/cybersecurity/seawall', '/managed-it-services-miami', ...GUIDES];
+  // The pages whose long paragraphs became Briefs (owner, 2027-01-01, "Build option A").
+const SCANNABLE = new Set([
+  '/service-category/managed-it-services',
+  '/service-category/live-it-support',
+  '/service-category/cybersecurity',
+  '/service-category/cybersecurity/seawall',
+  '/service-category/cloud-solutions',
+  '/service-category/network-infrastructure',
+  '/service-category/it-repair-upgrades',
+  '/it-support-fort-lauderdale',
+  '/managed-it-services-fort-lauderdale',
+  '/managed-it-services-miami',
+  '/it-support-boca-raton',
+  '/managed-it-services-west-palm-beach',
+]);
+
+const WITH_STRIP = ['/cybersecurity', '/managed-it-services-south-florida', '/service-category/cybersecurity', '/service-category/cybersecurity/seawall', '/managed-it-services-miami', ...GUIDES];
   const WITH_PICTURE = [...WITH_STRIP, '/services'];
 
   it.each(WITH_PICTURE.map((routePath) => [routePath]))('%s opens with one picture of three of its own parts', async (routePath) => {

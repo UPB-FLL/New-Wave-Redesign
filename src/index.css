@@ -210,6 +210,175 @@
   transform: scale(0.97);
 }
 
+/* Copy set for scanning (owner, 2027-01-01, "Build option A"): a sentence that
+   answers, then short points, labelled facts or the rate list, in place of a
+   long paragraph. components/brand/Brief.tsx draws it. */
+.nw-lead {
+  max-width: 46ch;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--nw-current-navy);
+}
+@media (min-width: 640px) {
+  .nw-lead { font-size: 1.375rem; }
+}
+.nw-brief-answer .nw-lead {
+  max-width: none;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+/* One large sentence opens an overview; the blocks after it open at the text's own size. */
+.nw-brief-follow .nw-lead {
+  max-width: 60ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+.nw-points-title {
+  margin-top: 1.25rem;
+  font-family: var(--nw-font-technical);
+  font-size: 0.8125rem;
+  color: var(--nw-slate);
+}
+.nw-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  column-gap: 1.5rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid rgb(16 30 45 / 0.14);
+  border-bottom: 1px solid rgb(16 30 45 / 0.14);
+  counter-reset: nw-step;
+}
+.nw-points-title + .nw-points { margin-top: 0.5rem; }
+.nw-points > li {
+  padding: 0.9rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--nw-current-navy);
+  counter-increment: nw-step;
+}
+.nw-points > li::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 3px;
+  margin-bottom: 0.65rem;
+  background: var(--nw-signal-cyan);
+}
+ol.nw-points > li::before {
+  content: counter(nw-step, decimal-leading-zero);
+  width: auto;
+  height: auto;
+  margin-bottom: 0.4rem;
+  background: none;
+  font-family: var(--nw-font-technical);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--nw-tide-blue);
+}
+.nw-brief[data-narrow] .nw-points { grid-template-columns: 1fr; }
+.nw-brief-answer .nw-points {
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  margin-top: 0.75rem;
+  border: 0;
+}
+.nw-brief-answer .nw-points-title + .nw-points { margin-top: 0.25rem; }
+.nw-brief-answer .nw-points > li {
+  position: relative;
+  padding: 0.3rem 0 0.3rem 1.35rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.nw-brief-answer ul.nw-points > li::before {
+  position: absolute;
+  top: 0.95em;
+  left: 0;
+  width: 10px;
+  height: 2px;
+  margin: 0;
+}
+.nw-brief-answer ol.nw-points > li { padding-left: 1.75rem; }
+.nw-brief-answer ol.nw-points > li::before {
+  position: absolute;
+  top: 0.42rem;
+  left: 0;
+  margin: 0;
+}
+.nw-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  column-gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+.nw-brief[data-narrow] .nw-facts,
+.nw-brief-answer .nw-facts { grid-template-columns: 1fr; }
+.nw-brief-answer .nw-facts { margin-top: 0.75rem; }
+.nw-facts > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-top: 1px solid rgb(16 30 45 / 0.14);
+}
+.nw-facts dt {
+  font-family: var(--nw-font-technical);
+  font-size: 0.8125rem;
+  color: var(--nw-slate);
+}
+.nw-facts dd {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--nw-current-navy);
+}
+.nw-rates {
+  display: grid;
+  column-gap: 3.5rem;
+  max-width: 56rem;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid rgb(16 30 45 / 0.14);
+}
+@media (min-width: 640px) {
+  .nw-rates[data-columns='2'] { grid-template-columns: 1fr 1fr; }
+}
+.nw-rates > li {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgb(16 30 45 / 0.14);
+}
+.nw-rates strong {
+  font-family: var(--nw-font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--nw-current-navy);
+}
+.nw-rates span {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--nw-slate);
+}
+.nw-rates small {
+  display: block;
+  font-size: 0.875rem;
+}
+.nw-brief-answer .nw-rates { margin-top: 0.75rem; }
+.nw-brief-answer .nw-rates strong { font-size: 1.375rem; }
+.nw-brief-answer .nw-rates > li { grid-template-columns: 4.75rem minmax(0, 1fr); padding: 0.6rem 0; }
+.nw-note {
+  max-width: 60ch;
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--nw-slate);
+}
+.nw-brief-answer .nw-note { margin-top: 0.6rem; }
+
 /* The call-to-action strip between two sections: a light runs along its top edge toward the button,
    once every six seconds, and not at all for a reader who asks for reduced motion. */
 .nw-cta-strip {

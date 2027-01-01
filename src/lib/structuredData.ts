@@ -2,6 +2,7 @@
 // vite.config.ts imports it (through prerenderHead.ts) at build time.
 
 import { SITE_NAME, SITE_URL, type Crumb } from './pageMeta.js';
+import type { Brief } from './brief.js';
 
 export type { Crumb };
 
@@ -30,7 +31,11 @@ export function breadcrumbListNode(crumbs: readonly Crumb[]): Record<string, unk
 }
 
 /** One question and its answer, as the page shows them. */
-export type FaqItem = { question: string; answer: string };
+/**
+ * `answer` is the whole answer as text. With `brief`, the page shows the answer
+ * in parts and `answer` is briefText(brief): build the item with faq().
+ */
+export type FaqItem = { question: string; answer: string; brief?: Brief };
 
 /**
  * A FAQPage for the questions a page shows. The names and texts are the

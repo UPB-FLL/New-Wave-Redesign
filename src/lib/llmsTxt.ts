@@ -591,6 +591,19 @@ function renderChildren(container: HtmlElement, depth: number, out: Block[]): vo
   flush();
 }
 
+const elementChildren = (element: HtmlElement): HtmlElement[] => element.children.filter((child): child is HtmlElement => typeof child !== 'string');
+
+/**
+ * A labelled fact: a row marked data-fact holding a `dt` and its `dd`s
+ * (brand/Brief.tsx's FactList). Only marked rows, so every other description
+ * list on the site reads as it always has.
+ */
+function isTermRow(element: HtmlElement): boolean {
+  if (element.attrs['data-fact'] === undefined) return false;
+  const cells = elementChildren(element);
+  return cells.length >= 2 && cells[0].tag === 'dt' && cells.slice(1).every((cell) => cell.tag === 'dd');
+}
+
 function renderElement(element: HtmlElement, depth: number, out: Block[]): void {
   const heading = HEADING.exec(element.tag);
   if (heading) {
@@ -602,6 +615,16 @@ function renderElement(element: HtmlElement, depth: number, out: Block[]): void 
     const text = flatText(inner.filter((block) => block.kind !== 'item'));
     if (text) out.push({ kind: 'item', depth, text });
     out.push(...inner.filter((block) => block.kind === 'item'));
+  } else if (isTermRow(element)) {
+    // A labelled fact (dl > div[data-fact] > dt + dd): one line, "Hours: Monday to Friday, 8am to 6pm".
+    const [term, ...details] = elementChildren(element).map((cell) => {
+      const inner: Block[] = [];
+      renderChildren(cell, depth, inner);
+      return oneLine(flatText(inner));
+    });
+    const text = details.filter(Boolean).join('; ');
+    if (term && text) out.push({ kind: 'item', depth, text: `${term}: ${text}` });
+    else if (term || text) out.push({ kind: 'item', depth, text: term || text });
   } else if (element.tag === 'tr') {
     const cells = element.children
       .filter((child): child is HtmlElement => typeof child !== 'string' && (child.tag === 'td' || child.tag === 'th'))

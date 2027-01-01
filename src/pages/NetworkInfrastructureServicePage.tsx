@@ -1,5 +1,7 @@
 import { AlertTriangle, GitBranch, Network, Shield, Wifi, Zap } from 'lucide-react';
 import { ServiceCategoryPage, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
+import { faq } from '../lib/brief';
+import { COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
 import { PUBLISHED_RATES, usd } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
@@ -12,38 +14,56 @@ const PATH = '/service-category/network-infrastructure';
 // figure comes from the price constants, so a price change is one edit.
 const monitoringRate = `${usd(PUBLISHED_RATES.location.dollars)} per ${PUBLISHED_RATES.location.per} per month`;
 
-// The questions the page shows; the FAQPage node is built from the same strings.
+// The questions the page shows, and its FAQPage node. Each answer is a Brief: the page shows its parts
+// and the node states the same parts as text (faq()).
 const faqs: FaqItem[] = [
-  {
-    question: 'What is network infrastructure?',
-    answer:
-      "Network infrastructure is the hardware and configuration that connect a business's computers, phones, printers and servers to each other and to the internet. It includes cabling, switches and routers, wireless access points, the firewall between the office and the internet, and the rules that decide which devices can reach which systems. New Wave IT designs, deploys and manages business networks from its office in Fort Lauderdale.",
-  },
-  {
-    question: 'Does New Wave IT install network cabling and WiFi?',
-    answer:
-      'Yes. New Wave IT installs structured copper cabling with labeling and documentation, and plans and deploys WiFi 6 mesh networks for the building, its users and their connected devices. Structured cabling means a planned, labeled layout in which cables run back to a central patch panel, instead of being added one run at a time.',
-  },
-  {
-    question: 'How much does network infrastructure work cost?',
-    answer:
-      `Network monitoring costs ${monitoringRate} on New Wave IT's published price list. Design, cabling, WiFi and firewall projects are priced in a written quote after a free IT assessment. No long-term contract is required. The full list of published rates is on the pricing page.`,
-  },
-  {
-    question: 'Is network work done on site or remotely?',
-    answer:
-      "Both. Cabling, wireless access points and firewalls are installed on site, so New Wave IT visits the client's location for that work. Monitoring and many configuration changes can be done remotely once the network is in place. On-site visits and remote support both come from New Wave IT's Fort Lauderdale office and cover Broward, Miami-Dade and Palm Beach counties.",
-  },
-  {
-    question: 'Which areas does New Wave IT serve for network infrastructure work?',
-    answer:
-      'New Wave IT serves businesses in Broward, Miami-Dade and Palm Beach counties. Its office is at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311, in Broward County. Network work in all three counties is done by on-site visit and remote support from that office.',
-  },
-  {
-    question: 'How do I start a network project with New Wave IT?',
-    answer:
-      'Start with a free IT assessment. Call (561) 564-1846 or email support@newwaveitfl.com to arrange one; office hours are Monday to Friday, 8am to 6pm, and there is a 24/7 emergency line. After the assessment New Wave IT sends a written quote, and onboarding follows. Each engagement has a dedicated project manager.',
-  },
+  faq('What is network infrastructure?', {
+    lead: "The hardware and configuration that connect a business's computers, phones, printers and servers to each other and to the internet.",
+    pointsTitle: 'It includes',
+    points: [
+      'Cabling',
+      'Switches and routers',
+      'Wireless access points',
+      'Firewall between office and internet',
+      'Rules deciding which devices reach which systems',
+    ],
+    note: 'New Wave IT designs, deploys and manages business networks from its office in Fort Lauderdale.',
+  }),
+  faq('Does New Wave IT install network cabling and WiFi?', {
+    lead: 'Yes, both.',
+    facts: [
+      { label: 'Cabling', value: 'Structured copper, installed with labeling and documentation' },
+      { label: 'Structured', value: 'A planned, labeled layout: cables run back to a central patch panel, not added one run at a time' },
+      { label: 'Wireless', value: 'WiFi 6 mesh networks, planned and deployed for the building, its users and their connected devices' },
+    ],
+  }),
+  faq('How much does network infrastructure work cost?', {
+    lead: `Network monitoring costs ${monitoringRate}. Projects get a written quote after a free IT assessment.`,
+    facts: [
+      { label: 'Projects', value: 'Design, cabling, WiFi and firewall' },
+      { label: 'Contract', value: 'No long-term contract is required' },
+      { label: 'Price list', value: 'Published in full on the pricing page' },
+    ],
+  }),
+  faq('Is network work done on site or remotely?', {
+    lead: `Both, from New Wave IT's Fort Lauderdale office, covering ${COUNTIES_SERVED}.`,
+    facts: [
+      { label: 'On site', value: "Cabling, wireless access points and firewalls are installed at the client's location" },
+      { label: 'Remote', value: 'Monitoring and many configuration changes, once the network is in place' },
+    ],
+  }),
+  faq('Which areas does New Wave IT serve for network infrastructure work?', {
+    lead: `Businesses in ${COUNTIES_SERVED}, by on-site visit and remote support from the office.`,
+    facts: [{ label: 'Office', value: `${OFFICE_ADDRESS}, in Broward County` }],
+  }),
+  faq('How do I start a network project with New Wave IT?', {
+    lead: 'Start with a free IT assessment. A written quote and onboarding follow, with a dedicated project manager on each engagement.',
+    facts: [
+      { label: 'Call', value: '(561) 564-1846' },
+      { label: 'Email', value: 'support@newwaveitfl.com' },
+      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line' },
+    ],
+  }),
 ];
 
 const service: ServiceCategoryPageData = {
@@ -53,11 +73,48 @@ const service: ServiceCategoryPageData = {
   description: 'Modern network design, deployment, and management for enterprise reliability.',
   heroDescription: 'Build fast, secure, and resilient connections from the physical layer through remote access.',
   overviewTitle: 'What does business network infrastructure work cover?',
-  details:
-    'Business network infrastructure work covers the design, deployment and management of an office network: cabling, wireless, firewalls, remote access and monitoring. New Wave IT, a managed IT services provider based in South Florida, does this work for businesses in Broward, Miami-Dade and Palm Beach counties. A project can run from fiber installation and structured copper cabling, through WiFi 6 wireless and VPN remote access, to firewall configuration, intrusion prevention and network segmentation with VLANs, with network monitoring once everything is in place. New Wave IT designs networks that are fast, secure and built with appropriate redundancy.',
+  details: {
+    lead: 'The design, deployment and management of an office network.',
+    pointsTitle: 'A project can include',
+    points: [
+      'Fiber installation and structured copper cabling',
+      'WiFi 6 wireless and VPN remote access',
+      'Firewall configuration and intrusion prevention',
+      'Network segmentation with VLANs',
+      'Network monitoring once everything is in place',
+    ],
+    note: `New Wave IT, a managed IT services provider based in South Florida, serves businesses in ${COUNTIES_SERVED}, designing fast, secure networks with appropriate redundancy.`,
+  },
   overviewBody: [
-    'New Wave IT designs networks in layers. The access layer is where computers, phones and wireless access points connect; the distribution layer joins those connections together; and the core is the backbone that carries traffic between them. Keeping the layers well defined makes a network easier to operate and to change later. Redundancy and failover are planned in the design so that a common point of failure has less impact. Security is part of the design too, instead of being added afterward: firewall policy and intrusion prevention aligned with the network, VLANs that separate critical systems, users and guest traffic, and access rules that give the right systems the right connectivity. New Wave IT is a Cisco and Microsoft partner.',
-    `New Wave IT does network work on site and remotely from its office at 710 NW 5th Ave, Suite 1072, Fort Lauderdale, FL 33311, for businesses in Broward, Miami-Dade and Palm Beach counties. Once a network is running, monitoring gives visibility into its health, availability and device status, and performance trends support capacity planning and show which improvements matter most. Network monitoring is on New Wave IT's published price list at ${monitoringRate}. Design, cabling, WiFi and firewall projects are priced in a written quote after a free IT assessment.`,
+    {
+      lead: 'New Wave IT designs networks in well-defined layers, which makes them easier to operate and to change later.',
+      points: [
+        'Access: where computers, phones and wireless access points connect',
+        'Distribution: joins those connections together',
+        'Core: the backbone that carries traffic between them',
+      ],
+      facts: [
+        { label: 'Redundancy', value: 'Planned in the design with failover, so a common point of failure has less impact' },
+        { label: 'Security', value: 'Part of the design, not added afterward: firewall policy and intrusion prevention aligned with the network' },
+        { label: 'VLANs', value: 'Separate critical systems, users and guest traffic' },
+        { label: 'Rules', value: 'Access rules give the right systems the right connectivity' },
+        { label: 'Partner', value: 'Cisco and Microsoft' },
+      ],
+    },
+    {
+      pointsTitle: 'Once a network is running, monitoring shows',
+      points: [
+        'Its health, availability and device status',
+        'Performance trends that support capacity planning',
+        'Which improvements matter most',
+      ],
+      facts: [
+        { label: 'Monitoring', value: `${monitoringRate} on New Wave IT's published price list` },
+        { label: 'Projects', value: 'Design, cabling, WiFi and firewall: a written quote after a free IT assessment' },
+        { label: 'Office', value: OFFICE_ADDRESS },
+        { label: 'Serves', value: `${COUNTIES_SERVED}, on site and remotely` },
+      ],
+    },
   ],
   highlights: ['Network architecture & design', 'Fiber cabling & installation', 'WiFi 6 mesh deployment', 'Firewall & intrusion prevention', 'Network segmentation & VLANs', 'VPN & remote access', 'Redundancy & failover', 'Network monitoring & analytics'],
   seoLink: '/l/network-infrastructure-guide',

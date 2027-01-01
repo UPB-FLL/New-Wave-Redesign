@@ -2,6 +2,77 @@
 
 ## Recent Changes
 
+### Service and city pages: a sentence that answers, then points, facts and a rate list ("Option A") (2027-01-01)
+
+Owner's asks, from a screenshot of the six rates in one sentence: "these all
+seem to wordy still", "there is no way that is how a site development and
+visual design engineer would setup the pages", then "Build option A" from the
+mockups (A: the same facts set as a lead line with points, facts and a rate
+list; B: one line with the rest on a tap; C: cut to a line and a link). Twelve
+pages changed: the six core service pages, Seawall and the five city pages.
+Nothing on the division side changed (its 21 built pages are byte-identical).
+
+- **Brief** (`src/lib/brief.ts`, drawn by `components/brand/Brief.tsx`): one
+  answer in parts: `lead` (the sentence that answers), `rates` (the rate
+  list), `points` with an optional `pointsTitle` (`steps` numbers them),
+  `facts` (label and value rows) and a closing `note`. `details`,
+  `overviewBody` and a section `body` take a paragraph or a Brief (`Copy`); a
+  page that passes strings renders as before. `faq(question, brief)` builds a
+  `FaqItem` whose `answer` is `briefText(brief)`, so the FAQPage node states
+  the parts the page shows. Styles: `.nw-lead`, `.nw-points`, `.nw-facts`,
+  `.nw-rates`, `.nw-note` (`index.css`); an answer's parts are smaller
+  (`.nw-brief-answer`), and the blocks after an overview's first open at text
+  size (`.nw-brief-follow`).
+- **Rate list** (`RateList`, rows from `rateRows()` in `publishedRates.ts`):
+  the six published rates, the figure then its unit, each row reading as
+  `ratesSentence()` states it, with `RATE_UNIT_NOTE` and a link to
+  `/pricing#estimate`. Once a page: in the pricing section where there is one
+  (full width, two columns), else in the cost answer; a later cost answer
+  names two rates and points to the list. The five city pages' three price
+  cards under it restated four of the six rates and are gone.
+- **Company facts** (`src/lib/companyFacts.ts`: `COMPANY_FACTS`,
+  `OFFICE_ADDRESS`, `COUNTIES_SERVED`): founded, team, office, counties,
+  hours, partners, as six rows in place of the paragraph most pages carried.
+  Live IT support, cybersecurity and IT repair gain the Team and Partner
+  rows, and Boca Raton names Miami-Dade through the Serves row; cloud,
+  network and West Palm Beach write their own rows (their paragraphs held
+  less).
+- **`/pricing`**: the sentence of six rates sat directly above the table of
+  the same six; the line under the question is `RATES_NOTE` alone now. Its
+  questions are unchanged (a test there still asks for 40 to 90 words each).
+- **`llms-full.txt`**: a fact row is one line ("- Hours: Monday to Friday,
+  8am to 6pm"; `llmsTxt.ts` reads rows marked `data-fact`, so every other
+  description list on the site reads as before).
+- **Dropped on purpose**: "Miami-Dade and Palm Beach counties have no New
+  Wave IT office" (managed IT; the owner's rule of 2026-12-23), "and it is
+  one of the tools the New Wave IT team runs" (cloud; the rule of
+  2026-12-22), and on the Fort Lauderdale pages the two sentences that said
+  the other page describes the other service (their related links say it).
+- **Measured** (the twelve built pages, against the build before): paragraphs
+  of 45 words or more 102 to 0; sentences of 30 words or more 61 to 4; the
+  longest paragraph 143 words to 40. Words fell 12% only (14,742 to 12,911):
+  every fact was kept, so labels took about what connecting words gave back.
+  The mockups' "about half" did not hold; cutting further means dropping
+  facts, which is the owner's call. The pages are taller, since a list
+  takes more room than a paragraph: a median 7.6 to 8.8 screens on a
+  desktop and 13.4 to 14.8 on a phone (a browser at 1280 and 390px, no
+  overflow, no text under 12px, no clipped label). Headings are the same
+  but for the fifteen price-card titles; no title, description or canonical
+  moved; each page's FAQPage text follows its answers; `llms.txt` is
+  identical and `llms-full.txt` follows the pages (33,151 to 31,744 words).
+- **Not done**: the South Florida page, the six guides, the industry pages,
+  `/cybersecurity`, `/about` and `/why-us` keep their paragraphs (none was in
+  the twelve); `/pricing`'s answers.
+- **Rewriting**: five parallel workers rewrote eleven of the pages from one
+  brief and the managed IT page as the worked example; every rewritten block
+  was read against its original afterwards.
+- **Tests**: `Brief.test.tsx` (the text equals the parts, the rate list's
+  rows, the company facts, an answer in parts); the "SCANNABLE" rule in
+  `it-page-layout.test.tsx` (no paragraph of 45 words, every answer a Brief,
+  one rate list at most, no sentence of rates, no price cards); the fact-row
+  case in `llmsTxt.test.ts`; the `/pricing` cases in `PublishedRates.test.tsx`,
+  `PricingPage.test.tsx` and `PricingPage.prerender.test.tsx`.
+
 ### Groundswell: a partner's daily run limit, kept in the database, set by staff (2027-01-01)
 
 What was left of PR #129 (October: "partners run audits themselves"). Main
