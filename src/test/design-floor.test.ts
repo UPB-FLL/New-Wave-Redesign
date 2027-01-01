@@ -193,4 +193,16 @@ describe('the design floor on the New Wave IT pages', () => {
     const pages = sources.filter((file) => /<PhoneBar\b/.test(readFileSync(file, 'utf8'))).map(rel);
     expect(pages).toEqual([]);
   });
+
+  // Owner, 2027-01-01: "Match the wording". A service page sets one label (assessmentLabel); there is
+  // no second field for the closing band to drift on, and /cybersecurity's three buttons share a constant.
+  it('gives a page one label for its next step', () => {
+    const pages = sources.filter((file) => /\bctaLabel\b/.test(readFileSync(file, 'utf8'))).map(rel);
+    expect(pages).toEqual([]);
+    expect(read('src/components/brand/ServiceCategoryPage.tsx')).toMatch(/<CtaBand[\s\S]*?actionLabel=\{actionLabel\}/);
+    for (const file of ['src/components/cybersecurity/CybersecurityHero.tsx', 'src/components/cybersecurity/CyberSecurityCTA.tsx', 'src/pages/CybersecurityPage.tsx']) {
+      expect(read(file), file).toContain('CYBERSECURITY_ACTION');
+      expect(read(file), file).not.toMatch(/(Get a security|Schedule an) assessment/);
+    }
+  });
 });

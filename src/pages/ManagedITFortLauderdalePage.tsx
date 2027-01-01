@@ -170,7 +170,6 @@ const page: ServiceCategoryPageData = {
   ],
   ctaTitle: 'Ready for managed IT in Fort Lauderdale?',
   ctaDescription: 'Start with a free IT assessment and a written quote built from the published rates.',
-  ctaLabel: 'Get a free IT assessment',
 };
 
 // Built once: the Service for this page and the FAQPage for the questions above.

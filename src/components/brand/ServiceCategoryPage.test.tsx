@@ -364,6 +364,26 @@ describe('ServiceCategoryPage page flow', () => {
     expect(aside.querySelector('a[href^="tel:"]')).toHaveAttribute('href', 'tel:5615641846');
   });
 
+  // Owner, 2027-01-01: "Match the wording". The closing band said "Request an assessment" on pages
+  // whose other buttons said something else; a page has one label now, its header button's.
+  it('says one thing on every button that leads to the contact page, the closing band included', () => {
+    const { container, main } = renderPage(flow);
+    const buttons = [...container.querySelectorAll('a.btn-primary[href="/contact"]')];
+
+    expect(buttons).toHaveLength(5);
+    expect(new Set(buttons.map((button) => button.textContent))).toEqual(new Set(['Request an IT assessment']));
+    const bands = [...main.querySelectorAll(':scope > section')];
+    const closing = bands[bands.length - 1] as HTMLElement;
+    expect(closing.querySelector('h2')?.textContent).toBe('Need IT support in Fort Lauderdale?');
+    expect(closing.querySelector('a.btn-primary')?.textContent).toBe('Request an IT assessment');
+  });
+
+  it('keeps "Request an assessment" everywhere on a page that names no label of its own', () => {
+    const { container } = renderPage(full);
+    const labels = [...container.querySelectorAll('a.btn-primary[href="/contact"]')].map((button) => button.textContent);
+    expect(new Set(labels)).toEqual(new Set(['Request an assessment']));
+  });
+
   it('leaves the phone bar to the app, which draws one for every selling page', () => {
     expect(renderPage(flow).container.querySelector('[data-testid="phone-bar"]')).toBeNull();
   });

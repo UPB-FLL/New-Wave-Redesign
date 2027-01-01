@@ -71,11 +71,22 @@ head, JSON-LD, `llms.txt`, `llms-full.txt` or sitemap changed.
   first call to action moves from 2.2 screens down to the header. Ten built
   pages changed; the only words added outside a picture or a strip are
   `/pricing`'s two buttons.
+- **One wording a page** (owner, same day: "Match the wording"): the closing
+  band said "Request an assessment" on eleven service pages whose other
+  buttons said something else ("Contact support" on live IT support), and
+  "Schedule an assessment" on `/cybersecurity`. `ServiceCategoryPage`'s band
+  takes the header's label now and `ctaLabel` is gone (a page sets
+  `assessmentLabel` alone); `/cybersecurity`'s header, strip and band share
+  `CYBERSECURITY_ACTION`. Twelve built pages change, by that one button
+  each. Left: the homepage's hero and Why Us buttons are two CMS labels
+  (production: "Get a Free Assessment" and "Schedule a Free Assessment"),
+  the owner's to set. Tests: every IT route's buttons to `/contact` say what
+  its header button says (`it-page-layout.test.tsx`, the homepage left
+  out), two cases in `ServiceCategoryPage.test.tsx`, one in
+  `design-floor.test.ts`.
 - **Not done**: `/why-us` and `/about` have no picture; West Palm Beach
-  still has none; the closing band's button says "Request an assessment" on
-  pages whose other buttons say something else; a "from $X" line beside a
-  button and jump links on the longest pages are the owner's call; the blog
-  has no bar.
+  still has none; a "from $X" line beside a button and jump links on the
+  longest pages are the owner's call; the blog has no bar.
 - **Tests**: the picture, strip and pricing cases in
   `it-page-layout.test.tsx` (each picture's names are headings or links on
   its own page; each strip repeats the header button's words and target),

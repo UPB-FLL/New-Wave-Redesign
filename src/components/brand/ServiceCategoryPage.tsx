@@ -66,7 +66,6 @@ export type ServiceCategoryPageData = {
   relatedTitle?: string;
   ctaTitle?: string;
   ctaDescription?: string;
-  ctaLabel?: string;
 };
 
 function readNextLink(seoLink: string): boolean {
@@ -237,7 +236,7 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
         <CtaBand
           title={data.ctaTitle || `Ready to plan your ${data.name.toLowerCase()}?`}
           description={data.ctaDescription || `Talk with our team about a practical ${data.name.toLowerCase()} plan that supports your next business objective.`}
-          actionLabel={data.ctaLabel}
+          actionLabel={actionLabel}
         />
       </main>
       <Footer />

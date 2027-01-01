@@ -143,7 +143,6 @@ const page: ServiceCategoryPageData = {
   ],
   ctaTitle: 'Need IT support in Fort Lauderdale?',
   ctaDescription: 'Start with a free IT assessment, or call the Fort Lauderdale office.',
-  ctaLabel: 'Get a free IT assessment',
 };
 
 // The Service and FAQPage nodes: written into the raw HTML at build time and by usePageMeta at runtime.

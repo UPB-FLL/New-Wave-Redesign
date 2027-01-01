@@ -167,7 +167,6 @@ const page: ServiceCategoryPageData = {
   ],
   ctaTitle: 'Need IT support in Boca Raton?',
   ctaDescription: "Start with a free IT assessment, or call New Wave IT's office in Fort Lauderdale.",
-  ctaLabel: 'Get a free IT assessment',
 };
 
 // The Service and FAQPage nodes: written into the raw HTML at build time and by usePageMeta at runtime.
