@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeSupabase } from './fixtures/fakeSupabase';
 
 /**
@@ -92,6 +92,9 @@ const noLive: CollectResult[] = [];
 const collectorsOf = (...names: string[]) => COLLECTORS.filter((c) => names.includes(c.name));
 
 beforeEach(() => {
+  // The passes are given NOW but the route reads the clock: on the real one the report's 7-day links are long dead.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
   process.env.ADMIN_API_KEY = 'secret';
   delete process.env.OPENAI_API_KEY;
   db.current = fakeSupabase(failedRun());
@@ -104,6 +107,7 @@ beforeEach(() => {
   sent.length = 0;
   void noLive;
 });
+afterEach(() => vi.useRealTimers());
 
 describe('collectors', () => {
   it('reads failed runs, skipped data steps grouped by fault, and failed Headway actions', async () => {

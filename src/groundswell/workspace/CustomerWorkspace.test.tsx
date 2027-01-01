@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const ws = vi.hoisted(() => ({
   getWorkspace: vi.fn(),
@@ -66,6 +66,7 @@ beforeEach(() => {
   for (const fn of Object.values(ws.staffAccountsApi)) fn.mockReset();
   ws.runFiles.mockResolvedValue(FILES);
 });
+afterEach(() => vi.useRealTimers());
 
 describe('customer workspace', () => {
   it('opens the furthest phase with a run: its reports, downloads, ad images, carousel, photos and data', async () => {
@@ -132,17 +133,24 @@ describe('customer workspace', () => {
   });
 
   it('asks again while a run waits or runs, and stops once it is delivered', async () => {
+    // Time moves only when the test moves it, so no poll can land between two assertions.
+    vi.useFakeTimers();
+    const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
     const running = run({ status: 'running', reports: [], files: [], steps: [{ step: 'site', status: 'done' }, { step: 'maps', status: 'running' }, { step: 'model', status: 'pending' }] });
     ws.getWorkspace.mockResolvedValueOnce(workspace({ audit: [running] })).mockResolvedValue(workspace({ audit: [run({ files: [] })] }));
     render(<CustomerWorkspace viewer="partner" customerId="c1" poll={20} />);
-    const bar = await screen.findByRole('progressbar', { name: 'Steps finished' });
+    await pass(0);
+    const bar = screen.getByRole('progressbar', { name: 'Steps finished' });
     expect(bar).toHaveAttribute('aria-valuenow', '1');
     expect(bar).toHaveAttribute('aria-valuemax', '3');
     expect(within(screen.getByRole('list', { name: 'Phases' })).getByText('1 of 3')).toBeInTheDocument();
-    await waitFor(() => expect(within(screen.getByRole('list', { name: 'Phases' })).getByText('Reports ready')).toBeInTheDocument());
-    const calls = ws.getWorkspace.mock.calls.length;
-    await new Promise((r) => setTimeout(r, 80));
-    expect(ws.getWorkspace.mock.calls.length).toBe(calls);
+    await pass(19);
+    expect(ws.getWorkspace).toHaveBeenCalledTimes(1);
+    await pass(1);
+    expect(ws.getWorkspace).toHaveBeenCalledTimes(2);
+    expect(within(screen.getByRole('list', { name: 'Phases' })).getByText('Reports ready')).toBeInTheDocument();
+    await pass(80);
+    expect(ws.getWorkspace).toHaveBeenCalledTimes(2);
   });
 
   it('runs a delivered phase again, and lists the earlier runs under it', async () => {
