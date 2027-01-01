@@ -3710,6 +3710,9 @@ rework, phase 2" above). Pieces: `components/BlockCard.tsx`,
 ### All Tests
 - **Run**: `npm test`
 - **Framework**: Vitest
+- **On GitHub**: `.github/workflows/test.yml` runs the typecheck and every test
+  (in two halves) on each pull request and each push to `main`, with no
+  secrets. Lint is not part of it.
 - **Dates**: a test that pins a date and calls a route pins the clock too
   (`vi.useFakeTimers({ toFake: ['Date'] })`, `vi.setSystemTime(NOW)`, and
   `vi.useRealTimers()` after): the routes read the real one, so a date passed
