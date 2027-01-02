@@ -2,6 +2,33 @@
 
 ## Recent Changes
 
+### Service pages: text beside its rows is centred on them (2027-01-02)
+
+Owner's ask, from a picture of "Incident response & forensics" on the
+Cybersecurity page (after the cut below, a four-line paragraph at the top of
+a taller list of rows): "center the sections i.e this as an example". In
+`ServiceCategoryPage`, a section that sets its text beside its rows now puts
+its title in the text's column and centres the two columns on each other
+(`lg:items-center`), so a short text is not left at the top of a tall list,
+nor the rows at the top of a long text. Below `lg` the stack is as it was
+(title, text, rows), and the reading order is unchanged.
+
+- **Where**: the sections that have both a body and rows, two today, both on
+  `/service-category/cybersecurity` ("Attack surface management", "Incident
+  response & forensics"); a page that adds one gets it.
+- **Measured** (a browser at 1536, 1280, 1024 and 390px): "Incident
+  response" 579 to 506px tall; "Attack surface" 878 to 870 (at 1024, where
+  its title wraps in the narrower column, 910 to 943); phones unchanged; no
+  overflow. One built page changed; its visible text and head are identical,
+  and `llms.txt` and `llms-full.txt` did not move.
+- **Not done**: the other reading of the ask, a title and text centred above
+  the rows, was shown to the owner as a mock-up and not built; sections with
+  text only or rows only are left-aligned as before; "Those points" stacks in
+  one column in the text column (`data-narrow`), which is what makes that
+  section's text taller than its rows.
+- **Test**: the "centres the text and the rows" case in
+  `ServiceCategoryPage.test.tsx` (fails on the template before).
+
 ### Service and city pages: each fact once ("Balanced") (2027-01-02)
 
 Owner's asks: "Cut the repeated facts so the pages get shorter", then

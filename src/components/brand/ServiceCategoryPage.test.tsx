@@ -344,14 +344,38 @@ describe('ServiceCategoryPage page flow', () => {
 
   it("sets a section's paragraphs beside its rows, and leaves a section without both as it was", () => {
     const { main } = renderPage(flow);
-    const split = bandOf(main, 'Published, per-device pricing').querySelector('.lg\\:grid') as HTMLElement;
+    const band = bandOf(main, 'Published, per-device pricing');
+    const split = band.querySelector('.lg\\:grid') as HTMLElement;
 
     expect(split).not.toBeNull();
     expect(split.children).toHaveLength(2);
-    expect(split.children[0]).toHaveClass('nw-measure');
-    expect([...split.children[0].querySelectorAll('p')].map((paragraph) => paragraph.textContent)).toEqual(full.sections![0].body);
+    const text = split.children[0] as HTMLElement;
+    expect([...text.querySelectorAll('.nw-measure p')].map((paragraph) => paragraph.textContent)).toEqual(full.sections![0].body);
     expect(split.children[1]).toHaveClass('nw-ledger');
     expect(bandOf(main, 'How getting started works').querySelector('.lg\\:grid')).toBeNull();
+  });
+
+  // Owner, 2027-01-02, from a picture of a short paragraph at the top of a taller list of rows:
+  // "center the sections". The title sits in the text's column and the two columns are centred on
+  // each other, so neither is left hanging at the top of the other.
+  it('centres the text and the rows beside it on each other, the title in the text column', () => {
+    const { main } = renderPage(flow);
+    const band = bandOf(main, 'Published, per-device pricing');
+    const split = band.querySelector('.lg\\:grid') as HTMLElement;
+    const text = split.children[0] as HTMLElement;
+
+    expect(split).toHaveClass('lg:items-center');
+    expect(band.querySelectorAll('h2')).toHaveLength(1);
+    expect(text.querySelector('h2')?.textContent).toBe('Published, per-device pricing');
+    // Reading order is unchanged: the title, its text, then the rows.
+    const title = text.querySelector('h2') as HTMLElement;
+    const body = text.querySelector('.nw-measure') as HTMLElement;
+    expect(title.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(body.compareDocumentPosition(split.children[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A section with no rows beside its text keeps its title above, as it was.
+    const plain = bandOf(main, 'How getting started works');
+    expect(plain.querySelector('.lg\\:items-center')).toBeNull();
+    expect(plain.querySelector('h2')?.textContent).toBe('How getting started works');
   });
 
   it("puts the page's next step beside the questions on a wide screen", () => {
