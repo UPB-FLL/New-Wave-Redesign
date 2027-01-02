@@ -23,10 +23,11 @@ are byte-identical).
   list that repeated the getting-started steps is gone; the list's own link
   leads to `/pricing`.
 - **Questions**: 77 to 49, in the page and so in its FAQPage node. Removed
-  where a section's heading asks the same thing: the cost question on four
-  city pages and the managed IT page, "What is Seawall?", what is included,
-  the office, the cities, on-site visits, repair or replace, and what an MSP
-  is where the overview says it. The rest are kept and shortened (areas,
+  where a section's heading asks the same thing: the cost question (managed
+  IT, and its Fort Lauderdale and Miami pages), per user or per device (the
+  Fort Lauderdale and Boca Raton IT support pages), "What is Seawall?", what
+  is included, the office, the cities, on-site visits, repair or replace, and
+  what an MSP is where the overview says it. The rest are kept and shortened (areas,
   hours, the contract, getting started, definitions, comparisons). The Miami
   page keeps 2 of 7; the core service pages keep 3 to 6.
 - **Kept when the block that held it went**: "New Wave IT is a managed
