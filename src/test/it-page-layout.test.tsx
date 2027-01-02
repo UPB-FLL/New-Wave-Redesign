@@ -9,6 +9,8 @@ import path from 'node:path';
 import type { ComponentType } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { OFFICE_ADDRESS } from '../lib/companyFacts';
+import { PUBLISHED_RATES, usd } from '../lib/publishedRates';
 import { prerenderedItRoutes } from '../lib/routeMeta';
 
 const cms: Record<string, Record<string, string>> = {};
@@ -134,12 +136,40 @@ describe('New Wave IT page layout', () => {
       expect(container.querySelectorAll('main [data-testid="rate-list"]').length, 'rate lists').toBeLessThanOrEqual(1);
       // Every answer is set the same way, under its question and in the open.
       const answers = [...container.querySelectorAll('main .nw-measure > div')].filter((block) => block.querySelector(':scope > h3'));
-      expect(answers.length, 'questions').toBeGreaterThanOrEqual(4);
+      expect(answers.length, 'questions').toBeGreaterThanOrEqual(2);
       for (const answer of answers) expect(answer.querySelector(':scope > [data-brief]'), answer.querySelector('h3')?.textContent ?? '').not.toBeNull();
       expect(container.querySelector('main details')).toBeNull();
       // The rate list is the one place a page states the six rates: no sentence of them, no price cards.
       expect(container.querySelector('main')?.textContent).not.toMatch(/published monthly rates are \$\d/);
       expect([...container.querySelectorAll('main h3')].filter((heading) => /^\$\d/.test(heading.textContent ?? ''))).toEqual([]);
+
+      // Owner, 2027-01-02: "Cut the repeated facts so the pages get shorter" ("Balanced"). A fact
+      // has one place on a page. A question is not asked when a section already answers it under
+      // its own heading, and an answer is one or two sentences, not the section above it again.
+      const main = container.querySelector('main') as HTMLElement;
+      const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+      const sectionTitles = [...main.querySelectorAll('h2')].map((heading) => plain(heading.textContent ?? ''));
+      const questions = answers.map((answer) => answer.querySelector(':scope > h3')?.textContent ?? '');
+      expect(questions.filter((question) => sectionTitles.includes(plain(question))), 'questions that repeat a section heading').toEqual([]);
+      // An answer says it and stops: none sends the reader back up the page for the rates.
+      expect(main.textContent).not.toMatch(/All six rates are under/);
+      const tooLong = answers
+        .filter((answer) => !answer.querySelector('[data-testid="rate-list"]'))
+        .map((answer) => [answer.querySelector(':scope > h3')?.textContent, (answer.querySelector(':scope > [data-brief]')?.textContent ?? '').trim().split(/\s+/).length] as const)
+        .filter(([, count]) => count > 60);
+      expect(tooLong, 'answers of more than 60 words').toEqual([]);
+      // The office's address is stated once (its row), not again in a section and a question.
+      expect((main.textContent ?? '').split(OFFICE_ADDRESS).length - 1, 'times the address is stated').toBeLessThanOrEqual(1);
+      // A published rate is named once: in the rate list where the page has one (and nowhere else),
+      // or in the one answer that states it (cloud's licensing rates, network's monitoring rate).
+      const outsideList = main.cloneNode(true) as HTMLElement;
+      outsideList.querySelectorAll('[data-testid="rate-list"]').forEach((node) => node.remove());
+      const hasList = main.querySelector('[data-testid="rate-list"]') !== null;
+      for (const { dollars } of Object.values(PUBLISHED_RATES)) {
+        const figure = new RegExp(`\\${usd(dollars)}(?![\\d,])`, 'g');
+        const named = (outsideList.textContent ?? '').match(figure)?.length ?? 0;
+        expect(named, `${usd(dollars)} named outside the rate list`).toBeLessThanOrEqual(hasList ? 0 : 1);
+      }
     }
     // Owner, 2027-01-01: "Match the wording". A page has one next step, and every button that takes a
     // reader to the contact page says it in the header button's words: the card beside the overview,

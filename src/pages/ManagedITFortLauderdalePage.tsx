@@ -1,8 +1,8 @@
 import { BarChart3, HardDrive, Headphones, Monitor, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, OFFICE_ADDRESS } from '../lib/companyFacts';
-import { PUBLISHED_RATES, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
+import { COMPANY_FACTS } from '../lib/companyFacts';
+import { seawallOptionSentence } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -18,56 +18,25 @@ const PATH = '/managed-it-services-fort-lauderdale';
 const PHONE = '(561) 564-1846';
 const EMAIL = 'support@newwaveitfl.com';
 
-/** "$105 per computer or device": one published rate with its unit. */
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
-
 // The Broward County cities the copy names, in the order it has always named them.
 const BROWARD_CITIES = ['Fort Lauderdale', 'Hollywood', 'Pompano Beach', 'Coral Springs', 'Plantation', 'Pembroke Pines'];
 
 // The questions the page shows. The FAQPage node below is built from this
 // same list. Each answer is a Brief: the page shows its parts and the node
 // states the same parts as text (faq()), so the markup states what a visitor reads.
+// A question a section already answers under its own heading is not asked again here: the cost (the
+// section of that name, which holds the rate list), what is included (its rows), the office and its
+// hours (the overview) and the cities and on-site visits ("Where New Wave IT works").
 const faqs: FaqItem[] = [
-  faq('How much do managed IT services cost in Fort Lauderdale?', {
-    lead: `${rate('computer')} and ${rate('user')} per month. The monthly amount depends on how many of each a business has.`,
-    note: 'A written quote follows a free IT assessment. All six rates are under "What do managed IT services cost in Fort Lauderdale?" above.',
-  }),
-  faq('What is included in managed IT services in Fort Lauderdale?', {
-    lead: 'Monitoring and maintenance of computers, servers and the network, and a help desk for every user.',
-    pointsTitle: 'Also included',
-    points: ['Patch management', 'Endpoint protection', 'Managed backups with a recovery plan', 'Regular reviews of what to upgrade, replace or budget'],
-  }),
   faq('What is the difference between managed IT services and IT support?', {
-    lead: 'IT support is the help desk. Managed IT services include it and add work done before something breaks, for a flat monthly price.',
-    facts: [
-      { label: 'IT support', value: 'Someone to call when a password, printer or laptop stops working' },
-      { label: 'Managed IT', value: 'Adds monitoring, maintenance, managed backups and planning' },
-    ],
+    lead: 'IT support is the help desk: someone to call when a password, printer or laptop stops working. Managed IT services include it and add monitoring, maintenance, managed backups and planning, work done before something breaks, for a flat monthly price.',
     note: 'New Wave IT offers both.',
   }),
   faq('Is there a long-term contract?', {
-    lead: 'No long-term contract is required. The price is flat and monthly, built from the published per-unit rates.',
-    note: 'A free IT assessment comes first, then a written quote.',
+    lead: 'No long-term contract is required for managed IT services from New Wave IT.',
   }),
   faq('Does New Wave IT manage Microsoft 365?', {
-    lead: 'Yes, as part of its cloud solutions service. New Wave IT is a Microsoft partner.',
-    facts: [
-      { label: 'Licensing only', value: `${rate('microsoft365License')} per month` },
-      { label: 'With email', value: `${rate('microsoft365LicenseWithEmail')} per month` },
-    ],
-    note: 'Both are Office 365 lines on the published price list.',
-  }),
-  faq('Does New Wave IT have an office in Fort Lauderdale, and when is it open?', {
-    lead: `Yes. The staffed office is at ${OFFICE_ADDRESS}, open Monday to Friday, 8am to 6pm.`,
-    facts: [
-      { label: 'After hours', value: 'A 24/7 emergency line covers urgent problems' },
-      { label: 'Phone', value: PHONE },
-    ],
-  }),
-  faq('Which parts of Broward County does New Wave IT cover, and does it come on site?', {
-    lead: 'New Wave IT serves Broward County businesses from its Fort Lauderdale office, by remote support and on-site visits to client offices.',
-    pointsTitle: 'Cities served include',
-    points: BROWARD_CITIES,
+    lead: 'Yes, as part of its cloud solutions service. New Wave IT is a Microsoft partner, and licensing is on the published price list as its two Office 365 rates.',
   }),
 ];
 
@@ -83,7 +52,6 @@ const page: ServiceCategoryPageData = {
     lead: 'New Wave IT is a managed IT services provider (MSP) with a staffed office in Fort Lauderdale. It runs IT for other businesses: their computers, servers and network.',
     pointsTitle: 'One provider responsible for keeping them',
     points: ['Running', 'Secure', 'Planned'],
-    note: `Managed IT is priced at a flat monthly amount built from published per-unit rates, such as ${rate('computer')} per month. No long-term contract is required.`,
   },
   overviewBody: [{ facts: COMPANY_FACTS }],
   highlights: [
@@ -113,27 +81,24 @@ const page: ServiceCategoryPageData = {
       body: [
         {
           lead: "A managed service provider (MSP) takes ongoing responsibility for another business's IT systems in return for a recurring fee.",
-          pointsTitle: 'Before a failure, not only after, an MSP',
-          points: ['Monitors the computers, servers and network', 'Keeps them updated and backed up', 'Supports the people who use them'],
           facts: [
             { label: 'Break-fix', value: 'The older arrangement: call a technician when something breaks and pay for that repair, usually by the hour' },
             { label: 'Its cost', value: 'Unknown until the invoice arrives, with no provider responsible for preventing the next failure' },
           ],
-          note: 'The MSP arrangement is called managed IT services. New Wave IT in Fort Lauderdale works this way.',
+          note: 'The MSP arrangement is called managed IT services.',
         },
       ],
     },
     {
       title: 'What do managed IT services cost in Fort Lauderdale?',
-      // The section's two paragraphs as one Brief: the rate list states the per-unit rates the second one spelled out.
+      // The rate list states the per-unit rates. The assessment and the quote are steps of switching,
+      // below, and the list's own link leads to the pricing page.
       body: [
         {
-          lead: 'A set amount each month instead of an hourly bill. New Wave IT sets it per unit, and the monthly figure is known before onboarding starts.',
+          lead: 'A set amount each month instead of an hourly bill. New Wave IT sets it per unit, so it depends on how many of each a business has, and the monthly figure is known before onboarding starts.',
           rates: true,
-          note: 'After a free IT assessment, a written quote applies these rates to one business. The full price list and an estimate builder are on the pricing page.',
         },
       ],
-      // The price block the local pages share: three cards under the rate list.
     },
     {
       title: 'Where New Wave IT works',
@@ -143,7 +108,6 @@ const page: ServiceCategoryPageData = {
           pointsTitle: 'Cities served include',
           points: BROWARD_CITIES,
           facts: [
-            { label: 'Office', value: OFFICE_ADDRESS },
             { label: 'Remote', value: 'Monitoring and patching' },
             { label: 'On site', value: 'A visit for a problem that needs hands on the hardware' },
             { label: 'Contact', value: `${PHONE} or ${EMAIL}` },

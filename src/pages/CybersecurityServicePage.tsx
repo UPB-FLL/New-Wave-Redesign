@@ -1,7 +1,7 @@
 import { AlertTriangle, BarChart3, Eye, Lock, Shield, Users } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
+import { COMPANY_FACTS, COUNTIES_SERVED } from '../lib/companyFacts';
 import { seawallPrice } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
@@ -12,48 +12,26 @@ const PATH = '/service-category/cybersecurity';
 const PHONE = '(561) 564-1846';
 
 // One list for the page and for its FAQPage node. Each answer is a Brief: the page shows its parts
-// and the node states the same parts as text (faq()).
+// and the node states the same parts as text (faq()). What a provider does for security is the
+// overview's own question, and what the service includes is the highlights and the rows, so neither
+// is asked again here.
 // Cybersecurity has no line of its own on the price list, and nothing says which published
-// rate covers it, so the cost answer gives no figure and no unit: the price is a written quote.
+// rate covers it, so the cost answer gives no figure and no unit: the price is a written quote. It is
+// also the one place the page states Seawall's price, in the words SeawallPage.test.tsx looks for
+// ("a client adds them with Seawall, ...").
 const faqs: FaqItem[] = [
-  faq('What does a managed service provider (MSP) do for cybersecurity?', {
-    lead: "A managed service provider (MSP) runs another business's IT for a recurring fee, security included.",
-    pointsTitle: 'For cybersecurity, an MSP typically',
-    points: ['Keeps protection on computers and servers', 'Monitors for threats', 'Responds to incidents', 'Tests for weaknesses', 'Trains employees'],
-    note: 'New Wave IT is an MSP in South Florida, and cybersecurity is one of its services.',
-  }),
-  faq("What does New Wave IT's cybersecurity service include?", {
-    lead: 'Threat monitoring, advanced threat detection with behavioral analysis, multi-layer endpoint and network protection, and a zero-trust architecture.',
-    pointsTitle: 'Also included',
-    points: ['Vulnerability assessment and penetration testing', 'Incident response and forensic investigation', 'Employee security awareness training', 'Regulatory compliance management'],
-  }),
   faq('How much do cybersecurity services cost?', {
-    lead: 'New Wave IT does not publish one price for cybersecurity as a whole.',
-    facts: [
-      { label: 'By quote', value: 'Assessments, testing and compliance work, in a written quote after a security assessment' },
-      { label: 'Optional', value: `Seawall, with managed endpoint detection and response (EDR) and a 24/7 security operations center (SOC), at ${seawallPrice()}` },
-    ],
-    note: 'The published monthly rates are on the pricing page.',
+    lead: 'New Wave IT does not publish one price for cybersecurity as a whole: assessments, testing and compliance work are quoted in writing after a security assessment.',
+    note: `Endpoint detection and response and a 24/7 security operations center are optional: a client adds them with Seawall, New Wave IT's managed security platform, at ${seawallPrice()}.`,
   }),
   faq('Which areas does New Wave IT serve, and is cybersecurity work done remotely or on site?', {
-    lead: `Businesses in ${COUNTIES_SERVED}, by remote support and on-site visits.`,
-    facts: [
-      { label: 'Office', value: OFFICE_ADDRESS },
-      { label: 'Remote', value: 'In general, monitoring and endpoint protection, which run through software installed on each device' },
-    ],
+    lead: `Businesses in ${COUNTIES_SERVED}, by remote support and on-site visits from the Fort Lauderdale office. Monitoring and endpoint protection generally run remotely, through software installed on each device.`,
   }),
   faq('Does New Wave IT help with HIPAA, PCI-DSS or SOC 2 requirements?', {
-    lead: 'Yes. The cybersecurity service offers support for HIPAA, PCI-DSS, SOC 2 and other requirements through a managed compliance roadmap.',
-    facts: [
-      { label: 'IT provider', value: 'Puts technical controls in place and documents them, but does not certify a business as compliant' },
-      { label: 'Business', value: 'Keeps responsibility for meeting each requirement' },
-    ],
+    lead: 'Yes, by putting technical controls in place and documenting them. An IT provider does not certify a business as compliant: the business keeps responsibility for meeting each requirement.',
   }),
   faq("How does a business get started with New Wave IT's cybersecurity service?", {
-    lead: 'The first step is a security assessment, which identifies vulnerabilities.',
-    pointsTitle: 'Then',
-    steps: true,
-    points: ['A practical security roadmap', 'A written quote', 'Onboarding'],
+    lead: 'The first step is a security assessment, which identifies vulnerabilities. A practical security roadmap, a written quote and onboarding follow.',
     note: `To schedule an assessment, use the contact page or call ${PHONE}.`,
   }),
 ];
@@ -75,16 +53,10 @@ const service: ServiceCategoryPageData = {
       'Employee security awareness training',
       'Help with regulations and standards for its data',
     ],
-    note: 'New Wave IT, an IT company in South Florida, covers each item in its cybersecurity program, with threat monitoring, advanced detection capabilities and response protocols.',
+    note: "New Wave IT, an IT company in South Florida, is a managed service provider (MSP): it runs another business's IT for a recurring fee, security included. Its cybersecurity program covers each item above.",
   },
-  // The company's facts as rows, then how cybersecurity is priced. The Seawall line keeps the words
-  // SeawallPage.test.tsx looks for ("a client adds them with Seawall, ...").
-  overviewBody: [
-    {
-      facts: [...COMPANY_FACTS, { label: 'Pricing', value: 'No single published price: a written quote after a security assessment of the business' }],
-      note: `Endpoint detection and response and a 24/7 security operations center are optional: a client adds them with Seawall, New Wave IT's managed security platform, at ${seawallPrice()}.`,
-    },
-  ],
+  // The company's facts as rows. How cybersecurity is priced, Seawall included, is the cost question's.
+  overviewBody: [{ facts: COMPANY_FACTS }],
   highlights: ['24/7 SOC monitoring with Seawall (optional)', 'Zero-trust architecture', 'Advanced threat detection & behavioral analysis', 'Comprehensive vulnerability assessment & penetration testing', 'Regulatory compliance management', 'Incident response & forensic investigation', 'Employee security awareness training', 'Multi-layer endpoint & network protection'],
   seoLink: '/l/cybersecurity-guide',
   assessmentLabel: 'Schedule a security assessment',
@@ -98,13 +70,12 @@ const service: ServiceCategoryPageData = {
     {
       title: 'Attack surface management',
       // What the term means, beside the three cards the section has always had. The cards say what
-      // each of the three is for (security gaps, devices, isolating critical systems and data).
+      // New Wave IT does about it (testing, endpoint protection, segmentation), so the body does not.
       body: [
         {
           lead: "An attack surface is every point where an attacker could enter a business's systems. Attack surface management is the ongoing work of finding those points and closing or protecting them.",
           pointsTitle: 'Those points',
           points: ['Computers', 'Servers', 'User accounts', 'Network connections', 'Services that face the internet'],
-          note: 'New Wave IT uses regular vulnerability assessments and penetration testing, layered endpoint protection and network segmentation. Segmentation limits how far an intruder can move after getting into one device.',
         },
       ],
       cards: [
@@ -118,11 +89,7 @@ const service: ServiceCategoryPageData = {
       title: 'Incident response & forensics',
       body: [
         {
-          lead: 'Incident response is the work that follows a detected security incident.',
-          pointsTitle: 'The stages',
-          steps: true,
-          points: ['Contain the incident', 'Establish what happened', 'Restore systems', 'Fix the weakness that allowed it'],
-          note: 'New Wave IT covers each stage through containment procedures, digital forensics, and recovery and hardening.',
+          lead: 'Incident response is the work that follows a detected security incident: containing it, establishing what happened, restoring systems and fixing the weakness that allowed it.',
         },
       ],
       cards: [
@@ -134,7 +101,7 @@ const service: ServiceCategoryPageData = {
   ],
   faqs,
   relatedLinks: [
-    { label: 'Seawall managed security platform', href: '/service-category/cybersecurity/seawall', description: `The optional EDR and 24/7 SOC package, ${seawallPrice()}, with every feature listed.` },
+    { label: 'Seawall managed security platform', href: '/service-category/cybersecurity/seawall', description: 'The optional EDR and 24/7 SOC package, with every feature listed.' },
     { label: 'South Florida service areas', href: '/managed-it-services-south-florida', description: 'The three counties New Wave IT serves and the page for each area.' },
     { label: 'Managed IT services in Fort Lauderdale', href: '/managed-it-services-fort-lauderdale', description: 'Monitoring, patching, backup and endpoint protection for Fort Lauderdale and Broward County businesses.' },
     { label: 'Pricing', href: '/pricing', description: "New Wave IT's published monthly rates and a quote builder." },

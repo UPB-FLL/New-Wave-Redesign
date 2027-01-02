@@ -18,30 +18,16 @@ const EMAIL = 'support@newwaveitfl.com';
 
 // Shown on the page and handed to the FAQPage node. Each answer is a Brief: the page shows its
 // parts and the node states the same parts as text (faq()).
+// Where the office is has its row in the overview, so that question is not asked again here.
 const faqs: FaqItem[] = [
-  faq('Where is the New Wave IT office that serves West Palm Beach?', {
-    lead: `At ${OFFICE_ADDRESS}, in Broward County.`,
-    note: 'It serves businesses in West Palm Beach and across Palm Beach County by remote support and on-site visits.',
-  }),
   faq('Which parts of Palm Beach County does New Wave IT cover?', {
-    lead: 'Its service area includes Palm Beach County, with Broward and Miami-Dade counties, all served from the office in Fort Lauderdale.',
-    facts: [
-      { label: 'This page', value: 'West Palm Beach, Palm Beach Gardens and Jupiter' },
-      { label: 'Other page', value: 'IT support in Boca Raton, Delray Beach and Boynton Beach' },
-    ],
+    lead: 'West Palm Beach, Palm Beach Gardens, Jupiter and the rest of Palm Beach County, with Broward and Miami-Dade counties, all served from the office in Fort Lauderdale. Boca Raton, Delray Beach and Boynton Beach have a page of their own.',
   }),
   faq('Is there a long-term contract?', {
-    lead: 'No long-term contract is required for managed IT services or IT support. Pricing is flat and monthly, built from the published per-unit rates.',
-    note: 'The first step is a free IT assessment, followed by a written quote.',
+    lead: 'No long-term contract is required for managed IT services or IT support.',
   }),
   faq('How does a West Palm Beach business reach New Wave IT, and what are its hours?', {
-    lead: 'By phone, by email or by opening a ticket.',
-    facts: [
-      { label: 'Phone', value: PHONE },
-      { label: 'Email', value: EMAIL },
-      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm' },
-      { label: 'After hours', value: 'A 24/7 emergency line' },
-    ],
+    lead: `By phone at ${PHONE}, by email at ${EMAIL} or by opening a ticket, Monday to Friday, 8am to 6pm, with a 24/7 emergency line after hours.`,
   }),
 ];
 
@@ -64,7 +50,6 @@ const page: ServiceCategoryPageData = {
       { label: 'Office', value: `Staffed office at ${OFFICE_ADDRESS}, in Broward County` },
       { label: 'Serves', value: 'Palm Beach County, by remote support and on-site visits' },
       { label: 'Hours', value: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line for urgent problems' },
-      { label: 'Price', value: 'A flat monthly amount built from published per-unit rates' },
     ],
   },
   highlights: [
@@ -81,12 +66,12 @@ const page: ServiceCategoryPageData = {
   sections: [
     {
       title: 'What do managed IT services cost in West Palm Beach?',
-      // The six rates as a list, then the price block the local pages share.
+      // The six rates as a list. The contract has a question, the assessment and the quote are steps
+      // of getting started, and the list's own link leads to the pricing page.
       body: [
         {
-          lead: 'Managed IT services are priced per unit, per month, from the published price list, with no long-term contract required.',
+          lead: 'Managed IT services are priced at a flat monthly amount per unit, from the published price list.',
           rates: true,
-          note: 'After a free IT assessment, a written quote is built from these rates. The pricing page has the full list and a quote builder.',
         },
       ],
     },

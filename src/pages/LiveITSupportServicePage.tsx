@@ -1,68 +1,33 @@
 import { Award, Clock, Globe, Headphones, MessageSquare, Zap } from 'lucide-react';
 import { ServiceCategoryPage, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
-import { PUBLISHED_RATES, usd, type RateKey } from '../lib/publishedRates';
+import { COMPANY_FACTS, COUNTIES_SERVED } from '../lib/companyFacts';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import type { FaqItem } from '../lib/structuredData';
 import { usePageMeta } from '../lib/usePageMeta';
 
-// Prices in prose come from the published rates, so a price change is one edit.
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
-
 // Shown on the page and marked up as its FAQPage: one list, so the two cannot differ. Each answer is
-// a Brief: the page shows its parts and the node states the same parts as text (faq()).
+// a Brief: the page shows its parts and the node states the same parts as text (faq()). A question
+// the page already answers under a heading of its own is not asked again here: what the service
+// includes (the highlights and the rows) and whether it is remote or on site (that section).
 const faqs: FaqItem[] = [
   faq('What does an IT help desk do?', {
-    lead: 'An IT help desk is the single point of contact staff use when technology stops them from working.',
-    pointsTitle: 'With each request',
-    steps: true,
-    points: ['Records it as a ticket', 'Resolves what it can', 'Escalates to more senior engineers or an on-site visit'],
-  }),
-  faq('What is included in New Wave IT\'s live IT support?', {
-    lead: 'A help desk reached by phone, email, chat or in person, with remote and on-site support.',
-    pointsTitle: 'Also included',
-    points: [
-      'Ticket tracking with escalation management',
-      'A knowledge base',
-      'Executive reporting',
-      'Dedicated account management with priority routing',
-      'Priority handling for critical issues',
-    ],
+    lead: 'An IT help desk is the single point of contact staff use when technology stops them from working. It records each request as a ticket, resolves what it can and escalates the rest to more senior engineers or an on-site visit.',
   }),
   // The page has no pricing section, so the six rates are listed here.
   faq('How much does IT support cost?', {
     lead: 'IT support is quoted in writing from the published monthly rates after a free IT assessment, with no long-term contract required.',
     rates: true,
   }),
-  faq('Is IT support remote or on site?', {
-    lead: 'Both.',
-    facts: [
-      { label: 'Remote', value: 'Common issues, through secure remote assistance' },
-      { label: 'On site', value: 'A technician, when the work needs hands-on attention, such as hardware, facilities or complex changes' },
-      { label: 'Visits', value: `From the Fort Lauderdale office to businesses in ${COUNTIES_SERVED}` },
-    ],
-  }),
   faq('Which areas does New Wave IT serve?', {
-    lead: `Businesses in ${COUNTIES_SERVED}, supported remotely and by on-site visits.`,
-    facts: [
-      { label: 'Cities', value: 'Including Fort Lauderdale, Miami, Boca Raton and West Palm Beach' },
-      { label: 'On site', value: `Visits come from the office at ${OFFICE_ADDRESS}` },
-    ],
+    lead: `Fort Lauderdale, Miami, Boca Raton, West Palm Beach and the rest of ${COUNTIES_SERVED}, by remote support and on-site visits from the Fort Lauderdale office.`,
   }),
   faq('What are New Wave IT\'s support hours?', {
-    lead: 'Office hours are Monday to Friday, 8am to 6pm, with a 24/7 emergency line.',
-    facts: [
-      { label: 'Phone', value: '(561) 564-1846, the right choice for an urgent problem' },
-      { label: 'Email', value: 'support@newwaveitfl.com, for requests that need context or documentation' },
-    ],
+    lead: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line. Call (561) 564-1846 for an urgent problem, or email support@newwaveitfl.com.',
   }),
   faq('How do I get started with IT support from New Wave IT?', {
-    lead: 'Start with a free IT assessment of your devices, your accounts and the problems your staff report most.',
-    pointsTitle: 'Then',
-    steps: true,
-    points: ['A written quote built from the published rates', 'Your acceptance of the quote', 'Onboarding onto New Wave IT\'s help desk'],
+    lead: 'Start with a free IT assessment of your devices, your accounts and the problems your staff report most. A written quote built from the published rates follows, and once you accept it you are onboarded onto New Wave IT\'s help desk.',
   }),
 ];
 
@@ -75,31 +40,9 @@ const service: ServiceCategoryPageData = {
   overviewTitle: 'What does business IT support cover?',
   details: {
     lead: 'Business IT support covers the technical problems that keep a company\'s staff from working, from one person who cannot sign in to an office that has lost its network.',
-    pointsTitle: 'New Wave IT, a managed IT services provider',
-    points: [
-      'Runs a live help desk for South Florida businesses',
-      'Works on requests remotely where it can',
-      'Comes on site for hands-on equipment work',
-      'Is available 24/7 by phone, email, chat and on-site',
-      'Prioritizes critical issues',
-      'Keeps detailed ticket tracking throughout',
-    ],
+    note: 'New Wave IT, a managed IT services provider, runs a live help desk for South Florida businesses.',
   },
-  overviewBody: [
-    {
-      lead: 'New Wave IT\'s help desk tracks requests as tickets and handles them at the level they need.',
-      facts: [
-        { label: 'Tier 1', value: 'Everyday requests such as password resets, software installation and routine troubleshooting' },
-        { label: 'Tier 2', value: 'Network issues, server problems and other faults that call for advanced diagnostics' },
-        { label: 'Tier 3', value: 'Senior-level attention for critical outages, security incidents and infrastructure changes' },
-      ],
-      note: 'Every ticket has clear ownership and a documented path from request to resolution, backed by a knowledge base, dedicated account management and service reporting for leaders.',
-    },
-    {
-      facts: COMPANY_FACTS,
-      note: `Monthly rates are published, among them ${rate('computer')} and ${rate('user')}. A written quote is built from them after a free IT assessment.`,
-    },
-  ],
+  overviewBody: [{ facts: COMPANY_FACTS }],
   highlights: ['Dedicated account management & priority routing', 'Priority handling for critical issues', 'Remote & on-site support', 'Advanced ticket tracking', 'Comprehensive knowledge base', 'Escalation management & executive reporting', 'Phone/email/chat/in-person support', 'Technician training & mentoring'],
   seoLink: '/l/it-support-guide',
   assessmentLabel: 'Talk to support',
