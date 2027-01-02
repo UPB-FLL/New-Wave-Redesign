@@ -2,6 +2,64 @@
 
 ## Recent Changes
 
+### Service and city pages: each fact once ("Balanced") (2027-01-02)
+
+Owner's asks: "Cut the repeated facts so the pages get shorter", then
+"Balanced" from three depths (Balanced: a question goes only when a section
+already answers it under its own heading, and every other answer is one or
+two sentences; Deepest cut: every question whose facts are already on the
+page; Keep every question: trim the sections only). The twelve pages of
+Option A, below. Copy only: no component, style, heading, title or
+description changed, and nothing on the division side (its 21 built pages
+are byte-identical).
+
+- **Rule**: a fact has one place on a page. What a service includes is its
+  feature rows, so an overview's points, a second overview Brief and a "What
+  is included?" question that restated them are gone (the highlights card
+  stays: a summary by design). The office, counties, hours and partners are
+  the company's fact rows. The rates are the rate list: no other block names
+  a rate (cloud's two licensing rates and network's monitoring rate, on
+  pages without a list, are in their cost answer alone). A note under a rate
+  list that repeated the getting-started steps is gone; the list's own link
+  leads to `/pricing`.
+- **Questions**: 77 to 49, in the page and so in its FAQPage node. Removed
+  where a section's heading asks the same thing: the cost question on four
+  city pages and the managed IT page, "What is Seawall?", what is included,
+  the office, the cities, on-site visits, repair or replace, and what an MSP
+  is where the overview says it. The rest are kept and shortened (areas,
+  hours, the contract, getting started, definitions, comparisons). The Miami
+  page keeps 2 of 7; the core service pages keep 3 to 6.
+- **Kept when the block that held it went**: "New Wave IT is a managed
+  service provider based in South Florida" (managed IT, in the overview's
+  note), the dedicated project manager (cloud, in its rows), the three
+  network layers, an MSP's definition (cybersecurity), "flat" pricing (Miami,
+  West Palm Beach), recovery planning and "further north" (Boca Raton). A
+  check of every word that vanished from a page found the last four.
+- **Seawall's price on the Cybersecurity page** is in the cost answer alone
+  (the words `SeawallPage.test.tsx` reads), not in the overview and the
+  related link as well.
+- **Dropped**: "Is available 24/7 by phone, email, chat and on-site" (an
+  overview point on live IT support). The Phone row still says "Call 24/7"
+  and the fact rows the 24/7 emergency line; what 24/7 covers is an open
+  question in the fact sheet, section 13.
+- **Measured** (the twelve built pages, against main): words 12,911 to 9,978
+  (23% fewer); a median 8.8 to 7.0 screens on a desktop and 14.8 to 12.4 on
+  a phone (a browser at 1280 and 390px; no overflow, no text under 12px, no
+  clipped label), shorter than before Option A (7.6 and 13.4); the address
+  once a page (2 or 3 times before); no number, price, name, email or phone
+  gone from any page. Thirteen built files changed (the twelve and
+  `llms-full.txt`, 31,744 to 28,548 words); no head, H1 or H2 moved;
+  `llms.txt`, the sitemap and robots are identical.
+- **Not done**: on the city pages the highlights card still lists the office,
+  the hours and the emergency line beside the fact rows; the related links
+  and the closing band are as they were; the pages outside the twelve.
+- **Tests**: the "SCANNABLE" rule in `it-page-layout.test.tsx` gains: no
+  question repeats a section heading, no answer over 60 words (the rate list
+  aside), the address at most once, a published rate named only in the rate
+  list (or once where a page has none), no "All six rates are under". Its
+  floor is two questions a page (it was four). All twelve pages fail it on
+  the copy before.
+
 ### Service and city pages: a sentence that answers, then points, facts and a rate list ("Option A") (2027-01-01)
 
 Owner's asks, from a screenshot of the six rates in one sentence: "these all
@@ -28,7 +86,7 @@ Nothing on the division side changed (its 21 built pages are byte-identical).
   `ratesSentence()` states it, with `RATE_UNIT_NOTE` and a link to
   `/pricing#estimate`. Once a page: in the pricing section where there is one
   (full width, two columns), else in the cost answer; a later cost answer
-  names two rates and points to the list. The five city pages' three price
+  named two rates and pointed to the list (until 2027-01-02, above). The five city pages' three price
   cards under it restated four of the six rates and are gone.
 - **Company facts** (`src/lib/companyFacts.ts`: `COMPANY_FACTS`,
   `OFFICE_ADDRESS`, `COUNTIES_SERVED`): founded, team, office, counties,

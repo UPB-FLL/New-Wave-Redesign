@@ -1,8 +1,7 @@
 import { Cloud, Headphones, Monitor, Network, Shield, Wrench } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, OFFICE_ADDRESS } from '../lib/companyFacts';
-import { PUBLISHED_RATES, usd, type RateKey } from '../lib/publishedRates';
+import { COMPANY_FACTS } from '../lib/companyFacts';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -21,48 +20,25 @@ const PATH = '/it-support-boca-raton';
 const PHONE = '(561) 564-1846';
 const EMAIL = 'support@newwaveitfl.com';
 
-/** "$105 per computer or device": one published rate with its unit. */
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
-
 // Shown on the page and handed to the FAQPage node. Each answer is a Brief: the page shows its
 // parts and the node states the same parts as text (faq()).
+// A question a section already answers under its own heading is not asked again here: the office (the
+// overview), the parts of Palm Beach County ("Where New Wave IT works in Palm Beach County") and the
+// rates, per user and per device (the cost section, which holds the rate list).
 const faqs: FaqItem[] = [
-  faq('Where is the New Wave IT office that serves Boca Raton?', {
-    lead: `At ${OFFICE_ADDRESS}, in Broward County, the county next to Palm Beach County.`,
-    note: 'It is staffed, and supports Boca Raton businesses by remote support and on-site visits.',
-  }),
-  faq('Which parts of Palm Beach County does New Wave IT cover?', {
-    lead: 'New Wave IT serves Palm Beach County from its office in Fort Lauderdale.',
-    facts: [
-      { label: 'South', value: 'Including Boca Raton, Delray Beach and Boynton Beach' },
-      { label: 'Elsewhere', value: 'West Palm Beach, further north, has its own page on this site' },
-    ],
-  }),
-  faq('Is IT support in Boca Raton priced per user or per device?', {
-    lead: `Both. The published price list has ${rate('computer')} and ${rate('user')}, each per month.`,
-    note: 'A written quote is built from the published rates. All six rates are under "How much does IT support cost in Boca Raton?" above.',
-  }),
   faq('Does New Wave IT come on site in Boca Raton?', {
-    lead: 'Yes. On-site visits to businesses in Boca Raton are made from its office in Fort Lauderdale.',
-    facts: [
-      { label: 'On site', value: 'Work that needs hands on the equipment' },
-      { label: 'Remote', value: 'Problems that can be fixed without touching the hardware' },
-    ],
+    lead: 'Yes. On-site visits to businesses in Boca Raton are made from its office in Fort Lauderdale, for work that needs hands on the equipment; problems that can be fixed without touching the hardware are handled remotely.',
   }),
   faq('What is IT support?', {
-    lead: "IT support keeps a business's computers, accounts and network working and helps staff when something goes wrong. New Wave IT provides it to Boca Raton businesses through a help desk.",
-    facts: [
-      { label: 'Handles', value: 'Requests such as password resets, software installation and routine troubleshooting' },
-      { label: 'Escalates', value: 'Network, server and security problems, to more senior engineers' },
-    ],
+    lead: "IT support keeps a business's computers, accounts and network working and helps staff when something goes wrong.",
+    note: "New Wave IT's help desk handles requests such as password resets, software installation and routine troubleshooting, and escalates network, server and security problems to more senior engineers.",
   }),
   faq("What are New Wave IT's hours, and what happens after hours?", {
-    lead: 'Monday to Friday, 8am to 6pm. A 24/7 emergency line covers urgent problems outside those hours.',
-    note: `Staff reach the help desk by phone at ${PHONE}, by email at ${EMAIL} or by ticket.`,
+    lead: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line for urgent problems outside those hours. Staff reach the help desk by phone, by email or by ticket.',
   }),
   faq('Is there a long-term contract?', {
-    lead: 'No long-term contract is required for IT support or managed IT services. The price is a flat monthly amount built from the published per-unit rates.',
-    note: 'That amount is in a written quote before onboarding starts.',
+    lead: 'No long-term contract is required for IT support or managed IT services.',
+    note: 'The monthly amount is set out in a written quote before onboarding starts.',
   }),
 ];
 
@@ -76,9 +52,6 @@ const page: ServiceCategoryPageData = {
   overviewTitle: 'Who provides IT support in Boca Raton?',
   details: {
     lead: 'New Wave IT, an IT company and managed service provider (MSP), provides IT support for businesses in Boca Raton, a city in the south of Palm Beach County.',
-    pointsTitle: 'Beyond day-to-day support, it provides',
-    points: ['Managed IT services', 'Cybersecurity', 'Cloud solutions including Microsoft 365', 'Network infrastructure', 'IT repair and upgrades'],
-    note: `IT support is priced at published monthly rates, such as ${rate('computer')}, and no long-term contract is required.`,
   },
   // The company's own facts, once, and the one this page adds: where the office is from Boca Raton.
   overviewBody: [
@@ -113,25 +86,23 @@ const page: ServiceCategoryPageData = {
       title: 'What do managed IT services add to IT support?',
       body: [
         {
-          lead: 'Managed IT services add ongoing care of the systems themselves to the help desk that IT support provides. New Wave IT provides both to businesses in Boca Raton.',
-          pointsTitle: 'Under managed IT, New Wave IT',
-          points: ['Monitors computers, servers and the network', 'Applies patches', 'Manages backups and recovery planning', 'Supports the users', 'Provides strategic planning for IT growth'],
+          lead: 'Managed IT services add ongoing care of the systems themselves, with recovery planning and strategic planning for IT growth, to the help desk that IT support provides. New Wave IT provides both to businesses in Boca Raton.',
           facts: [
             { label: 'IT support', value: 'A member of staff reports a problem' },
             { label: 'Managed IT', value: 'The provider looks for problems before anyone reports one' },
           ],
-          note: 'The difference is who starts the work. Monitoring and patching are remote work, carried out from Fort Lauderdale.',
+          note: 'Monitoring and patching are remote work, carried out from Fort Lauderdale.',
         },
       ],
     },
     {
       title: 'How much does IT support cost in Boca Raton?',
-      // The six rates as a list, then the price block the local pages share.
+      // The six rates as a list. The contract has a question, the assessment and the quote are steps
+      // of getting started, and the list's own link leads to the pricing page.
       body: [
         {
-          lead: 'IT support is priced per unit, per month, from the published price list, with no long-term contract required.',
+          lead: 'IT support is priced per unit, per month, from the published price list.',
           rates: true,
-          note: 'After a free IT assessment, a written quote is built from these rates. The pricing page has the full list and a quote builder.',
         },
       ],
     },
@@ -146,7 +117,7 @@ const page: ServiceCategoryPageData = {
             { label: 'Phone', value: PHONE },
             { label: 'Email', value: EMAIL },
           ],
-          note: 'West Palm Beach and the rest of Palm Beach County have their own page, linked below.',
+          note: 'West Palm Beach, further north, and the rest of Palm Beach County have their own page, linked below.',
         },
       ],
     },
@@ -171,7 +142,7 @@ const page: ServiceCategoryPageData = {
       ordered: true,
       items: [
         'A free IT assessment of your devices, accounts, and the problems your staff report most.',
-        'A written quote built from the published rates, with no long-term contract required.',
+        'A written quote built from the published rates.',
         'Onboarding: New Wave IT takes over support and your staff get one number to call.',
       ],
     },

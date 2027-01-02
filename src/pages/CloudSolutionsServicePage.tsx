@@ -15,67 +15,29 @@ const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLI
 const LICENSING_RATES = `${rate('microsoft365License')} for licensing only, or ${rate('microsoft365LicenseWithEmail')} for licensing and email`;
 
 // The questions the page shows, and its FAQPage node. Each answer is a Brief: the page shows its parts
-// and the node states the same parts as text (faq()).
+// and the node states the same parts as text (faq()). What the service includes is the highlights
+// and the rows, so it is not asked again here, and the migration steps stay in their own section.
+// The cost answer is the one place the page names the two licensing rates.
 const faqs: FaqItem[] = [
   faq('What is cloud migration?', {
     lead: "Moving a company's applications, data and email from servers and computers in its own office to services in a cloud provider's data centers.",
-    pointsTitle: "New Wave IT's three steps",
-    steps: true,
-    points: [
-      'Assess applications, data, dependencies and operational requirements',
-      'Build a phased plan: clear ownership, validation, communication',
-      'Move workloads in sequence, confirming performance after each stage',
-    ],
-  }),
-  faq("What do New Wave IT's cloud solutions include?", {
-    lead: 'Cloud migration planning and execution, and Microsoft 365 setup and management.',
-    pointsTitle: 'Also included',
-    points: [
-      'Multi-cloud architecture design',
-      'Hybrid environments connecting office systems to cloud services',
-      'Cloud security and compliance work',
-      'Backup and disaster recovery',
-      'Cost optimization',
-      'Continuous monitoring',
-    ],
-    note: 'Each engagement has a dedicated project manager.',
   }),
   faq('Does New Wave IT manage Microsoft 365?', {
-    lead: 'Yes. New Wave IT, a Microsoft partner, sets up and manages Microsoft 365 under cloud solutions.',
-    facts: [
-      { label: 'Supports', value: 'Identity, applications and productivity tools in Microsoft environments' },
-      { label: 'Licensing', value: 'On the published price list, in two rows named Office 365' },
-    ],
+    lead: "Yes. New Wave IT, a Microsoft partner, sets up and manages Microsoft 365, Microsoft's subscription service for business email, the Office apps and file storage.",
   }),
   faq('How much do cloud solutions and Microsoft 365 licensing cost?', {
-    lead: `Microsoft 365 licensing costs ${LICENSING_RATES}, each month.`,
-    facts: [
-      { label: 'Price list', value: 'Lists both as Office 365: rates per account, not totals. The full list is on the pricing page' },
-      { label: 'Cloud work', value: 'Migrations and other work: a written quote after a free IT assessment' },
-    ],
+    lead: `Microsoft 365 licensing costs ${LICENSING_RATES}, each month. The price list names both rates Office 365, and each is per account, not a total.`,
+    note: 'Migration projects and other cloud work get a written quote after a free IT assessment.',
   }),
   faq('Is cloud work done remotely or on site?', {
-    lead: 'Both: remote support and on-site visits.',
-    facts: [
-      { label: 'Remote', value: 'Cloud platforms and Microsoft 365 are administered over the internet' },
-      { label: 'On site', value: `Visits from the office in Fort Lauderdale reach businesses in ${COUNTIES_SERVED}` },
-    ],
+    lead: 'Both. Cloud platforms and Microsoft 365 are administered over the internet, and on-site visits come from the office in Fort Lauderdale.',
   }),
   faq('Which areas does New Wave IT serve with cloud solutions?', {
-    lead: `Businesses in ${COUNTIES_SERVED}, all served from the office by remote support and on-site visits.`,
-    facts: [
-      { label: 'Cities', value: 'Including Fort Lauderdale, Miami, Boca Raton and West Palm Beach' },
-      { label: 'Office', value: OFFICE_ADDRESS },
-    ],
+    lead: `Businesses in ${COUNTIES_SERVED}, including Fort Lauderdale, Miami, Boca Raton and West Palm Beach.`,
   }),
   faq('How does a business start a cloud project with New Wave IT?', {
     lead: 'Start with a free IT assessment. A written quote follows, then onboarding.',
-    facts: [
-      { label: 'Call', value: '(561) 564-1846' },
-      { label: 'Email', value: 'support@newwaveitfl.com' },
-      { label: 'Online', value: 'The contact form on this site' },
-      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm' },
-    ],
+    note: 'Call (561) 564-1846, email support@newwaveitfl.com or use the contact form on this site, Monday to Friday, 8am to 6pm.',
   }),
 ];
 
@@ -89,29 +51,16 @@ const service: ServiceCategoryPageData = {
   details: {
     lead: "New Wave IT, a managed IT services provider in South Florida, plans, moves and manages a small business's cloud services.",
     points: ['Business email and Microsoft 365', 'Backup and disaster recovery', 'Servers and applications hosted on a cloud platform'],
-    facts: [
-      { label: 'Its work', value: 'Migration planning, optimization of what is already running, ongoing management after the move' },
-      { label: 'Platforms', value: 'Microsoft Azure, Amazon Web Services (AWS) and Google Cloud' },
-      { label: 'Benefits', value: 'Add or remove capacity, keep spending tied to use, adopt new tools without buying hardware first' },
-    ],
+    note: 'A cloud service lets a business add or remove capacity, keep spending tied to use and adopt new tools without buying hardware first.',
   },
+  // The platforms, migration, cost and hybrid work each have rows of their own below, and Microsoft 365
+  // and its price have a question each, so the overview keeps to who does the work and where.
   overviewBody: [
-    {
-      lead: 'New Wave IT, a Microsoft partner, sets up and manages Microsoft 365 for businesses in South Florida.',
-      facts: [
-        { label: 'The service', value: "Microsoft's subscription service for business email, the Office apps and file storage" },
-        { label: 'Supports', value: 'Identity, applications and productivity tools in Microsoft environments' },
-        { label: 'Ongoing', value: 'After a migration: backup and disaster recovery, cloud security and compliance work, continuous monitoring of usage and spend' },
-        { label: 'Hybrid', value: 'Systems that stay in the office are connected to cloud services, with a plan for identity, data and operations' },
-      ],
-    },
     {
       facts: [
         { label: 'Office', value: OFFICE_ADDRESS },
         { label: 'Serves', value: `${COUNTIES_SERVED}, by remote support and on-site visits` },
-        { label: 'Licensing', value: `${LICENSING_RATES}. Monthly rates, published as Office 365, not totals` },
-        { label: 'Cloud work', value: 'Migration projects and other work: a written quote after a free IT assessment' },
-        { label: 'Done by', value: 'Certified engineers' },
+        { label: 'Done by', value: 'Certified engineers, with a dedicated project manager on each engagement' },
       ],
     },
   ],

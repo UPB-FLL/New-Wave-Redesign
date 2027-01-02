@@ -21,46 +21,26 @@ const PRICE = seawallPrice();
 
 // Shown on the page and handed to the FAQPage node, so the markup states exactly what a visitor reads.
 // Each answer is a Brief: the page shows its parts and the node states the same parts as text (faq()).
+// "What is Seawall?" is the overview's own heading, so it is not asked again here.
 const faqs: FaqItem[] = [
-  faq('What is Seawall?', {
-    lead: "Seawall is New Wave IT's managed security platform, an optional package for its managed IT clients.",
-    pointsTitle: 'It combines',
-    points: ['Endpoint detection and response', 'Next-generation antivirus', 'Secure access from anywhere', 'Security log monitoring', 'Automated response', 'Compliance reporting'],
-    note: 'A security operations center monitors it around the clock.',
-  }),
   faq('Which computers does Seawall protect?', {
     lead: 'Windows, macOS and Linux computers and servers, each one an endpoint.',
     note: 'Software installed on each enrolled device reports to the platform, so protection goes with a laptop wherever it is used.',
   }),
   faq('Can Seawall replace a VPN?', {
-    lead: "It can. Seawall's secure access does a traditional VPN's job, without its operating problems.",
-    facts: [
-      { label: 'Connection', value: 'Always-on and secure for each user, from the office or anywhere else' },
-      { label: 'Zero trust', value: 'Rules decide what each person and device may reach' },
-    ],
+    lead: "It can. Seawall's secure access does a traditional VPN's job: an always-on connection for each user, with zero trust rules deciding what each person and device may reach.",
   }),
   faq('Does Seawall make a business HIPAA, PCI-DSS or SOC 2 compliant?', {
-    lead: 'No security product makes a business compliant by itself.',
-    facts: [
-      { label: 'Seawall', value: 'Compliance dashboards and reports show how its security controls line up with frameworks such as these, and help document them' },
-      { label: 'IT provider', value: 'Does not certify a business as compliant' },
-      { label: 'Business', value: 'Keeps responsibility for meeting each requirement' },
-    ],
+    lead: "No security product makes a business compliant by itself. Seawall's compliance dashboards and reports show how its security controls line up with frameworks such as these, and help document them.",
+    note: 'An IT provider does not certify a business as compliant: the business keeps responsibility for meeting each requirement.',
   }),
   faq('How much does Seawall cost?', {
     // The first sentence is the one SeawallPage.test.tsx reads on the page.
     lead: `Seawall is ${PRICE}, an optional package added to a New Wave IT managed IT plan.`,
-    facts: [
-      { label: 'Seawall', value: 'Adds managed endpoint detection and response (EDR) and a 24/7 security operations center (SOC)' },
-      { label: 'Plan alone', value: 'Monitoring, patching and support, without either' },
-    ],
-    note: 'Other published monthly rates are on the pricing page.',
+    note: "A managed IT plan's monitoring, patching and support do not include managed endpoint detection and response (EDR) or a 24/7 security operations center (SOC); Seawall adds both.",
   }),
   faq('How does a business get Seawall?', {
-    lead: 'Seawall is added to a managed IT plan as an option.',
-    pointsTitle: 'The steps',
-    steps: true,
-    points: ['A security assessment', 'A written quote', 'Onboarding'],
+    lead: 'Through a security assessment, then a written quote and onboarding.',
     note: `To schedule an assessment, use the contact page or call ${PHONE}.`,
   }),
 ];
@@ -88,7 +68,6 @@ const page: ServiceCategoryPageData = {
       lead: "Seawall sits at the center of New Wave IT's cybersecurity service.",
       pointsTitle: 'Around it, the service adds',
       points: ['Assessments', 'Penetration testing', 'Incident response', 'Training'],
-      note: `Seawall is optional, at ${PRICE}. A managed IT plan's monitoring, patching and support do not include managed EDR or a 24/7 SOC; Seawall adds both.`,
     },
   ],
   highlights: [

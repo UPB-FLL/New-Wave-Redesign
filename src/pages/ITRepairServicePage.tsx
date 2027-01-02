@@ -1,7 +1,7 @@
 import { Cpu, HardDrive, Shield, TrendingUp, Wrench, Zap } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
+import { COMPANY_FACTS, COUNTIES_SERVED } from '../lib/companyFacts';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -12,63 +12,24 @@ import { usePageMeta } from '../lib/usePageMeta';
 const PATH = '/service-category/it-repair-upgrades';
 
 // Rendered by the page and handed to the FAQPage node, so the two cannot differ. Each answer is a
-// Brief: the page shows its parts and the node states the same parts as text (faq()).
+// Brief: the page shows its parts and the node states the same parts as text (faq()). A question a
+// section already answers under its own heading is not asked again here: what the service includes
+// (the highlights), and when to repair and when to replace (that section).
 const faqs: FaqItem[] = [
   faq('What is a hardware upgrade?', {
     lead: 'A hardware upgrade replaces or adds a part in a computer that still works, so that it runs better or stays in service longer.',
-    pointsTitle: "New Wave IT's high-impact upgrades",
-    points: [
-      'Solid-state drive: can improve responsiveness and startup time',
-      'More memory: gives modern workloads room to run',
-      'Replacement laptop battery: supports work away from a desk',
-    ],
-  }),
-  faq("What does New Wave IT's repair and upgrade service include?", {
-    lead: 'The service covers business laptops, desktops and servers.',
-    pointsTitle: 'It includes',
-    points: [
-      'Hardware diagnostics',
-      'Component replacement and repair',
-      'Data preservation and recovery',
-      'Performance testing and validation before return to service',
-      'Lifecycle management: planning when to repair, upgrade or replace',
-    ],
   }),
   faq('How much does a business computer or server repair cost?', {
-    lead: 'No price is published for repair or upgrade work: the cost depends on what has failed and which parts the job needs.',
-    pointsTitle: 'So New Wave IT',
-    steps: true,
-    points: ['Diagnoses the issue', 'Explains the available options', 'Sets out the cost in a written quote'],
-  }),
-  faq('Is it better to repair or replace a business computer?', {
-    lead: 'New Wave IT recommends one or the other after diagnosing the device.',
-    facts: [
-      { label: 'Repair', value: 'Often practical when a single component has failed, the cost is contained or recovering data is the priority' },
-      { label: 'Replace', value: 'Can be better when failures compound, repair costs approach the price of new hardware or performance needs have changed' },
-    ],
+    lead: 'No price is published for repair or upgrade work: the cost depends on what has failed and which parts the job needs, and is set out in a written quote after the diagnosis.',
   }),
   faq('Is repair work done remotely or on site?', {
-    lead: 'Both, depending on the job.',
-    facts: [
-      { label: 'On site', value: "Replacing or adding a part, which needs hands on the device. Visits come from New Wave IT's Fort Lauderdale office" },
-      { label: 'Remote', value: 'Problems that can be diagnosed or fixed without touching the hardware' },
-    ],
+    lead: 'Both, depending on the job. Replacing or adding a part needs hands on the device, so it is done on site; problems that can be diagnosed or fixed without touching the hardware are handled remotely.',
   }),
   faq('Which areas does New Wave IT cover for repairs and upgrades?', {
-    lead: `Businesses in ${COUNTIES_SERVED}.`,
-    facts: [
-      { label: 'Cities', value: 'Such as Fort Lauderdale, Miami, Boca Raton and West Palm Beach' },
-      { label: 'On site', value: `Visits in all three counties are made from the office at ${OFFICE_ADDRESS}` },
-    ],
+    lead: `Businesses in ${COUNTIES_SERVED}, such as those in Fort Lauderdale, Miami, Boca Raton and West Palm Beach. On-site visits in all three counties are made from the Fort Lauderdale office, in Broward County.`,
   }),
   faq('How do I request a repair or upgrade from New Wave IT?', {
-    lead: 'Request a hardware review. Work begins with a diagnosis and a plan to protect the data on the device.',
-    facts: [
-      { label: 'Online', value: 'The contact page' },
-      { label: 'Phone', value: '(561) 564-1846' },
-      { label: 'Email', value: 'support@newwaveitfl.com' },
-      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line' },
-    ],
+    lead: 'Request a hardware review on the contact page, by phone at (561) 564-1846 or by email at support@newwaveitfl.com.',
   }),
 ];
 
@@ -81,35 +42,16 @@ const service: ServiceCategoryPageData = {
   overviewTitle: 'What does business computer and server repair cover?',
   details: {
     lead: 'Business computer and server repair covers finding why a laptop, desktop or server failed or slowed down, replacing the faulty component and testing the machine before it returns to use.',
-    pointsTitle: 'New Wave IT, a managed IT services provider',
-    points: [
-      'Serves businesses in South Florida',
-      'Diagnoses issues, from laptop repairs to server upgrades',
-      'Replaces failed components',
-      'Optimizes hardware for dependable performance',
-      'Upgrades hardware that still runs',
-      'Recommends the most practical path: repair, upgrade or replacement',
-    ],
+    note: 'New Wave IT, a managed IT services provider, does this work for businesses in South Florida.',
   },
+  // The repair process, the upgrades and the repair-or-replace choice each have rows below, and the
+  // price has a question, so the overview keeps the reason data comes first and the company's facts.
   overviewBody: [
     {
-      lead: 'Every repair by New Wave IT starts with a data-safety plan, because a failed part can be replaced and the files on a business computer often cannot.',
-      pointsTitle: 'On every repair, New Wave IT',
-      points: [
-        'Plans data preservation before replacing a component',
-        'Documents the planned repair or upgrade',
-        'Preserves critical files where possible',
-        'Handles sensitive information with care',
-        'Tests and confirms performance before return to service',
-        'Returns the equipment with clear next steps',
-      ],
+      lead: 'Every repair by New Wave IT starts with a data-safety plan, because a failed part can be replaced and the files on a business computer often cannot. Critical files are preserved where possible.',
     },
     {
-      facts: [
-        ...COMPANY_FACTS,
-        { label: 'Pricing', value: 'By written quote, with no repair price published. The published monthly rates are on the pricing page' },
-      ],
-      note: 'The office is in Broward County. On-site visits are made when a job needs hands on the hardware.',
+      facts: COMPANY_FACTS,
     },
   ],
   highlights: ['Comprehensive hardware diagnostics', 'Component replacement & repair', 'Data preservation & recovery', 'Performance testing & validation', 'Warranty & support coverage', 'Environmental assessment', 'Lifecycle management', 'Emergency on-site repair'],

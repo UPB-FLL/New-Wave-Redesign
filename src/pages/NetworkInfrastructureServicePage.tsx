@@ -15,7 +15,9 @@ const PATH = '/service-category/network-infrastructure';
 const monitoringRate = `${usd(PUBLISHED_RATES.location.dollars)} per ${PUBLISHED_RATES.location.per} per month`;
 
 // The questions the page shows, and its FAQPage node. Each answer is a Brief: the page shows its parts
-// and the node states the same parts as text (faq()).
+// and the node states the same parts as text (faq()). An answer says what no row above it says: the
+// cabling, wireless, security and monitoring rows describe the work, so the answers do not.
+// The cost answer is the one place the page names the monitoring rate.
 const faqs: FaqItem[] = [
   faq('What is network infrastructure?', {
     lead: "The hardware and configuration that connect a business's computers, phones, printers and servers to each other and to the internet.",
@@ -27,42 +29,22 @@ const faqs: FaqItem[] = [
       'Firewall between office and internet',
       'Rules deciding which devices reach which systems',
     ],
-    note: 'New Wave IT designs, deploys and manages business networks from its office in Fort Lauderdale.',
   }),
   faq('Does New Wave IT install network cabling and WiFi?', {
-    lead: 'Yes, both.',
-    facts: [
-      { label: 'Cabling', value: 'Structured copper, installed with labeling and documentation' },
-      { label: 'Structured', value: 'A planned, labeled layout: cables run back to a central patch panel, not added one run at a time' },
-      { label: 'Wireless', value: 'WiFi 6 mesh networks, planned and deployed for the building, its users and their connected devices' },
-    ],
+    lead: 'Yes, both. Structured cabling is a planned, labeled layout: cables run back to a central patch panel, not added one run at a time.',
   }),
   faq('How much does network infrastructure work cost?', {
-    lead: `Network monitoring costs ${monitoringRate}. Projects get a written quote after a free IT assessment.`,
-    facts: [
-      { label: 'Projects', value: 'Design, cabling, WiFi and firewall' },
-      { label: 'Contract', value: 'No long-term contract is required' },
-      { label: 'Price list', value: 'Published in full on the pricing page' },
-    ],
+    lead: `Network monitoring costs ${monitoringRate}. Design, cabling, WiFi and firewall projects get a written quote after a free IT assessment, and no long-term contract is required.`,
   }),
   faq('Is network work done on site or remotely?', {
-    lead: `Both, from New Wave IT's Fort Lauderdale office, covering ${COUNTIES_SERVED}.`,
-    facts: [
-      { label: 'On site', value: "Cabling, wireless access points and firewalls are installed at the client's location" },
-      { label: 'Remote', value: 'Monitoring and many configuration changes, once the network is in place' },
-    ],
+    lead: "Both. Cabling, wireless access points and firewalls are installed at the client's location; monitoring and many configuration changes are done remotely once the network is in place.",
   }),
   faq('Which areas does New Wave IT serve for network infrastructure work?', {
-    lead: `Businesses in ${COUNTIES_SERVED}, by on-site visit and remote support from the office.`,
-    facts: [{ label: 'Office', value: `${OFFICE_ADDRESS}, in Broward County` }],
+    lead: `Businesses in ${COUNTIES_SERVED}, from the office in Fort Lauderdale, in Broward County.`,
   }),
   faq('How do I start a network project with New Wave IT?', {
     lead: 'Start with a free IT assessment. A written quote and onboarding follow, with a dedicated project manager on each engagement.',
-    facts: [
-      { label: 'Call', value: '(561) 564-1846' },
-      { label: 'Email', value: 'support@newwaveitfl.com' },
-      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm, with a 24/7 emergency line' },
-    ],
+    note: 'Call (561) 564-1846 or email support@newwaveitfl.com, Monday to Friday, 8am to 6pm, with a 24/7 emergency line.',
   }),
 ];
 
@@ -74,45 +56,23 @@ const service: ServiceCategoryPageData = {
   heroDescription: 'Build fast, secure, and resilient connections from the physical layer through remote access.',
   overviewTitle: 'What does business network infrastructure work cover?',
   details: {
-    lead: 'The design, deployment and management of an office network.',
-    pointsTitle: 'A project can include',
-    points: [
-      'Fiber installation and structured copper cabling',
-      'WiFi 6 wireless and VPN remote access',
-      'Firewall configuration and intrusion prevention',
-      'Network segmentation with VLANs',
-      'Network monitoring once everything is in place',
-    ],
-    note: `New Wave IT, a managed IT services provider based in South Florida, serves businesses in ${COUNTIES_SERVED}, designing fast, secure networks with appropriate redundancy.`,
+    lead: 'The design, deployment and management of an office network, from cabling and WiFi to firewalls, remote access and monitoring.',
+    note: 'New Wave IT, a managed IT services provider based in South Florida, designs fast, secure networks with appropriate redundancy.',
   },
+  // Redundancy, security, segmentation, access rules and monitoring each have a row below, so the
+  // overview keeps what only it says: what the three layers are, and who does the work and where.
   overviewBody: [
     {
-      lead: 'New Wave IT designs networks in well-defined layers, which makes them easier to operate and to change later.',
+      pointsTitle: 'The three layers of a network design',
       points: [
         'Access: where computers, phones and wireless access points connect',
         'Distribution: joins those connections together',
         'Core: the backbone that carries traffic between them',
       ],
       facts: [
-        { label: 'Redundancy', value: 'Planned in the design with failover, so a common point of failure has less impact' },
-        { label: 'Security', value: 'Part of the design, not added afterward: firewall policy and intrusion prevention aligned with the network' },
-        { label: 'VLANs', value: 'Separate critical systems, users and guest traffic' },
-        { label: 'Rules', value: 'Access rules give the right systems the right connectivity' },
-        { label: 'Partner', value: 'Cisco and Microsoft' },
-      ],
-    },
-    {
-      pointsTitle: 'Once a network is running, monitoring shows',
-      points: [
-        'Its health, availability and device status',
-        'Performance trends that support capacity planning',
-        'Which improvements matter most',
-      ],
-      facts: [
-        { label: 'Monitoring', value: `${monitoringRate} on New Wave IT's published price list` },
-        { label: 'Projects', value: 'Design, cabling, WiFi and firewall: a written quote after a free IT assessment' },
         { label: 'Office', value: OFFICE_ADDRESS },
         { label: 'Serves', value: `${COUNTIES_SERVED}, on site and remotely` },
+        { label: 'Partner', value: 'Cisco and Microsoft' },
       ],
     },
   ],

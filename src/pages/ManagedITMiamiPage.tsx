@@ -1,8 +1,8 @@
 import { BarChart3, HardDrive, Headphones, Monitor, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, OFFICE_ADDRESS } from '../lib/companyFacts';
-import { PUBLISHED_RATES, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
+import { COMPANY_FACTS } from '../lib/companyFacts';
+import { seawallOptionSentence } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
@@ -19,51 +19,19 @@ const PATH = '/managed-it-services-miami';
 const PHONE = '(561) 564-1846';
 const EMAIL = 'support@newwaveitfl.com';
 
-/** "$105 per computer or device": one published rate with its unit. */
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
-
 // The questions the page shows. The FAQPage node below is built from this
 // same list. Each answer is a Brief: the page shows its parts and the node
 // states the same parts as text (faq()).
+// A question a section already answers under its own heading is not asked again here: the office, the
+// cities, on-site visits and how to reach the company ("How does New Wave IT serve Miami from Fort
+// Lauderdale?" and the company's rows) and the cost (the section of that name, with the rate list).
 const faqs: FaqItem[] = [
-  faq('Where is the New Wave IT office that serves Miami?', {
-    lead: `At ${OFFICE_ADDRESS}, in Broward County, the county next to Miami-Dade.`,
-    note: 'It serves businesses in Miami and across Miami-Dade County by remote support and on-site visits.',
-  }),
-  faq('Which parts of Miami-Dade County does New Wave IT cover?', {
-    lead: 'Its service area includes Miami-Dade County, with Broward and Palm Beach counties, all served from the office in Fort Lauderdale.',
-    pointsTitle: 'Miami-Dade cities served include',
-    points: ['Miami', 'Coral Gables', 'Doral', 'Hialeah', 'Miami Beach', 'Aventura'],
-  }),
-  faq('Does New Wave IT come on site in Miami?', {
-    lead: 'Yes. On-site visits to businesses in Miami and elsewhere in Miami-Dade County are made from its Fort Lauderdale office.',
-    facts: [
-      { label: 'On site', value: 'Work that has to be done on the hardware itself' },
-      { label: 'Remote', value: 'Problems that can be fixed remotely' },
-    ],
-  }),
-  faq('How much do managed IT services cost in Miami?', {
-    lead: `Published monthly rates per unit, from ${rate('user')} and ${rate('computer')}. A written quote is built from them after a free IT assessment.`,
-    note: 'All six rates are under "What do managed IT services cost in Miami?" above.',
-  }),
   faq('What is a managed service provider?', {
-    lead: "An outside company that looks after a business's IT for a recurring fee, usually a set monthly amount, not only when something breaks.",
-    pointsTitle: 'A managed service provider (MSP)',
-    points: ['Monitors the computers, servers and network', 'Keeps them patched and backed up', 'Supports the staff'],
-    note: 'Paying per repair instead is known as break-fix. New Wave IT is an MSP that serves Miami from its office in Fort Lauderdale.',
+    lead: "An outside company that looks after a business's IT for a recurring fee, usually a set monthly amount, not only when something breaks. Paying per repair instead is known as break-fix.",
   }),
   faq('Is there a long-term contract?', {
-    lead: 'No long-term contract is required for managed IT services or IT support. Pricing is flat and monthly, built from the published per-unit rates.',
+    lead: 'No long-term contract is required for managed IT services or IT support.',
     note: 'Ask for the terms in detail during the free IT assessment, before accepting a quote.',
-  }),
-  faq('How does a Miami business reach New Wave IT, and what are its hours?', {
-    lead: 'By phone, by email or by opening a ticket.',
-    facts: [
-      { label: 'Phone', value: PHONE },
-      { label: 'Email', value: EMAIL },
-      { label: 'Hours', value: 'Monday to Friday, 8am to 6pm' },
-      { label: 'After hours', value: 'A 24/7 emergency line covers urgent problems' },
-    ],
   }),
 ];
 
@@ -77,17 +45,9 @@ const page: ServiceCategoryPageData = {
   overviewTitle: 'Who provides managed IT services in Miami?',
   details: {
     lead: 'New Wave IT, an IT company and managed IT services provider (MSP), provides managed IT services and IT support to businesses in Miami and the rest of Miami-Dade County.',
-    pointsTitle: 'Under a managed IT plan, New Wave IT',
-    points: ['Monitors and maintains computers, servers and network', 'Applies patches', 'Manages backups', 'Protects endpoints', 'Runs a help desk for the staff'],
-    note: `Its monthly rates are published, for example ${rate('computer')}, and no long-term contract is required.`,
   },
-  // The company's own facts, once, and the one this page adds: where the office is from Miami.
-  overviewBody: [
-    {
-      facts: COMPANY_FACTS,
-      note: 'The office is in Broward County, the county directly north of Miami-Dade.',
-    },
-  ],
+  // The company's own facts, once. Where the office is from Miami is the next section's.
+  overviewBody: [{ facts: COMPANY_FACTS }],
   highlights: [
     'Managed IT services and IT support',
     'Serves Miami and Miami-Dade County',
@@ -102,7 +62,7 @@ const page: ServiceCategoryPageData = {
   assessmentLabel: 'Get a free IT assessment',
   featureTitle: 'What do managed IT services in Miami include?',
   featureDescription:
-    'Managed IT services from New Wave IT cover six areas of work for a business in Miami: monitoring, patching, endpoint protection, backups, the help desk and planning.',
+    'Managed IT services from New Wave IT cover six areas of work for a business in Miami.',
   featureCards: [
     { icon: Monitor, title: 'Monitoring and maintenance', description: 'Computers, servers and the network are watched remotely and kept maintained.' },
     { icon: RefreshCw, title: 'Patching', description: 'Operating system and software updates are applied remotely, not left to each employee.' },
@@ -132,12 +92,12 @@ const page: ServiceCategoryPageData = {
     },
     {
       title: 'What do managed IT services cost in Miami?',
-      // The six rates as a list, then the price block the local pages share.
+      // The six rates as a list. The assessment and the quote are steps of getting started, below,
+      // and the list's own link leads to the pricing page.
       body: [
         {
-          lead: 'Managed IT services and IT support are priced per unit, per month, from the published price list.',
+          lead: 'Managed IT services and IT support are priced at a flat monthly amount per unit, from the published price list.',
           rates: true,
-          note: 'After a free IT assessment, a written quote is built from these rates. The pricing page has the full list and a quote builder.',
         },
       ],
     },
@@ -145,14 +105,11 @@ const page: ServiceCategoryPageData = {
       title: 'What does IT support cover for a Miami business?',
       body: [
         {
-          lead: "Run from New Wave IT's Fort Lauderdale office, IT support covers the day-to-day problems a Miami business's employees run into.",
-          pointsTitle: 'Such as',
-          points: ['A forgotten password', 'An email or Microsoft 365 fault', 'A printer', 'A laptop that will not start'],
+          lead: "Run from New Wave IT's Fort Lauderdale office, IT support covers the day-to-day problems a Miami business's employees run into, from a forgotten password to an email or Microsoft 365 fault.",
           facts: [
             { label: 'Requests', value: 'By phone, email or ticket; every request stays on record as a ticket until solved' },
             { label: 'Help desk', value: 'Included in a managed IT plan' },
           ],
-          note: 'Other IT services, each linked below: IT repair and upgrades, cybersecurity, cloud solutions including Microsoft 365, and network infrastructure.',
         },
       ],
     },

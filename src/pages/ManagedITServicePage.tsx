@@ -1,26 +1,19 @@
 import { BarChart3, Lock, Monitor, TrendingUp } from 'lucide-react';
 import { ServiceCategoryPage, type FaqItem, type ServiceCategoryPageData } from '../components/brand/ServiceCategoryPage';
 import { faq } from '../lib/brief';
-import { COMPANY_FACTS, COUNTIES_SERVED, OFFICE_ADDRESS } from '../lib/companyFacts';
-import { PUBLISHED_RATES, seawallOptionSentence, type RateKey, usd } from '../lib/publishedRates';
+import { COMPANY_FACTS, COUNTIES_SERVED } from '../lib/companyFacts';
+import { seawallOptionSentence } from '../lib/publishedRates';
 import { IT_PAGE_META } from '../lib/routeMeta';
 import { servicePageJsonLd } from '../lib/serviceSchema';
 import { usePageMeta } from '../lib/usePageMeta';
 
 const PATH = '/service-category/managed-it-services';
 
-// Every price in the copy is read from the published rates, so a price change is one edit there.
-const rate = (key: RateKey) => `${usd(PUBLISHED_RATES[key].dollars)} per ${PUBLISHED_RATES[key].per}`;
-
 // One list for the page and for its FAQPage node. Each answer is a Brief: the page shows its parts
-// and the node states the same parts as text (faq()).
+// and the node states the same parts as text (faq()). A question a section already answers under its
+// own heading is not asked again here: what an MSP is (the overview), what the service includes (its
+// rows) and what it costs (the billing section, which holds the rate list).
 const faqs: FaqItem[] = [
-  faq('What is a managed service provider (MSP)?', {
-    lead: "A managed service provider (MSP) takes ongoing responsibility for another organization's IT under an agreement, usually for a fixed monthly fee, instead of billing for each repair.",
-    pointsTitle: 'Its work typically covers',
-    points: ['Monitoring', 'Updates', 'Backups', 'Security', 'User support'],
-    note: 'New Wave IT is a managed service provider based in South Florida.',
-  }),
   faq('What is the difference between managed IT services and break-fix support?', {
     lead: 'Break-fix pays for a repair after something fails. Managed IT services are ongoing, for a set monthly fee.',
     facts: [
@@ -28,27 +21,11 @@ const faqs: FaqItem[] = [
       { label: 'Managed IT', value: 'Monitored, patched and maintained every month by one team that already knows the systems and is responsible for them' },
     ],
   }),
-  faq("What do New Wave IT's managed IT services include?", {
-    lead: 'Monitoring, patching, routine maintenance and user support, plus backup management, recovery planning and security controls.',
-    pointsTitle: 'Also included',
-    points: ['Reports on support activity, trends and investment needs', 'Strategic planning and roadmapping', 'Cloud integration and management', 'Quarterly business reviews'],
-  }),
-  faq('How much do managed IT services cost?', {
-    lead: `Flat monthly rates per unit, from ${rate('user')} and ${rate('computer')}, with no long-term contract required.`,
-    note: `The price list has both a per-device rate and a per-user rate, plus ${rate('server')} and ${rate('location')} for network monitoring. All six rates are under "Transparent, predictable billing" above.`,
-  }),
   faq('Which areas does New Wave IT serve, and is the work remote or on site?', {
-    lead: `${COUNTIES_SERVED} in South Florida, through remote support and on-site visits.`,
-    facts: [
-      { label: 'Cities', value: 'Fort Lauderdale, Miami, Boca Raton and West Palm Beach' },
-      { label: 'On site', value: `Visits come from the office at ${OFFICE_ADDRESS}` },
-    ],
+    lead: `Fort Lauderdale, Miami, Boca Raton, West Palm Beach and the rest of ${COUNTIES_SERVED}, through remote support and on-site visits from the Fort Lauderdale office.`,
   }),
   faq('How does a business get started with New Wave IT?', {
-    lead: 'It starts with a free IT assessment of current systems, support history, risks and priorities.',
-    pointsTitle: 'Then',
-    steps: true,
-    points: ['A written quote built from the published rates', 'An onboarding plan with clear ownership', 'Steady-state support'],
+    lead: 'It starts with a free IT assessment of current systems, support history, risks and priorities. A written quote built from the published rates follows.',
     note: 'To begin, request an assessment on the contact page or call (561) 564-1846.',
   }),
 ];
@@ -62,9 +39,7 @@ const service: ServiceCategoryPageData = {
   overviewTitle: 'What are managed IT services?',
   details: {
     lead: "An outside company, called a managed service provider (MSP), runs a business's technology month after month for a recurring fee, usually a fixed monthly amount, rather than being called in only after something fails.",
-    pointsTitle: "What New Wave IT's managed services team does",
-    points: ['Monitors systems', 'Applies patches', 'Manages backups', 'Supports users', 'Plans for IT growth'],
-    note: 'The provider looks after computers, servers, networks and user accounts. The aim is to find and fix problems before they interrupt work and to make routine IT costs predictable.',
+    note: 'The provider looks after computers, servers, networks and user accounts. The aim is to find and fix problems before they interrupt work and to make routine IT costs predictable. New Wave IT is a managed service provider based in South Florida.',
   },
   overviewBody: [{ facts: COMPANY_FACTS }],
   highlights: ['Continuous infrastructure monitoring', 'Strategic planning & roadmapping', 'Patch management & updates', 'Backup & disaster recovery', 'Cloud integration & management', 'Performance optimization', 'Transparent billing', 'Quarterly business reviews'],
@@ -93,12 +68,12 @@ const service: ServiceCategoryPageData = {
     },
     {
       title: 'Transparent, predictable billing',
-      // The rates as a list, beside the two cards the section has always had.
+      // The rates as a list, beside the two cards the section has always had. The list's own link
+      // leads to the pricing page, and the last question says how a quote is reached.
       body: [
         {
           lead: 'A flat monthly amount, built from published rates, with no long-term contract required.',
           rates: true,
-          note: 'A written quote is built from these rates. The pricing page has the same list and a quote builder.',
         },
       ],
       cards: [
