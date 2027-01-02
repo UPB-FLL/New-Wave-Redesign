@@ -190,18 +190,23 @@ export function ServiceCategoryPage({ data, breadcrumbs }: { data: ServiceCatego
 
         {data.sections?.map((section, index) => (
           <Section key={section.title} tone={bandTone(firstSection + index)}>
-            <SectionHeading title={section.title} description={section.description} />
             {section.body?.length && section.cards?.length && !section.body.some((copy) => typeof copy !== 'string' && copy.rates) ? (
               // Paragraphs and their rows side by side from lg, where the paragraphs' other half was empty.
               // The rate list is the exception: it takes the full width, in two columns, with the rows under it.
-              <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-                <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)] lg:mt-0">
-                  {section.body.map((copy, at) => (typeof copy === 'string' ? <p key={copy}>{copy}</p> : <BriefBlock key={at} brief={copy} narrow />))}
+              // The title sits in the text's column and the two columns are centred on each other, so a
+              // short text is not left at the top of a tall list of rows (or the rows at the top of a long text).
+              <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
+                <div>
+                  <SectionHeading title={section.title} description={section.description} />
+                  <div className="nw-measure mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]">
+                    {section.body.map((copy, at) => (typeof copy === 'string' ? <p key={copy}>{copy}</p> : <BriefBlock key={at} brief={copy} narrow />))}
+                  </div>
                 </div>
                 <CardGrid cards={section.cards} beside />
               </div>
             ) : (
               <>
+                <SectionHeading title={section.title} description={section.description} />
                 {section.body?.length ? (
                   // Paragraphs keep the reading measure; a Brief sets its own widths.
                   <div className={`${section.body.every((copy) => typeof copy === 'string') ? 'nw-measure ' : ''}mt-6 space-y-4 text-base leading-relaxed text-[var(--nw-slate)]`}>
